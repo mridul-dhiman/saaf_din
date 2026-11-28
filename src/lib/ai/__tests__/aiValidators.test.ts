@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { containsQuantity } from '../containsQuantity';
 import { validatePlan } from '../validatePlan';
-import { validateRoomFindings } from '../validateRoomFindings';
+import { validateRoomFindings, normalizeCoord } from '../validateRoomFindings';
 import { validateAssistantReply } from '../validateAssistantReply';
 import { Profile } from '../../../types';
 
@@ -307,6 +307,33 @@ describe('AI Validators: Room Audit Findings (validateRoomFindings)', () => {
   });
 });
 
+describe('AI Validators: plan memberId "null" text', () => {
+  it('treats the string "null" as a household-wide action', () => {
+    const raw = [
+      { type: 'ventilate', start: '14:00', end: '16:00', title: 'Open windows for fresh air', reason: 'Cleaner afternoon air.', memberId: 'null' },
+      { type: 'run_purifier', start: '20:00', end: '22:00', title: 'Run the air purifier', reason: 'Evening pollution rises.', memberId: null },
+    ];
+    const res = validatePlan(raw, MOCK_PROFILE);
+    expect(res.success).toBe(true);
+    expect(res.actions![0].memberId).toBeNull();
+  });
+});
+
+describe('AI Validators: room finding coordinates (normalizeCoord)', () => {
+  it('keeps fractions and rescales percent and per-mille values', () => {
+    expect(normalizeCoord(0.47)).toBe(0.47);
+    expect(normalizeCoord(66)).toBeCloseTo(0.66);
+    expect(normalizeCoord(540)).toBeCloseTo(0.54);
+  });
+
+  it('rejects negative, non-numeric and out-of-range values', () => {
+    expect(normalizeCoord(-0.1)).toBeNull();
+    expect(normalizeCoord('abc')).toBeNull();
+    expect(normalizeCoord(1500)).toBeNull();
+    expect(normalizeCoord(null)).toBeNull();
+  });
+});
+
 describe('AI Validators: Assistant Reply (validateAssistantReply)', () => {
   it('validates a clean assistant reply with no invented numbers', () => {
     const raw = {
@@ -324,6 +351,28 @@ describe('AI Validators: Assistant Reply (validateAssistantReply)', () => {
     expect(res).not.toBeNull();
     expect(res!.replyText).toBe(raw.replyText);
     expect(res!.recommendedAction?.type).toBe('wear_mask');
+  });
+
+  it('drops a recommended action that has no title or times, but keeps the reply', () => {
+    const raw = {
+      replyText: 'Yes, a well-fitted N95 mask is a good idea on the school run today.',
+      recommendedAction: { type: 'wear_mask' },
+    };
+
+    const res = validateAssistantReply(raw, MOCK_PROFILE, []);
+    expect(res).not.toBeNull();
+    expect(res!.replyText).toBe(raw.replyText);
+    expect(res!.recommendedAction).toBeUndefined();
+  });
+
+  it('drops a recommended action whose end is not after its start', () => {
+    const raw = {
+      replyText: 'Keep the evening walk indoors today.',
+      recommendedAction: { type: 'move_activity_indoors', title: 'Walk indoors this evening', start: '19:00', end: '18:00' },
+    };
+
+    const res = validateAssistantReply(raw, MOCK_PROFILE, []);
+    expect(res!.recommendedAction).toBeUndefined();
   });
 
   it('rejects assistant reply containing unpermitted invented numbers', () => {

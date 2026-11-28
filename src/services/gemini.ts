@@ -17,7 +17,15 @@ import {
  * Current Flash-class model in Firebase AI Logic
  * Documentation source: https://firebase.google.com/docs/ai-logic/models
  */
-export const GEMINI_MODEL = 'gemini-2.5-flash';
+// Free tier allows ~500 requests/day on Flash Lite vs 20 on Flash for this project.
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+/** Quota exhaustion won't clear on retry, and a retry would spend another request. */
+function isQuotaError(err: any): boolean {
+  const msg = String(err?.message || '');
+  return msg.includes('[429') || /quota/i.test(msg);
+}
+
 
 /**
  * Deterministic hash of string for cache keys
@@ -207,6 +215,7 @@ HARD RULES:
     } catch (err: any) {
       lastErrorHint = err?.message || 'Network or parse error';
       console.warn(`Attempt ${attempt}: Gemini call failed:`, err);
+      if (isQuotaError(err)) break;
     }
   }
 
@@ -276,7 +285,8 @@ CRITICAL RULES:
 - Category must be one of: leak, airflow, source, filtration.
 - Impact must be one of: high, medium, low.
 - Cost must be one of: free, low, medium.
-- Point coordinates x and y must be normalized fractions between 0.0 and 1.0 locating the feature on the image.`,
+- Point coordinates x and y must be normalized fractions between 0.0 and 1.0 locating the feature on the image.
+- If the photo is not the interior of a room (for example a person, an animal, food, an object close-up or an outdoor scene), return an empty array. Do not invent findings.`,
       });
 
       const promptParts: any[] = [
@@ -295,6 +305,12 @@ CRITICAL RULES:
       const text = response.response.text();
       const parsed = JSON.parse(text);
 
+      // An empty list is a legitimate answer (nothing room-like in the photo): show
+      // "inconclusive" rather than retrying, which tends to produce invented findings.
+      if (Array.isArray(parsed) && parsed.length === 0) {
+        return null;
+      }
+
       const validated = validateRoomFindings(parsed);
       if (validated && validated.length > 0) {
         return validated;
@@ -305,6 +321,7 @@ CRITICAL RULES:
     } catch (err: any) {
       errorHint = err?.message || 'Vision model error';
       console.warn(`Attempt ${attempt}: Room scan failed:`, err);
+      if (isQuotaError(err)) break;
     }
   }
 
@@ -326,7 +343,7 @@ const assistantReplySchema = Schema.object({
         end: Schema.string(),
         memberId: Schema.string(),
       },
-      optionalProperties: ['memberId', 'start', 'end', 'title', 'type'],
+      optionalProperties: ['memberId'],
     }),
   },
   optionalProperties: ['recommendedAction'],
@@ -425,6 +442,7 @@ HARD RULES:
     } catch (err: any) {
       errorHint = err?.message || 'Assistant call error';
       console.warn(`Attempt ${attempt}: Assistant call failed:`, err);
+      if (isQuotaError(err)) break;
     }
   }
 

@@ -18,6 +18,19 @@ const VALID_IMPACTS = new Set(['high', 'medium', 'low']);
 const VALID_COSTS = new Set(['free', 'low', 'medium']);
 
 /**
+ * Gemini is asked for 0–1 fractions but sometimes answers on a 0–100 (percent) or
+ * 0–1000 scale, even mixing scales within one point. Each axis is normalised on its own.
+ */
+export function normalizeCoord(raw: unknown): number | null {
+  const v = Number(raw);
+  if (raw === null || raw === '' || isNaN(v) || v < 0) return null;
+  if (v <= 1) return v;
+  if (v <= 100) return v / 100;
+  if (v <= 1000) return v / 1000;
+  return null;
+}
+
+/**
  * Validates room audit findings from the Gemini vision model.
  * Enforces:
  * - Drops invalid findings rather than inventing defaults
@@ -65,9 +78,9 @@ export function validateRoomFindings(data: any): RoomFinding[] | null {
 
     // Point coordinates { x, y } in [0, 1]
     if (!item.point || typeof item.point !== 'object') continue;
-    const x = Number(item.point.x);
-    const y = Number(item.point.y);
-    if (isNaN(x) || isNaN(y) || x < 0 || x > 1 || y < 0 || y > 1) continue;
+    const x = normalizeCoord(item.point.x);
+    const y = normalizeCoord(item.point.y);
+    if (x === null || y === null) continue;
 
     validFindings.push({
       id: `fix_${validFindings.length + 1}_${Date.now()}`,
