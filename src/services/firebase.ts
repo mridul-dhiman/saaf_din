@@ -1,7 +1,7 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged, User, Auth } from 'firebase/auth';
 import {
-  getFirestore,
+  initializeFirestore,
   doc,
   setDoc,
   getDoc,
@@ -26,7 +26,9 @@ export const app: FirebaseApp =
   getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
 export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+// Plan actions carry optional fields (e.g. memberId, impact parts) that may be undefined;
+// Firestore rejects undefined values unless told to drop them.
+export const db: Firestore = initializeFirestore(app, { ignoreUndefinedProperties: true });
 
 let currentUser: User | null = null;
 
