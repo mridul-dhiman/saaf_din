@@ -5,6 +5,7 @@ import { currentForecastProvider } from '../../services/forecast';
 import { HourlyForecastPoint } from '../../types';
 import { computeSimulationScenario, ScenarioActivity } from '../../lib/impact';
 import { ReceiptModal } from '../../components/ReceiptModal';
+import { logger } from '../../services/logger';
 
 export const SimulatorPage: React.FC = () => {
   const { profile } = useProfile();
@@ -26,7 +27,7 @@ export const SimulatorPage: React.FC = () => {
       .then((f) => {
         setForecastPoints(f.points);
       })
-      .catch((e) => console.warn(e));
+      .catch((e) => logger.warn(e));
   }, [profile.location.lat, profile.location.lon]);
 
   // Pure Deterministic Impact Model Calculation

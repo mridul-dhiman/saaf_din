@@ -3,6 +3,7 @@ import { TranslationDictionary } from './types';
 import { en } from './en';
 import { hi } from './hi';
 import { useProfile } from '../context/ProfileContext';
+import { logger } from '../services/logger';
 
 interface LanguageContextType {
   language: 'en' | 'hi';
@@ -27,7 +28,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       localStorage.setItem('saafdin_lang', newLang);
     } catch (e) {
-      console.warn(e);
+      logger.warn(e);
     }
   };
 

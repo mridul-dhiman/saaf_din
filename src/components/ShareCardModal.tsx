@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../i18n';
 import { Profile } from '../types';
+import { logger } from '../services/logger';
 
 interface ShareCardModalProps {
   profile: Profile;
@@ -43,7 +44,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch (e) {
-      console.warn('Clipboard write failed:', e);
+      logger.warn('Clipboard write failed:', e);
     }
   };
 

@@ -10,6 +10,7 @@ import {
   Firestore,
 } from 'firebase/firestore';
 import { Profile } from '../types';
+import { logger } from './logger';
 
 export const firebaseConfig = {
   projectId: "saaf-din",
@@ -39,7 +40,7 @@ onAuthStateChanged(auth, (user) => {
     try {
       localStorage.setItem('saafdin_auth_uid', user.uid);
     } catch (e) {
-      console.warn('localStorage error:', e);
+      logger.warn('localStorage error:', e);
     }
   }
 });
@@ -59,7 +60,7 @@ export async function initAnonymousAuth(): Promise<User | null> {
     currentUser = cred.user;
     return currentUser;
   } catch (err) {
-    console.warn('Anonymous auth failed (offline or auth disabled in console):', err);
+    logger.warn('Anonymous auth failed (offline or auth disabled in console):', err);
     return null;
   }
 }
@@ -86,7 +87,7 @@ export async function saveProfileToFirestore(profile: Profile): Promise<void> {
   try {
     localStorage.setItem('saafdin_profile', JSON.stringify(profile));
   } catch (e) {
-    console.warn('Local storage write failed:', e);
+    logger.warn('Local storage write failed:', e);
   }
 
   // Attempt remote Firestore save if authenticated
@@ -98,7 +99,7 @@ export async function saveProfileToFirestore(profile: Profile): Promise<void> {
         updatedAt: new Date().toISOString(),
       }, { merge: true });
     } catch (err) {
-      console.warn('Firestore profile save failed:', err);
+      logger.warn('Firestore profile save failed:', err);
     }
   }
 }
@@ -123,7 +124,7 @@ export async function loadProfileFromFirestore(): Promise<Profile | null> {
         return p;
       }
     } catch (err) {
-      console.warn('Firestore profile load failed:', err);
+      logger.warn('Firestore profile load failed:', err);
     }
   }
 
@@ -134,7 +135,7 @@ export async function loadProfileFromFirestore(): Promise<Profile | null> {
       return JSON.parse(cached) as Profile;
     }
   } catch (e) {
-    console.warn('Local storage read error:', e);
+    logger.warn('Local storage read error:', e);
   }
 
   return null;
@@ -153,7 +154,7 @@ export async function savePlanToFirestore(
     localStorage.setItem(storageKey, JSON.stringify(planData.completionMap));
     localStorage.setItem(`${storageKey}_full`, JSON.stringify(planData));
   } catch (e) {
-    console.warn('localStorage plan write error:', e);
+    logger.warn('localStorage plan write error:', e);
   }
 
   if (auth.currentUser) {
@@ -166,7 +167,7 @@ export async function savePlanToFirestore(
         updatedAt: new Date().toISOString(),
       }, { merge: true });
     } catch (err) {
-      console.warn('Firestore plan sync failed:', err);
+      logger.warn('Firestore plan sync failed:', err);
     }
   }
 }
@@ -187,7 +188,7 @@ export async function loadPlanFromFirestore(
       return JSON.parse(cachedFull);
     }
   } catch (e) {
-    console.warn('localStorage plan read error:', e);
+    logger.warn('localStorage plan read error:', e);
   }
 
   if (auth.currentUser) {
@@ -210,7 +211,7 @@ export async function loadPlanFromFirestore(
         return res;
       }
     } catch (err) {
-      console.warn('Firestore plan load error:', err);
+      logger.warn('Firestore plan load error:', err);
     }
   }
 
@@ -225,7 +226,7 @@ export async function saveSwapsToFirestore(adoptedSwapIds: string[]): Promise<vo
   try {
     localStorage.setItem('saafdin_adopted_swaps', JSON.stringify(adoptedSwapIds));
   } catch (e) {
-    console.warn('localStorage swaps write error:', e);
+    logger.warn('localStorage swaps write error:', e);
   }
 
   if (auth.currentUser) {
@@ -240,7 +241,7 @@ export async function saveSwapsToFirestore(adoptedSwapIds: string[]): Promise<vo
         }, { merge: true });
       }
     } catch (err) {
-      console.warn('Firestore swaps sync failed:', err);
+      logger.warn('Firestore swaps sync failed:', err);
     }
   }
 }
@@ -256,7 +257,7 @@ export async function loadSwapsFromFirestore(): Promise<string[] | null> {
       return JSON.parse(cached) as string[];
     }
   } catch (e) {
-    console.warn('localStorage swaps read error:', e);
+    logger.warn('localStorage swaps read error:', e);
   }
 
   if (auth.currentUser) {
@@ -279,7 +280,7 @@ export async function loadSwapsFromFirestore(): Promise<string[] | null> {
         return list;
       }
     } catch (err) {
-      console.warn('Firestore swaps load error:', err);
+      logger.warn('Firestore swaps load error:', err);
     }
   }
 

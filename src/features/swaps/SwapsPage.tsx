@@ -6,6 +6,7 @@ import { HourlyForecast } from '../../types';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { scoreAndFilterSwaps, calculateWeeklySwapTotals, ScoredSwap } from '../../lib/impact';
 import { saveSwapsToFirestore, loadSwapsFromFirestore } from '../../services/firebase';
+import { logger } from '../../services/logger';
 
 export type SwapCategory = 'all' | 'commute' | 'cooking' | 'puja' | 'fitness' | 'high-impact';
 
@@ -40,7 +41,7 @@ export const SwapsPage: React.FC = () => {
       .then((f) => {
         setForecast(f);
       })
-      .catch((e) => console.warn(e))
+      .catch((e) => logger.warn(e))
       .finally(() => setLoading(false));
   }, [profile.location.lat, profile.location.lon]);
 

@@ -6,6 +6,7 @@ import {
   loadProfileFromFirestore,
   saveProfileToFirestore,
 } from '../services/firebase';
+import { logger } from '../services/logger';
 
 interface ProfileContextType {
   profile: Profile;
@@ -31,7 +32,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return JSON.parse(saved);
       }
     } catch (e) {
-      console.warn('Failed to parse local profile:', e);
+      logger.warn('Failed to parse local profile:', e);
     }
     return null;
   });
@@ -64,7 +65,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
             localStorage.setItem(IS_DEMO_KEY, 'false');
           }
         } catch (err) {
-          console.warn('Error loading remote profile:', err);
+          logger.warn('Error loading remote profile:', err);
         }
       }
 
@@ -87,7 +88,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newProfile));
       localStorage.setItem(IS_DEMO_KEY, markAsDemo ? 'true' : 'false');
     } catch (e) {
-      console.warn('Failed to save profile to localStorage:', e);
+      logger.warn('Failed to save profile to localStorage:', e);
     }
     saveProfileToFirestore(newProfile);
   };

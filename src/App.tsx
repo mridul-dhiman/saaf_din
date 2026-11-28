@@ -4,12 +4,13 @@ import { router } from './app/router';
 import { ProfileProvider } from './context/ProfileContext';
 import { LanguageProvider } from './i18n';
 import { initAnonymousAuth } from './services/firebase';
+import { logger } from './services/logger';
 
 export const App: React.FC = () => {
   useEffect(() => {
     // Automatically sign in anonymously on first load
     initAnonymousAuth().catch((err) => {
-      console.warn('Anonymous auth init error:', err);
+      logger.warn('Anonymous auth init error:', err);
     });
   }, []);
 

@@ -1,5 +1,6 @@
 import { HourlyForecast, HourlyForecastPoint } from '../../types';
 import { ForecastProvider, Place } from './types';
+import { logger } from '../logger';
 
 const CACHE_PREFIX = 'saafdin_forecast_cache';
 
@@ -79,12 +80,12 @@ export class OpenMeteoProvider implements ForecastProvider {
         localStorage.setItem(cacheKey, JSON.stringify(forecast));
         localStorage.setItem(`${CACHE_PREFIX}_last`, JSON.stringify(forecast));
       } catch (e) {
-        console.warn('Failed to cache forecast:', e);
+        logger.warn('Failed to cache forecast:', e);
       }
 
       return forecast;
     } catch (err) {
-      console.warn('Failed to fetch from Open-Meteo, attempting cache retrieval:', err);
+      logger.warn('Failed to fetch from Open-Meteo, attempting cache retrieval:', err);
       // Attempt cache recovery
       try {
         const cached = localStorage.getItem(cacheKey) || localStorage.getItem(`${CACHE_PREFIX}_last`);
@@ -96,7 +97,7 @@ export class OpenMeteoProvider implements ForecastProvider {
           };
         }
       } catch (cacheErr) {
-        console.warn('Cache read error:', cacheErr);
+        logger.warn('Cache read error:', cacheErr);
       }
 
       // If network fails and no cache exists, throw or return baseline
@@ -128,7 +129,7 @@ export class OpenMeteoProvider implements ForecastProvider {
         longitude: r.longitude,
       }));
     } catch (err) {
-      console.warn('Failed to search places via Open-Meteo geocoding:', err);
+      logger.warn('Failed to search places via Open-Meteo geocoding:', err);
       return [];
     }
   }

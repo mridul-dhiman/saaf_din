@@ -15,6 +15,7 @@ import { ShareCardModal } from '../../components/ShareCardModal';
 import { StatPill } from '../../components/StatPill';
 import { formatCigarettes, calcTotalCigarettesAvoided, makePm25Lookup } from '../../lib/impact';
 import { savePlanToFirestore, loadPlanFromFirestore } from '../../services/firebase';
+import { logger } from '../../services/logger';
 
 export const TodayPage: React.FC = () => {
   const { profile } = useProfile();
@@ -41,7 +42,7 @@ export const TodayPage: React.FC = () => {
       );
       setForecast(data);
     } catch (err: any) {
-      console.error('Failed to load forecast data:', err);
+      logger.error('Failed to load forecast data:', err);
       setError(err?.message || 'Could not connect to forecast service. Please try again.');
     } finally {
       setLoading(false);
@@ -136,7 +137,7 @@ export const TodayPage: React.FC = () => {
         })
         .catch((err) => {
           if (active) setPlanSource('rules');
-          console.warn('Gemini plan generation error, maintaining rule-based plan:', err);
+          logger.warn('Gemini plan generation error, maintaining rule-based plan:', err);
         });
     });
 

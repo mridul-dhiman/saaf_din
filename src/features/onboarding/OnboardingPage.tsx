@@ -6,6 +6,7 @@ import { currentForecastProvider, Place } from '../../services/forecast';
 import { Member, AgeGroup, Sensitivity, TravelMode, CookingFuel, Profile, Intensity, CookingTimeRange } from '../../types';
 import { saveProfileToFirestore } from '../../services/firebase';
 import { getAqiBand } from '../../lib/aqi';
+import { logger } from '../../services/logger';
 
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export const OnboardingPage: React.FC = () => {
           setPreviewAqi(f.points[0].us_aqi);
         }
       })
-      .catch((e) => console.warn('Preview AQI fetch failed:', e));
+      .catch((e) => logger.warn('Preview AQI fetch failed:', e));
     return () => {
       active = false;
     };
@@ -84,7 +85,7 @@ export const OnboardingPage: React.FC = () => {
       const places = await currentForecastProvider.searchPlaces(val);
       setSearchResults(places);
     } catch (e) {
-      console.warn(e);
+      logger.warn(e);
     } finally {
       setIsSearching(false);
     }
@@ -121,7 +122,7 @@ export const OnboardingPage: React.FC = () => {
         setLocationName(`Current Location (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`);
       },
       (err) => {
-        console.warn('Geolocation error:', err);
+        logger.warn('Geolocation error:', err);
         alert('Could not determine location. Please search manually.');
       }
     );

@@ -6,6 +6,7 @@ import { HourlyForecast, ActionType, PlannedAction } from '../../types';
 import { findBestAndWorstWindows } from '../../lib/aqi';
 import { askAssistant } from '../../services/gemini';
 import { computeActionImpact, ActionImpactResult, makePm25Lookup } from '../../lib/impact';
+import { logger } from '../../services/logger';
 
 interface RecommendedActionDisplay {
   id: string;
@@ -49,7 +50,7 @@ export const AssistantPage: React.FC = () => {
   useEffect(() => {
     currentForecastProvider.getHourly(profile.location.lat, profile.location.lon)
       .then((f) => setForecast(f))
-      .catch((e) => console.warn(e));
+      .catch((e) => logger.warn(e));
   }, [profile.location.lat, profile.location.lon]);
 
   useEffect(() => {
@@ -146,7 +147,7 @@ export const AssistantPage: React.FC = () => {
         return;
       }
     } catch (err) {
-      console.warn('Gemini chat error, falling back to deterministic response:', err);
+      logger.warn('Gemini chat error, falling back to deterministic response:', err);
     } finally {
       setIsSending(false);
     }
@@ -208,7 +209,7 @@ export const AssistantPage: React.FC = () => {
       });
       localStorage.setItem(listKey, JSON.stringify(existing));
     } catch (e) {
-      console.warn('Failed to add action to plan:', e);
+      logger.warn('Failed to add action to plan:', e);
     }
 
     // Update message state

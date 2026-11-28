@@ -27,7 +27,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/lib/logger.ts', '**/__tests__/**', 'src/test/**'],
+    files: ['src/services/logger.ts', '**/__tests__/**', 'src/test/**'],
     rules: { 'no-console': 'off', '@typescript-eslint/no-explicit-any': 'off' },
   },
 );

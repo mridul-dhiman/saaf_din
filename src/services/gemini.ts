@@ -12,6 +12,7 @@ import {
   RoomFinding,
   ValidatedAssistantReply,
 } from '../lib/ai';
+import { logger } from './logger';
 
 /**
  * Current Flash-class model in Firebase AI Logic
@@ -122,7 +123,7 @@ export async function generatePlan(
       };
     }
   } catch (e) {
-    console.warn('Cache check failed:', e);
+    logger.warn('Cache check failed:', e);
   }
 
   let lastErrorHint = '';
@@ -197,7 +198,7 @@ HARD RULES:
         try {
           localStorage.setItem(cacheKey, JSON.stringify(validation.actions));
         } catch (e) {
-          console.warn('Failed to cache gemini plan:', e);
+          logger.warn('Failed to cache gemini plan:', e);
         }
 
         const getHourlyPm25 = makePm25Lookup(forecastPoints);
@@ -211,16 +212,16 @@ HARD RULES:
       }
 
       lastErrorHint = validation.error || 'Schema validation failed';
-      console.warn(`Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`);
+      logger.warn(`Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`);
     } catch (err: any) {
       lastErrorHint = err?.message || 'Network or parse error';
-      console.warn(`Attempt ${attempt}: Gemini call failed:`, err);
+      logger.warn(`Attempt ${attempt}: Gemini call failed:`, err);
       if (isQuotaError(err)) break;
     }
   }
 
   // Graceful fallback to rule-based plan
-  console.info('Falling back to rule-based daily plan.');
+  logger.info('Falling back to rule-based daily plan.');
   return { source: 'rules', actions: generateRuleBasedPlan(profile, forecastPoints, windows) };
 }
 
@@ -317,10 +318,10 @@ CRITICAL RULES:
       }
 
       errorHint = 'Output contained invalid findings or numbers in copy';
-      console.warn(`Attempt ${attempt}: Room scan validation failed, retrying...`);
+      logger.warn(`Attempt ${attempt}: Room scan validation failed, retrying...`);
     } catch (err: any) {
       errorHint = err?.message || 'Vision model error';
-      console.warn(`Attempt ${attempt}: Room scan failed:`, err);
+      logger.warn(`Attempt ${attempt}: Room scan failed:`, err);
       if (isQuotaError(err)) break;
     }
   }
@@ -438,10 +439,10 @@ HARD RULES:
       }
 
       errorHint = 'Contains unpermitted numbers or invalid action structure';
-      console.warn(`Attempt ${attempt}: Assistant validation failed, retrying...`);
+      logger.warn(`Attempt ${attempt}: Assistant validation failed, retrying...`);
     } catch (err: any) {
       errorHint = err?.message || 'Assistant call error';
-      console.warn(`Attempt ${attempt}: Assistant call failed:`, err);
+      logger.warn(`Attempt ${attempt}: Assistant call failed:`, err);
       if (isQuotaError(err)) break;
     }
   }
