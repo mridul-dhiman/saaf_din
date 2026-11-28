@@ -169,12 +169,17 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   const search = page.getByPlaceholder(/Search city/);
   await caption('Step 1 · Onboarding — location', 'Edge case: searching a nonsense place name <code>xqzvv</code>');
   await typeInto(search, 'xqzvv', { after: 2500 });
-  const noHits = (await page.locator('button:has(span.font-semibold)').filter({ hasText: /xqzvv/i }).count()) === 0;
-  await say('Result', noHits ? 'No matches are offered, so the app <b>cannot plan for an unknown place</b>.' : 'Search finished.');
+  const noPlaces = page.getByText(/No places found/).first();
+  await noPlaces.waitFor({ timeout: 10000 }).catch(() => {});
+  if (await noPlaces.isVisible()) await moveTo(noPlaces, { pause: 500 });
+  await say('Result', '<b>No places found</b> for “xqzvv”.');
+  const cont1 = page.getByRole('button', { name: /Continue/ }).first();
+  await moveTo(cont1, { pause: 500 });
+  await say('Edge case', '<b>Continue stays disabled</b> until a real place is picked, so the app never plans for an unknown location.');
 
   await caption('Step 1 · Onboarding — location', 'Success case: typing <code>Lajpat Nagar</code>');
   await typeInto(search, 'Lajpat Nagar', { after: 2500, delay: 130 });
-  const hit = page.locator('div.absolute button').filter({ hasText: 'Lajpat Nagar' }).filter({ hasText: /Delhi/ }).first();
+  const hit = page.locator('button, [role=option]').filter({ hasText: 'Lajpat Nagar' }).filter({ hasText: /Delhi/ }).first();
   // The app geocodes on every keystroke without debouncing, so an older response can land last.
   // Re-trigger the final query (backspace + retype the last letter) until the Delhi result shows.
   for (let i = 0; i < 4 && !(await hit.isVisible()); i++) {
@@ -186,29 +191,24 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   await click(page.getByRole('button', { name: /Continue/ }), { after: 1200 });
 
   // ---- Step 2: family ----
-  await caption('Step 2 · Onboarding — household', 'Remove the pre-filled sample members and enter our own family');
-  const sampleNames = await page.locator('button[aria-label^="Remove "]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').slice(7)));
-  for (const n of sampleNames) {
-    const del = page.locator(`button[aria-label="Remove ${n}"]`);
-    const before = await page.locator('button[aria-label^="Remove "]').count();
-    await click(del, { after: 450, steps: 10 });
-    if ((await page.locator('button[aria-label^="Remove "]').count()) === before) break; // the app keeps at least one member
-  }
-  const addBtn = page.getByRole('button', { name: /\+ Add Member/ });
+  const cont2 = page.getByRole('button', { name: /Continue/ }).first();
+  await moveTo(cont2, { pause: 600 });
+  await say('Step 2 · Onboarding — household', 'The household starts <b>empty</b>, and Continue is disabled until at least one member is added.');
+  const addBtn = page.getByRole('button', { name: /Add Member/ }).last();
   await moveTo(addBtn, { pause: 800 });
-  await say('Edge case', 'With the name empty, <b>Add Member stays disabled</b>: no nameless members.', 400);
+  await say('Edge case', 'With the name empty, <b>Add Member stays disabled</b>: no nameless members, no empty household.', 400);
 
   const nameInput = page.getByPlaceholder('Name (e.g. Aarav)');
-  const ageSel = nameInput.locator('xpath=following-sibling::select[1]');
+  const ageSel = page.locator('select').filter({ has: page.locator('option[value="elderly"]') }).first();
   const routineToggle = page.getByText(/Add regular daily routine/);
   const routineLabel = page.getByPlaceholder('e.g. Morning park walk');
 
-  await caption('Step 2 · Add a child', 'Name <code>Aarav</code> · Child · tag <code>asthma</code> · routine <code>School bus stop wait</code>');
+  await caption('Step 2 · Add a child', 'Name <code>Aarav</code> · Child · tag <code>asthma</code> · routine <code>School bus 7:30</code>');
   await typeInto(nameInput, 'Aarav', { after: 500 });
   await selectOpt(ageSel, 'child');
   await click(page.getByRole('button', { name: 'asthma', exact: true }), { after: 400 });
   await click(routineToggle, { after: 500 });
-  await typeInto(routineLabel, 'School bus stop wait', { after: 1400 });
+  await typeInto(routineLabel, 'School bus 7:30', { after: 1400 });
   await click(addBtn, { after: 1500 });
 
   await caption('Step 2 · Add a grandparent', 'Name <code>Dadi</code> · Elderly (60+) · routine <code>Morning park walk</code>');
@@ -218,11 +218,6 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   if (!(await routineLabel.isVisible())) await click(routineToggle, { after: 500 });
   await typeInto(routineLabel, 'Morning park walk', { after: 1400 });
   await click(addBtn, { after: 1500 });
-  // remove any sample member the app kept (it never lets the list go empty)
-  for (const n of sampleNames.filter((x) => !['Aarav', 'Dadi'].includes(x))) {
-    const del = page.locator(`button[aria-label="Remove ${n}"]`);
-    if (await del.count()) await click(del, { after: 500, steps: 10 });
-  }
   await smoothScrollTo(page.getByText('Aarav', { exact: true }).first(), 'start');
   await caption('Result', 'Household is now <b>Aarav</b> + <b>Dadi</b>, each with their own tags and routine.', 2600);
   await click(page.getByRole('button', { name: /Continue/ }), { after: 1200 });
@@ -305,8 +300,8 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   await nav('Swaps');
   await scrollTop();
   await click(page.getByRole('button', { name: 'Commute', exact: true }), { after: 1200 });
-  const commuteCard = page.locator('div').filter({ has: page.getByText('Child Morning School Run', { exact: true }) }).filter({ has: page.getByRole('button', { name: /Adopt|Adopted/ }) }).last();
-  await say('Step 7 · Swaps', 'Live input: adopt the <code>Child Morning School Run</code> swap: open-air auto → shared electric shuttle or Metro for Aarav');
+  const commuteCard = page.locator('div').filter({ has: page.getByText('Morning Office Commute', { exact: true }) }).filter({ has: page.getByRole('button', { name: /Adopt|Adopted/ }) }).last();
+  await say('Step 7 · Swaps', 'Live input: adopt <code>Solo car → Delhi Metro</code> for the morning commute. A new household starts with nothing adopted.');
   await moveTo(commuteCard.getByText(/Exposure Avoided/).first(), { pause: 900 });
   const adopt = commuteCard.getByRole('button', { name: /Adopt Swap/ });
   if (await adopt.count()) await click(adopt, { after: 1500 });
@@ -323,7 +318,7 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   const metroLine = page.getByText(/Metro/i).first();
   if (await metroLine.count()) await moveTo(metroLine, { pause: 600 });
   if (/Planned by Gemini/.test(await badge2.innerText())) {
-    await say('This is Gemini · dynamic', 'Same family, one changed habit → a <b>freshly generated Gemini plan</b>, nothing hard-coded.');
+    await say('This is Gemini · dynamic', 'One changed habit → Gemini is asked again and returns a <b>freshly generated plan</b>. Nothing is hard-coded.');
   } else {
     await say('Re-planned', 'The plan was rebuilt for the new commute (rule-based fallback while Gemini is unavailable).');
   }
@@ -345,12 +340,17 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   await caption('Step 8 · Change one input', 'Now change the time to <code>02:00 PM</code>, the afternoon clean-air window. Watch the numbers.');
   await selectOpt(timeSel, '14:00', 2500);
   await moveTo(page.getByText('Inhaled PM2.5 Dose').first(), { pause: 600 });
-  await say('Result', 'Same trip, cleaner hour → <b>lower dose</b>. This is the impact model, recomputed live.', 600);
+  await say('Result', 'Same trip, different hour → <b>doses recomputed</b> from the hourly forecast. This is the impact model, not the AI.', 400);
+  await caption('Step 8 · Change activity', 'Now activity <code>Daily Workout & Exercise</code>: outdoor jog vs indoor workout');
+  await selectOpt(actSel, 'exercise', 2500);
+  await moveTo(page.getByText('Inhaled PM2.5 Dose').first(), { pause: 600 });
+  await say('Result', 'Moving the workout indoors → a <b>large dose reduction</b>.', 400);
   const verdict = page.getByText(/SIMULATION VERDICT|Simulation Verdict/i).first();
   await moveTo(verdict, { pause: 1200 });
-  const addPlan = page.getByRole('button', { name: /Add to My Plan/ });
+  const addPlan = page.getByRole('button', { name: /Add to My Plan/ }).first();
+  for (let i = 0; i < 30 && !(await addPlan.isEnabled()); i++) await sleep(500);
   await click(addPlan, { after: 1800 });
-  await caption('Added', 'Scenario added to today\'s plan.', 1800);
+  await caption('Added', '<b>Added to My Plan ✓</b>: the scenario joins today\'s plan.', 2000);
 
   // ================= 5. Room scan =================
   await nav('Room Scan');
@@ -408,7 +408,7 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
     : 'Reply shown from the app\'s built-in fallback (Gemini is unavailable on the live site right now).', 1200);
 
   await caption('Step 10 · Language switch', 'Switch the whole app to Hindi: <code>हिं</code>');
-  await click(page.locator('header').getByRole('button', { name: 'हिं' }).first(), { after: 1500 });
+  await click(page.locator('header').getByRole('button', { name: /Hindi/ }).first(), { after: 1500 });
   const q2 = 'दादी के लिए आज शाम टहलना ठीक है?';
   await caption('Step 10 · Assistant (Hindi)', `Different person, different language: <code>${q2}</code>`);
   await typeInto(ask, q2, { after: 1200 });
@@ -419,9 +419,11 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   await say(gemini.ok > okBefore2 ? 'This is Gemini · dynamic' : 'Reply', gemini.ok > okBefore2
     ? 'A different question about a different person, in Hindi, gets a different answer.'
     : 'The reply comes back in Hindi (fallback text while Gemini is unavailable).', 1200);
+  const disc = page.locator('main').getByText(/डॉक्टर|doctor|medical/i).last();
+  if (await disc.count()) { await moveTo(disc, { pause: 400 }); await caption('Disclaimer', 'Screening guidance, <b>not medical advice</b>.', 2000); }
 
   // ================= 7. How we calculate =================
-  await click(page.locator('header').getByRole('button', { name: 'EN' }).first(), { after: 1200 });
+  await click(page.locator('header').getByRole('button', { name: 'English', exact: true }).first(), { after: 1200 });
   await nav('How We Calculate');
   await scrollTop();
   await say('Step 11 · How We Calculate', 'Every formula and constant is published, with its source.');
