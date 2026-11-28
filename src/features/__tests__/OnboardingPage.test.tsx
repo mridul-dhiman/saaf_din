@@ -75,4 +75,21 @@ describe('OnboardingPage', () => {
       expect.arrayContaining([expect.objectContaining({ name: 'Meera', ageGroup: 'elderly' })]),
     );
   });
+
+  it('saves edited habits from step 3 into the profile', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<OnboardingRoutes />, { route: '/onboarding', profile: null });
+
+    await user.click(await screen.findByRole('button', { name: /3\s*Habits/ }));
+    expect(screen.getByRole('button', { name: /3\s*Habits/ })).toHaveAttribute('aria-current', 'step');
+
+    await user.selectOptions(screen.getByLabelText('Commute Mode'), 'metro');
+    await user.click(screen.getByLabelText(/HEPA Air Purifier/));
+    await user.click(screen.getByRole('button', { name: /Save/ }));
+
+    const saved = vi.mocked(saveProfileToFirestore).mock.calls.at(-1)![0];
+    expect(saved.commute.mode).toBe('metro');
+    expect(typeof saved.hasPurifier).toBe('boolean');
+    expect(saved.cookingTimes?.length).toBeGreaterThan(0);
+  });
 });
