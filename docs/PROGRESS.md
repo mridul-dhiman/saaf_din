@@ -1,11 +1,11 @@
 # SaafDin: Where We Are (session handoff)
 
-Last updated: **2026-11-27**. Read this first when picking the project up on a new machine or in a new session. `docs/HANDOFF.md` is the product spec; this file is the current state and what to do next.
+Last updated: **2026-11-28**. Read this first when picking the project up on a new machine or in a new session. `docs/HANDOFF.md` is the product spec; this file is the current state and what to do next.
 
 ## TL;DR
 
 - App is feature-complete (Phases 1–5) and deployed at **https://saaf-din.web.app**.
-- **Blocker: Gemini does not run on the live site.** Two Firebase console settings are off (see "Blockers" below). Until they're fixed, every plan, room scan and assistant reply on the live site is a fallback or an error, and the Today screen shows **"Rule-based plan · Gemini unavailable"**.
+- **Gemini works on the live site** as of 2026-11-28 (model `gemini-3.5-flash-lite`, plan in ~4 s, badge shows *Planned by Gemini*).
 - Remaining hackathon deliverable: **the demo video**. Script is in `docs/VIDEO_SCRIPT.md`; the submission guide's rules are summarised at the top of it.
 
 ## Set up on a new machine
@@ -26,20 +26,20 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
 - Deploy: `npm run build && firebase deploy --only hosting` (hosting site `saaf-din`, serves `dist/`).
 - Design zips (`*.zip`) are gitignored; the unzipped `design/` folders are committed.
 
-## Blockers (need the Google account owner, in the Firebase console)
+## Firebase console state (all resolved 2026-11-28)
 
-Found on 2026-11-27 by loading the live site with the demo household in headless Chromium:
+- **AI Logic:** enabled with the Gemini Developer API backend.
+- **App Check:** *unenforced* for Firebase AI Logic. The app doesn't send App Check tokens; if enforcement is switched on, every Gemini call fails with 401 "App Check token is invalid".
+- **Anonymous Auth:** enabled.
+- **Gemini quota (free tier):** `gemini-3.5-flash-lite` allows ~500 requests/day, while `gemini-3.8-flash` allows only 20/day. `gemini-2.5-flash` is not available to new projects (404). Check limits at https://ai.dev/rate-limit. Avoid automated test loops against the real API: each fresh browser costs 1–2 plan calls.
 
-1. **Firebase AI Logic is not enabled.** Console error: *"The Firebase AI SDK requires the Firebase AI API ('firebasevertexai.googleapis.com') to be enabled"* (HTTP 403).
-   Fix: Firebase console → project `saaf-din` → **AI Logic** → Get started → choose the **Gemini Developer API** backend (Spark-compatible). Wait a few minutes for it to take effect.
-2. **Anonymous Auth is not enabled.** Error `auth/configuration-not-found`.
-   Fix: Firebase console → **Authentication** → Get started → Sign-in method → enable **Anonymous**.
-3. **Firestore requests return HTTP 400.** Probably a knock-on effect of (2), or the Firestore database not being created yet. After fixing (2), check that Firestore → Database exists (Native mode), then deploy rules with `firebase deploy --only firestore:rules`.
-
-**Verify:** open https://saaf-din.web.app in an incognito window → *Try a demo household* → the badge next to "Action Plan for Today" should go from *Asking Gemini…* to **Planned by Gemini**. No code change or redeploy is needed for (1) and (2).
+**Verify:** open https://saaf-din.web.app in an incognito window → *Try a demo household* → the badge next to "Action Plan for Today" goes from *Asking Gemini…* to **Planned by Gemini**.
 
 ## Recent work (newest first)
 
+- `c3980fd`: switched the model to `gemini-3.5-flash-lite`; quota (429) errors no longer trigger a retry.
+- `560bac7`: `README.md`; Firestore initialised with `ignoreUndefinedProperties` (plan sync was failing on `undefined` fields).
+- `5d1452e`: this file.
 - `9afff5c` (on `main`, pushed, deployed): **Plan-source badge** on Today (*Asking Gemini…* / *Planned by Gemini* / *Rule-based plan · Gemini unavailable*), in English and Hindi. It also fixed two bugs:
   - the plan cache key ignored adopted swaps, so adopting a swap never re-planned;
   - Today passed swap **ids** to Gemini, so the prompt contained empty swap objects. It now passes the full `HABIT_SWAPS` records.
@@ -48,10 +48,9 @@ Found on 2026-11-27 by loading the live site with the demo household in headless
 
 ## Next steps
 
-1. Fix the three console blockers above, then verify the badge says **Planned by Gemini**.
-2. Smoke-test the live Gemini paths: plan, Room Scan with a real photo (not "Try with Sample Room", which is a labelled canned example), and Assistant in English and Hindi.
-3. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
-4. Record the video following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
+1. Smoke-test the live Gemini paths: plan, Room Scan with a real photo (not "Try with Sample Room", which is a labelled canned example), and Assistant in English and Hindi.
+2. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
+3. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
 
 ## Known gaps (unchanged, also in AGENTS.md)
 
