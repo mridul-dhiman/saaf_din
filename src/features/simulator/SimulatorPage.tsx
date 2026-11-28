@@ -59,12 +59,16 @@ export const SimulatorPage: React.FC = () => {
   const addedToPlan = addedIds.has(scenarioActionId);
   const plannedAction = buildSimulatorAction(profile, selections, simulationResults);
 
+  // Adding waits for the forecast so the saved action's receipt has its µg figures.
+  // Removing an already-added action is always allowed.
+  const canAdd = plannedAction !== null && forecastPoints.length > 0;
+
   const toggleAddToPlan = () => {
     const next = new Set(addedIds);
     if (addedToPlan) {
       removeCustomPlanAction(scenarioActionId);
       next.delete(scenarioActionId);
-    } else if (plannedAction) {
+    } else if (canAdd && plannedAction) {
       // The plan card's receipt comes from the impact model, like every other action.
       const impact = computeActionImpact(plannedAction, profile, makePm25Lookup(forecastPoints));
       addCustomPlanAction({ ...plannedAction, impact });
@@ -357,7 +361,7 @@ export const SimulatorPage: React.FC = () => {
           <button
             type="button"
             onClick={toggleAddToPlan}
-            disabled={!plannedAction}
+            disabled={!addedToPlan && !canAdd}
             aria-pressed={addedToPlan}
             className={`w-full md:w-auto px-5 py-2.5 rounded-xl font-label-md text-label-md font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               addedToPlan

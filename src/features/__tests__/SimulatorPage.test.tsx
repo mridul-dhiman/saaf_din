@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { SimulatorPage } from '../simulator/SimulatorPage';
 import { loadCustomPlanActions } from '../../services/customPlan';
 import { DEMO_PROFILE } from '../../types/demoProfile';
+import { currentForecastProvider } from '../../services/forecast';
+import { makeForecast } from '../../test/forecastFixture';
 
 vi.mock('../../services/firebase');
 vi.mock('../../services/gemini');
@@ -88,5 +90,26 @@ describe('SimulatorPage', () => {
     });
 
     expect(await screen.findByRole('button', { name: /Add to My Plan/ })).toBeDisabled();
+  });
+
+  it('keeps Add disabled until the forecast has loaded, so the saved receipt is complete', async () => {
+    const user = userEvent.setup();
+    let resolveForecast: (f: ReturnType<typeof makeForecast>) => void = () => {};
+    vi.mocked(currentForecastProvider.getHourly).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveForecast = resolve;
+      }),
+    );
+    renderWithProviders(<SimulatorPage />);
+
+    const add = await screen.findByRole('button', { name: /Add to My Plan/ });
+    expect(add).toBeDisabled();
+
+    resolveForecast(makeForecast());
+    await waitFor(() => expect(add).toBeEnabled());
+
+    await user.selectOptions(screen.getByLabelText(/Routine Activity/), 'exercise');
+    await user.click(screen.getByRole('button', { name: /Add to My Plan/ }));
+    expect(loadCustomPlanActions()[0].impact.exposureAvoidedUg).toBeGreaterThan(0);
   });
 });
