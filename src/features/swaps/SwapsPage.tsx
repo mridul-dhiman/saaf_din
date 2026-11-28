@@ -20,7 +20,7 @@ export const SwapsPage: React.FC = () => {
     try {
       const saved = localStorage.getItem('saafdin_adopted_swaps');
       return saved ? JSON.parse(saved) : ['swap_home_cooking', 'swap_office_commute'];
-    } catch (e) {
+    } catch {
       return ['swap_home_cooking', 'swap_office_commute'];
     }
   });

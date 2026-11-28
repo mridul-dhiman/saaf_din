@@ -27,6 +27,11 @@ export default tseslint.config(
     },
   },
   {
+    // Context modules export their provider and hook together by design.
+    files: ['src/context/**', 'src/i18n/context.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['src/services/logger.ts', '**/__tests__/**', 'src/test/**'],
     rules: { 'no-console': 'off', '@typescript-eslint/no-explicit-any': 'off' },
   },

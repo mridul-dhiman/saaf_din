@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Profile } from '../types';
 import { DEMO_PROFILE } from '../types/demoProfile';
 import {
@@ -46,6 +46,8 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  // Whether a profile was found in localStorage at mount; decides if Firestore is consulted.
+  const hadLocalProfileAtMount = useRef(profileState !== null);
 
   useEffect(() => {
     let isMounted = true;
@@ -55,7 +57,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       await initAnonymousAuth();
 
       // 2. If no local profile found, attempt to load from Firestore
-      if (!profileState) {
+      if (!hadLocalProfileAtMount.current) {
         try {
           const remoteProfile = await loadProfileFromFirestore();
           if (isMounted && remoteProfile) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
@@ -32,14 +32,12 @@ export const TodayPage: React.FC = () => {
 
   const todayDateStr = new Date().toISOString().slice(0, 10);
 
-  const fetchForecast = async () => {
+  const { lat, lon } = profile.location;
+  const fetchForecast = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await currentForecastProvider.getHourly(
-        profile.location.lat,
-        profile.location.lon
-      );
+      const data = await currentForecastProvider.getHourly(lat, lon);
       setForecast(data);
     } catch (err: unknown) {
       logger.error('Failed to load forecast data:', err);
@@ -47,11 +45,11 @@ export const TodayPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [lat, lon]);
 
   useEffect(() => {
     fetchForecast();
-  }, [profile.location.lat, profile.location.lon]);
+  }, [fetchForecast]);
 
   const windowsResult = useMemo(() => {
     if (!forecast || forecast.points.length === 0) {
@@ -82,7 +80,7 @@ export const TodayPage: React.FC = () => {
       if (customSaved) {
         customActions = JSON.parse(customSaved);
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
 
@@ -114,7 +112,7 @@ export const TodayPage: React.FC = () => {
       try {
         const savedSwaps = localStorage.getItem('saafdin_adopted_swaps');
         if (savedSwaps) adoptedSwapIds = JSON.parse(savedSwaps);
-      } catch (e) {
+      } catch {
         // ignore
       }
 
@@ -144,7 +142,7 @@ export const TodayPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [forecast, profile, windowsResult]);
+  }, [forecast, profile, windowsResult, todayDateStr]);
 
   // Toggle action completion
   const handleToggleAction = (id: string) => {

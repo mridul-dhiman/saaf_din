@@ -72,7 +72,7 @@ export function getCurrentUid(): string {
   try {
     const cachedUid = localStorage.getItem('saafdin_auth_uid');
     if (cachedUid) return cachedUid;
-  } catch (e) {
+  } catch {
     // ignore
   }
   return 'anonymous_local_user';
@@ -119,7 +119,7 @@ export async function loadProfileFromFirestore(): Promise<Profile | null> {
         const p = snap.data().profile as Profile;
         try {
           localStorage.setItem('saafdin_profile', JSON.stringify(p));
-        } catch (e) {
+        } catch {
           // ignore
         }
         return p;
@@ -212,7 +212,7 @@ export async function loadPlanFromFirestore(
         try {
           localStorage.setItem(storageKey, JSON.stringify(res.completionMap));
           localStorage.setItem(`${storageKey}_full`, JSON.stringify(res));
-        } catch (e) {
+        } catch {
           // ignore
         }
         return res;
@@ -281,7 +281,7 @@ export async function loadSwapsFromFirestore(): Promise<string[] | null> {
       if (list.length > 0) {
         try {
           localStorage.setItem('saafdin_adopted_swaps', JSON.stringify(list));
-        } catch (e) {
+        } catch {
           // ignore
         }
         return list;

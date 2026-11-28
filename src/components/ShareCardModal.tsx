@@ -34,7 +34,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           url: 'https://saaf-din.web.app',
         });
         return;
-      } catch (err) {
+      } catch {
         // Fallback to clipboard
       }
     }
