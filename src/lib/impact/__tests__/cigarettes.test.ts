@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { getTimeSlices, makePm25Lookup } from '../exposure';
-import { calcCigarettesAvoided, calcActionCigarettesAvoided, calcTotalCigarettesAvoided, formatCigarettes } from '../cigarettes';
+import {
+  calcCigarettesAvoided,
+  calcActionCigarettesAvoided,
+  calcTotalCigarettesAvoided,
+  formatCigarettes,
+} from '../cigarettes';
 import { computeActionImpact } from '../actionImpact';
 import type { PlannedAction } from '../../../types';
 import { MOCK_PROFILE } from './fixtures';
@@ -18,7 +23,7 @@ describe('Cigarette equivalence (Berkeley Earth)', () => {
       slices,
       () => 22,
       { fEnv: 1.0, fMask: 1.0 },
-      { fEnv: 0.0, fMask: 1.0 }
+      { fEnv: 0.0, fMask: 1.0 },
     );
 
     expect(cigs).not.toBeNull();
@@ -66,7 +71,7 @@ describe('Cigarette equivalence (Berkeley Earth)', () => {
 
     const totalCigs = calcTotalCigarettesAvoided(
       [{ impact: impact1 }, { impact: impact2 }],
-      lookup
+      lookup,
     );
 
     const expectedCigs = (80 + 140) / (22 * 24);
@@ -103,7 +108,7 @@ describe('Cigarette equivalence (Berkeley Earth)', () => {
     const cigs = calcActionCigarettesAvoided(
       impact.baselineSlices!,
       impact.alternativeSlices!,
-      lookup
+      lookup,
     );
     expect(cigs).not.toBeNull();
     expect(cigs!).toBeCloseTo(240 / (22 * 24), 5);
@@ -152,13 +157,13 @@ describe('Cigarette equivalence (Berkeley Earth)', () => {
     // calcTotalCigarettesAvoided should only count the valid action
     const totalCigs = calcTotalCigarettesAvoided(
       [{ impact: impactValid }, { impact: impactInvalid }],
-      lookup
+      lookup,
     );
 
     const singleActionCigs = calcActionCigarettesAvoided(
       impactValid.baselineSlices!,
       impactValid.alternativeSlices!,
-      lookup
+      lookup,
     );
     expect(totalCigs).toBeCloseTo(singleActionCigs!, 5);
   });

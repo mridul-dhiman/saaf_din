@@ -2,9 +2,7 @@ import type { Profile, HourlyForecastPoint } from '../../../types';
 
 export const MOCK_PROFILE: Profile = {
   location: { name: 'Delhi', lat: 28.61, lon: 77.23 },
-  members: [
-    { id: 'm1', name: 'Arjun', ageGroup: 'adult', sensitivities: [] },
-  ],
+  members: [{ id: 'm1', name: 'Arjun', ageGroup: 'adult', sensitivities: [] }],
   commute: {
     mode: 'car_petrol',
     distanceKm: 18,

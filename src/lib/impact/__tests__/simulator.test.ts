@@ -48,7 +48,7 @@ describe('What-if simulator', () => {
         activity: 'exercise',
         timeSlot: '08:30',
         selectedMemberId: 'm1',
-      }
+      },
     );
 
     expect(resPurifier.baseline.inhaledUg).toBe(160);
@@ -75,7 +75,7 @@ describe('What-if simulator', () => {
         activity: 'ventilation',
         timeSlot: '08:30',
         selectedMemberId: 'm1',
-      }
+      },
     );
 
     expect(resNoPurifier.baseline.inhaledUg).toBe(27);
@@ -145,6 +145,8 @@ describe('What-if simulator', () => {
       timeSlot: '08:30',
       selectedMemberId: 'm1',
     });
-    expect(simMetro.verdict).toContain(`comparable particulate exposure (within ${SIMULATOR_COMPARABLE_TOLERANCE_PCT}%)`);
+    expect(simMetro.verdict).toContain(
+      `comparable particulate exposure (within ${SIMULATOR_COMPARABLE_TOLERANCE_PCT}%)`,
+    );
   });
 });

@@ -27,7 +27,9 @@ describe('AI Validators: Quantity Detector (containsQuantity)', () => {
   it('allows approved product and pollutant terms without flagging them', () => {
     expect(containsQuantity('Wear N95 mask during morning transit')).toBe(false);
     expect(containsQuantity('Use FFP2 respirator for outdoor cycling')).toBe(false);
-    expect(containsQuantity('PM2.5 concentration peaks during winter temperature inversion')).toBe(false);
+    expect(containsQuantity('PM2.5 concentration peaks during winter temperature inversion')).toBe(
+      false,
+    );
     expect(containsQuantity('High PM10 dust particles detected')).toBe(false);
     expect(containsQuantity('Metro rail eliminates vehicle CO2 tailpipe emissions')).toBe(false);
     expect(containsQuantity('Reduces household CO₂ output')).toBe(false);
@@ -310,8 +312,22 @@ describe('AI Validators: Room Audit Findings (validateRoomFindings)', () => {
 describe('AI Validators: plan memberId "null" text', () => {
   it('treats the string "null" as a household-wide action', () => {
     const raw = [
-      { type: 'ventilate', start: '14:00', end: '16:00', title: 'Open windows for fresh air', reason: 'Cleaner afternoon air.', memberId: 'null' },
-      { type: 'run_purifier', start: '20:00', end: '22:00', title: 'Run the air purifier', reason: 'Evening pollution rises.', memberId: null },
+      {
+        type: 'ventilate',
+        start: '14:00',
+        end: '16:00',
+        title: 'Open windows for fresh air',
+        reason: 'Cleaner afternoon air.',
+        memberId: 'null',
+      },
+      {
+        type: 'run_purifier',
+        start: '20:00',
+        end: '22:00',
+        title: 'Run the air purifier',
+        reason: 'Evening pollution rises.',
+        memberId: null,
+      },
     ];
     const res = validatePlan(raw, MOCK_PROFILE);
     expect(res.success).toBe(true);
@@ -337,7 +353,8 @@ describe('AI Validators: room finding coordinates (normalizeCoord)', () => {
 describe('AI Validators: Assistant Reply (validateAssistantReply)', () => {
   it('validates a clean assistant reply with no invented numbers', () => {
     const raw = {
-      replyText: 'I recommend keeping windows closed during morning rush and using an N95 mask outdoors.',
+      replyText:
+        'I recommend keeping windows closed during morning rush and using an N95 mask outdoors.',
       recommendedAction: {
         type: 'wear_mask',
         title: 'Wear N95 mask during morning transit',
@@ -368,7 +385,12 @@ describe('AI Validators: Assistant Reply (validateAssistantReply)', () => {
   it('drops a recommended action whose end is not after its start', () => {
     const raw = {
       replyText: 'Keep the evening walk indoors today.',
-      recommendedAction: { type: 'move_activity_indoors', title: 'Walk indoors this evening', start: '19:00', end: '18:00' },
+      recommendedAction: {
+        type: 'move_activity_indoors',
+        title: 'Walk indoors this evening',
+        start: '19:00',
+        end: '18:00',
+      },
     };
 
     const res = validateAssistantReply(raw, MOCK_PROFILE, []);

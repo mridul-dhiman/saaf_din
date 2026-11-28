@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { makePm25Lookup } from '../exposure';
-import { ENV_FACTORS, EMISSION_FACTORS, PURIFIER_WATTS, GRID_KG_CO2_PER_KWH, MODE_TO_ENV } from '../constants';
+import {
+  ENV_FACTORS,
+  EMISSION_FACTORS,
+  PURIFIER_WATTS,
+  GRID_KG_CO2_PER_KWH,
+  MODE_TO_ENV,
+} from '../constants';
 import { computeActionImpact } from '../actionImpact';
 import type { Profile, PlannedAction } from '../../../types';
 import { MOCK_PROFILE, POINTS_24H } from './fixtures';
@@ -68,7 +74,7 @@ describe('Action impact receipts', () => {
 
     // Calculation breakdown should record electrical CO2 cost
     // 3 hours * 45W = 135 Wh = 0.135 kWh. 0.135 * 0.7 kg/kWh = 0.0945 kg CO2 -> 0.09
-    const expectedCost = Number(((PURIFIER_WATTS * 3 / 1000) * GRID_KG_CO2_PER_KWH).toFixed(2));
+    const expectedCost = Number((((PURIFIER_WATTS * 3) / 1000) * GRID_KG_CO2_PER_KWH).toFixed(2));
     expect(res.calculationBreakdown?.co2CostKg).toBe(expectedCost);
   });
 
@@ -123,7 +129,7 @@ describe('Action impact receipts', () => {
     expect(cb?.efBase).toBe(EMISSION_FACTORS.car_petrol);
     expect(cb?.efAlt).toBe(EMISSION_FACTORS.metro);
     expect(cb?.fEnvBase).toBe(ENV_FACTORS.car_closed_recirc); // 0.4
-    expect(cb?.fEnvAlt).toBe(ENV_FACTORS.metro);             // 0.5
+    expect(cb?.fEnvAlt).toBe(ENV_FACTORS.metro); // 0.5
     expect(cb?.hourlyPm25.length).toBeGreaterThan(0);
   });
 

@@ -16,7 +16,13 @@ describe('Habit swap scoring', () => {
           name: 'Arjun',
           ageGroup: 'adult',
           sensitivities: [],
-          routine: { label: 'Morning run', start: '06:00', end: '07:00', outdoors: true, intensity: 'moderate' },
+          routine: {
+            label: 'Morning run',
+            start: '06:00',
+            end: '07:00',
+            outdoors: true,
+            intensity: 'moderate',
+          },
         },
         { id: 'm2', name: 'Aarav', ageGroup: 'child', sensitivities: ['asthma'] },
       ],
@@ -36,7 +42,9 @@ describe('Habit swap scoring', () => {
     expect(schoolSwap?.exposureAvoidedUg).toBeNull();
     expect(schoolSwap?.co2SavedKg).toBeNull();
     expect(schoolSwap?.cigarettesAvoided).toBeNull();
-    expect(schoolSwap?.specialBenefit).toBe('Shields developing lungs from direct roadside tailpipe emissions');
+    expect(schoolSwap?.specialBenefit).toBe(
+      'Shields developing lungs from direct roadside tailpipe emissions',
+    );
 
     // 2. Profile without child: no school run swap
     const profileNoChild: Profile = {
@@ -47,7 +55,13 @@ describe('Habit swap scoring', () => {
           name: 'Arjun',
           ageGroup: 'adult',
           sensitivities: [],
-          routine: { label: 'Morning run', start: '06:00', end: '07:00', outdoors: true, intensity: 'moderate' },
+          routine: {
+            label: 'Morning run',
+            start: '06:00',
+            end: '07:00',
+            outdoors: true,
+            intensity: 'moderate',
+          },
         },
       ],
     };
@@ -79,7 +93,13 @@ describe('Habit swap scoring', () => {
           name: 'Arjun',
           ageGroup: 'adult',
           sensitivities: [],
-          routine: { label: 'Gym indoor', start: '06:00', end: '07:00', outdoors: false, intensity: 'moderate' },
+          routine: {
+            label: 'Gym indoor',
+            start: '06:00',
+            end: '07:00',
+            outdoors: false,
+            intensity: 'moderate',
+          },
         },
       ],
     };

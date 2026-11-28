@@ -128,8 +128,14 @@ describe('Rule-based planner', () => {
       cookingTimes: undefined,
     };
 
-    const planWithoutCooking = generateRuleBasedPlan(profileWithoutCooking, POINTS_24H, mockWindows);
-    const exhaustWithoutCooking = planWithoutCooking.find((a) => a.type === 'use_exhaust_while_cooking');
+    const planWithoutCooking = generateRuleBasedPlan(
+      profileWithoutCooking,
+      POINTS_24H,
+      mockWindows,
+    );
+    const exhaustWithoutCooking = planWithoutCooking.find(
+      (a) => a.type === 'use_exhaust_while_cooking',
+    );
     expect(exhaustWithoutCooking).toBeDefined();
     expect(exhaustWithoutCooking?.start).toBe('');
     expect(exhaustWithoutCooking?.end).toBe('');
