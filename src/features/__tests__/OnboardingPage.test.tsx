@@ -81,7 +81,10 @@ describe('OnboardingPage', () => {
     renderWithProviders(<OnboardingRoutes />, { route: '/onboarding', profile: null });
 
     await user.click(await screen.findByRole('button', { name: /3\s*Habits/ }));
-    expect(screen.getByRole('button', { name: /3\s*Habits/ })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: /3\s*Habits/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
 
     await user.selectOptions(screen.getByLabelText('Commute Mode'), 'metro');
     await user.click(screen.getByLabelText(/HEPA Air Purifier/));

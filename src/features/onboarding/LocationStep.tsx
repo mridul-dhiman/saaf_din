@@ -31,7 +31,8 @@ export const LocationStep: React.FC<LocationStepProps> = ({
   // Fetch AQI preview for selected location
   useEffect(() => {
     let active = true;
-    currentForecastProvider.getHourly(lat, lon)
+    currentForecastProvider
+      .getHourly(lat, lon)
       .then((f) => {
         if (active && f.points.length > 0) {
           setPreviewAqi(f.points[0].us_aqi);
@@ -89,15 +90,16 @@ export const LocationStep: React.FC<LocationStepProps> = ({
       (pos) => {
         setLat(pos.coords.latitude);
         setLon(pos.coords.longitude);
-        setLocationName(`Current Location (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`);
+        setLocationName(
+          `Current Location (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`,
+        );
       },
       (err) => {
         logger.warn('Geolocation error:', err);
         alert('Could not determine location. Please search manually.');
-      }
+      },
     );
   };
-
 
   const previewBand = previewAqi !== null ? getAqiBand(previewAqi) : null;
 
@@ -115,7 +117,10 @@ export const LocationStep: React.FC<LocationStepProps> = ({
       {/* Search Input & GPS button */}
       <div className="flex flex-col gap-2 relative">
         <div className="relative flex items-center">
-          <span aria-hidden="true" className="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none"
+          >
             search
           </span>
           <input
@@ -132,7 +137,9 @@ export const LocationStep: React.FC<LocationStepProps> = ({
             className="absolute right-2 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors text-label-sm font-semibold flex items-center gap-1 cursor-pointer"
             title="Use my current GPS location"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">my_location</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">
+              my_location
+            </span>
             <span>{t.onboarding.gpsButton}</span>
           </button>
         </div>
@@ -149,7 +156,8 @@ export const LocationStep: React.FC<LocationStepProps> = ({
               >
                 <span className="font-semibold">{place.name}</span>
                 <span className="text-outline text-[12px]">
-                  {place.admin1 ? `${place.admin1}, ` : ''}{place.country || ''}
+                  {place.admin1 ? `${place.admin1}, ` : ''}
+                  {place.country || ''}
                 </span>
               </button>
             ))}
@@ -191,7 +199,9 @@ export const LocationStep: React.FC<LocationStepProps> = ({
       <div className="rounded-xl bg-surface-container-low p-space-md flex items-center justify-between border border-surface-container">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
-            <span aria-hidden="true" className="material-symbols-outlined text-[22px]">location_on</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
+              location_on
+            </span>
           </div>
           <div className="flex flex-col">
             <span className="font-headline-sm text-[16px] text-on-surface font-bold">
@@ -228,7 +238,9 @@ export const LocationStep: React.FC<LocationStepProps> = ({
           className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm"
         >
           <span>{t.common.continue}</span>
-          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+            arrow_forward
+          </span>
         </button>
       </div>
     </div>

@@ -5,7 +5,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import { TodayPage } from '../today/TodayPage';
 import { currentForecastProvider } from '../../services/forecast';
 import { generateGeminiPlan } from '../../services/gemini';
-import { savePlanToFirestore } from '../../services/firebase';
+import { savePlanToFirestore, loadPlanFromFirestore } from '../../services/firebase';
 import { makeForecast } from '../../test/forecastFixture';
 
 vi.mock('../../services/firebase');
@@ -73,5 +73,33 @@ describe('TodayPage', () => {
     await user.click(screen.getByRole('button', { name: /retry/i }));
 
     expect(await screen.findByText(/Best Window/)).toBeInTheDocument();
+  });
+
+  it('replaces the rule-based plan with a validated Gemini plan when one arrives', async () => {
+    vi.mocked(generateGeminiPlan).mockImplementationOnce(async (profile, points, windows) => {
+      const { generateRuleBasedPlan } = await import('../../lib/impact/rulePlanner');
+      const [first] = generateRuleBasedPlan(profile, points, windows);
+      return { source: 'gemini', actions: [{ ...first, id: 'g1', title: 'Gemini suggestion' }] };
+    });
+    renderWithProviders(<TodayPage />);
+
+    expect(await screen.findByText('Gemini suggestion')).toBeInTheDocument();
+    expect(screen.getByText(/Planned by Gemini/i)).toBeInTheDocument();
+  });
+
+  it('restores completion state saved earlier today', async () => {
+    const { generateRuleBasedPlan } = await import('../../lib/impact/rulePlanner');
+    const { findBestAndWorstWindows } = await import('../../lib/aqi');
+    const { DEMO_PROFILE } = await import('../../types/demoProfile');
+    const points = makeForecast().points;
+    const saved = generateRuleBasedPlan(DEMO_PROFILE, points, findBestAndWorstWindows(points));
+    vi.mocked(loadPlanFromFirestore).mockResolvedValueOnce({
+      actions: saved,
+      completionMap: { [saved[0].id]: true },
+    });
+    renderWithProviders(<TodayPage />);
+
+    const box = await screen.findByRole('checkbox', { name: `Mark done: ${saved[0].title}` });
+    expect(box).toBeChecked();
   });
 });

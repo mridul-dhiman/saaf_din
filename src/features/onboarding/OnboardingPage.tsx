@@ -24,7 +24,9 @@ function habitsFromProfile(profile: Profile): HabitsState {
     hasExhaust: profile.hasExhaust,
     hasPurifier: profile.hasPurifier,
     cookingTimes:
-      profile.cookingTimes && profile.cookingTimes.length > 0 ? profile.cookingTimes : DEFAULT_COOKING_TIMES,
+      profile.cookingTimes && profile.cookingTimes.length > 0
+        ? profile.cookingTimes
+        : DEFAULT_COOKING_TIMES,
     hasSchoolRun: !!profile.schoolRun || profile.members.some((m) => m.ageGroup === 'child'),
     schoolRunTime: profile.schoolRun?.time || '07:45',
     schoolRunDistance: profile.schoolRun?.distanceKm || 6,
@@ -43,7 +45,8 @@ export const OnboardingPage: React.FC = () => {
   const [members, setMembers] = useState<Member[]>(profile.members);
   const [habits, setHabits] = useState<HabitsState>(() => habitsFromProfile(profile));
 
-  const updateHabits = (patch: Partial<HabitsState>) => setHabits((prev) => ({ ...prev, ...patch }));
+  const updateHabits = (patch: Partial<HabitsState>) =>
+    setHabits((prev) => ({ ...prev, ...patch }));
 
   // Demo household: loads DEMO_PROFILE with isDemo: true and routes to /today
   const handleLoadDemo = () => {
@@ -84,7 +87,9 @@ export const OnboardingPage: React.FC = () => {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-space-sm">
             <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold">
-              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">home</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
+                home
+              </span>
             </div>
             <div className="flex flex-col">
               <h1 className="font-headline-md text-headline-sm lg:text-headline-md text-on-surface font-bold">
@@ -100,7 +105,12 @@ export const OnboardingPage: React.FC = () => {
             onClick={handleLoadDemo}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container/20 text-on-secondary-container hover:bg-secondary-container/30 transition-colors font-label-md text-label-md font-semibold cursor-pointer"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-secondary">magic_button</span>
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[16px] text-secondary"
+            >
+              magic_button
+            </span>
             <span>{t.common.tryDemo}</span>
           </button>
         </div>
@@ -112,10 +122,14 @@ export const OnboardingPage: React.FC = () => {
             aria-current={step === 1 ? 'step' : undefined}
             onClick={() => setStep(1)}
             className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all ${
-              step === 1 ? 'border-primary text-primary font-bold' : 'border-surface-container text-outline'
+              step === 1
+                ? 'border-primary text-primary font-bold'
+                : 'border-surface-container text-outline'
             }`}
           >
-            <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">1</span>
+            <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">
+              1
+            </span>
             <span className="font-label-sm text-label-sm">Location</span>
           </button>
           <button
@@ -123,10 +137,14 @@ export const OnboardingPage: React.FC = () => {
             aria-current={step === 2 ? 'step' : undefined}
             onClick={() => setStep(2)}
             className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all ${
-              step === 2 ? 'border-primary text-primary font-bold' : 'border-surface-container text-outline'
+              step === 2
+                ? 'border-primary text-primary font-bold'
+                : 'border-surface-container text-outline'
             }`}
           >
-            <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">2</span>
+            <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">
+              2
+            </span>
             <span className="font-label-sm text-label-sm">Family</span>
           </button>
           <button
@@ -134,10 +152,14 @@ export const OnboardingPage: React.FC = () => {
             aria-current={step === 3 ? 'step' : undefined}
             onClick={() => setStep(3)}
             className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all ${
-              step === 3 ? 'border-primary text-primary font-bold' : 'border-surface-container text-outline'
+              step === 3
+                ? 'border-primary text-primary font-bold'
+                : 'border-surface-container text-outline'
             }`}
           >
-            <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">3</span>
+            <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">
+              3
+            </span>
             <span className="font-label-sm text-label-sm">Habits</span>
           </button>
         </div>
@@ -165,14 +187,22 @@ export const OnboardingPage: React.FC = () => {
       )}
 
       {step === 3 && (
-        <HabitsStep habits={habits} update={updateHabits} onBack={() => setStep(2)} onSave={handleSaveProfile} />
+        <HabitsStep
+          habits={habits}
+          update={updateHabits}
+          onBack={() => setStep(2)}
+          onSave={handleSaveProfile}
+        />
       )}
 
       {/* Privacy and Medical Disclaimer footer */}
       <div className="flex items-center gap-2 text-outline text-[12px] px-2">
-        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">info</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+          info
+        </span>
         <span>
-          Profile is stored in your private Firebase document and cached in your browser. SaafDin provides screening guidance and does not replace medical advice.
+          Profile is stored in your private Firebase document and cached in your browser. SaafDin
+          provides screening guidance and does not replace medical advice.
         </span>
       </div>
     </div>

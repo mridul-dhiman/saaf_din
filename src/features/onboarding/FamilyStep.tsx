@@ -23,20 +23,20 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
   const [newMemberRoutineOutdoors, setNewMemberRoutineOutdoors] = useState(true);
   const [newMemberRoutineIntensity, setNewMemberRoutineIntensity] = useState<Intensity>('moderate');
 
-
   // Add Member
   const handleAddMember = () => {
     if (!newMemberName.trim()) return;
 
-    const routine = hasRoutine && newMemberRoutineLabel.trim()
-      ? {
-          label: newMemberRoutineLabel.trim(),
-          start: newMemberRoutineStart,
-          end: newMemberRoutineEnd,
-          outdoors: newMemberRoutineOutdoors,
-          intensity: newMemberRoutineIntensity,
-        }
-      : undefined;
+    const routine =
+      hasRoutine && newMemberRoutineLabel.trim()
+        ? {
+            label: newMemberRoutineLabel.trim(),
+            start: newMemberRoutineStart,
+            end: newMemberRoutineEnd,
+            outdoors: newMemberRoutineOutdoors,
+            intensity: newMemberRoutineIntensity,
+          }
+        : undefined;
 
     const newMember: Member = {
       id: `m_${Date.now()}`,
@@ -116,8 +116,16 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                 </div>
                 {member.routine && (
                   <div className="flex items-center gap-1 mt-1 text-[11px] text-on-surface-variant font-medium">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[13px] text-primary">schedule</span>
-                    <span>{member.routine.label} ({member.routine.start}–{member.routine.end}{member.routine.outdoors ? ', Outdoors' : ''})</span>
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-[13px] text-primary"
+                    >
+                      schedule
+                    </span>
+                    <span>
+                      {member.routine.label} ({member.routine.start}–{member.routine.end}
+                      {member.routine.outdoors ? ', Outdoors' : ''})
+                    </span>
                   </div>
                 )}
               </div>
@@ -129,7 +137,9 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
               aria-label={`Remove ${member.name}`}
               className="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">delete</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                delete
+              </span>
             </button>
           </div>
         ))}
@@ -200,7 +210,9 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
           {hasRoutine && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-surface-container-lowest rounded-xl border border-surface-container">
               <div className="sm:col-span-2">
-                <label htmlFor="onb-routine-description" className="text-[11px] text-outline">Routine Description</label>
+                <label htmlFor="onb-routine-description" className="text-[11px] text-outline">
+                  Routine Description
+                </label>
                 <input
                   id="onb-routine-description"
                   type="text"
@@ -211,7 +223,9 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                 />
               </div>
               <div>
-                <label htmlFor="onb-start-time" className="text-[11px] text-outline">Start Time</label>
+                <label htmlFor="onb-start-time" className="text-[11px] text-outline">
+                  Start Time
+                </label>
                 <input
                   id="onb-start-time"
                   type="time"
@@ -221,7 +235,9 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                 />
               </div>
               <div>
-                <label htmlFor="onb-end-time" className="text-[11px] text-outline">End Time</label>
+                <label htmlFor="onb-end-time" className="text-[11px] text-outline">
+                  End Time
+                </label>
                 <input
                   id="onb-end-time"
                   type="time"
@@ -242,7 +258,9 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                 </label>
               </div>
               <div>
-                <label htmlFor="onb-physical-intensity" className="text-[11px] text-outline">Physical Intensity</label>
+                <label htmlFor="onb-physical-intensity" className="text-[11px] text-outline">
+                  Physical Intensity
+                </label>
                 <select
                   id="onb-physical-intensity"
                   value={newMemberRoutineIntensity}
@@ -284,7 +302,9 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
           className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
         >
           <span>{t.common.continue}</span>
-          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+            arrow_forward
+          </span>
         </button>
       </div>
     </div>
