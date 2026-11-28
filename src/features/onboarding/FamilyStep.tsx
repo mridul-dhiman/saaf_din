@@ -296,10 +296,16 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
         >
           {t.common.back}
         </button>
+        {members.length === 0 && (
+          <p role="status" className="text-[12px] text-on-surface-variant px-2">
+            {t.onboarding.addMemberToContinue}
+          </p>
+        )}
         <button
           type="button"
           onClick={onNext}
-          className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
+          disabled={members.length === 0}
+          className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span>{t.common.continue}</span>
           <span aria-hidden="true" className="material-symbols-outlined text-[18px]">

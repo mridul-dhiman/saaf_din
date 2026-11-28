@@ -158,6 +158,9 @@ export interface TranslationDictionary {
     step3Title: string;
     step3Desc: string;
     searchPlaceholder: string;
+    noPlacesFound: string;
+    pickPlaceHint: string;
+    addMemberToContinue: string;
     gpsButton: string;
     popularCities: string;
     addMember: string;

@@ -35,15 +35,35 @@ function habitsFromProfile(profile: Profile): HabitsState {
 
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, setProfile, loadDemoProfile } = useProfile();
+  const { profile, hasProfile, setProfile, loadDemoProfile } = useProfile();
   const { t } = useLanguage();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [locationName, setLocationName] = useState(profile.location.name);
+  // A first-time visitor starts with an empty household and no location; `profile` is
+  // then only the demo fallback, used for neutral habit defaults (commute, cooking times).
+  const [locationName, setLocationName] = useState(hasProfile ? profile.location.name : '');
   const [lat, setLat] = useState(profile.location.lat);
   const [lon, setLon] = useState(profile.location.lon);
-  const [members, setMembers] = useState<Member[]>(profile.members);
-  const [habits, setHabits] = useState<HabitsState>(() => habitsFromProfile(profile));
+  const [locationConfirmed, setLocationConfirmed] = useState(hasProfile);
+  const [members, setMembers] = useState<Member[]>(hasProfile ? profile.members : []);
+  const [habits, setHabits] = useState<HabitsState>(() =>
+    habitsFromProfile(hasProfile ? profile : { ...profile, members: [], schoolRun: undefined }),
+  );
+
+  const canOpenStep = (target: 1 | 2 | 3) =>
+    target === 1 || (locationConfirmed && (target === 2 || members.length > 0));
+
+  const handleQueryChange = (text: string) => {
+    setLocationName(text);
+    setLocationConfirmed(false);
+  };
+
+  const handlePick = (name: string, pickedLat: number, pickedLon: number) => {
+    setLocationName(name);
+    setLat(pickedLat);
+    setLon(pickedLon);
+    setLocationConfirmed(true);
+  };
 
   const updateHabits = (patch: Partial<HabitsState>) =>
     setHabits((prev) => ({ ...prev, ...patch }));
@@ -120,8 +140,9 @@ export const OnboardingPage: React.FC = () => {
           <button
             type="button"
             aria-current={step === 1 ? 'step' : undefined}
+            disabled={!canOpenStep(1)}
             onClick={() => setStep(1)}
-            className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all ${
+            className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               step === 1
                 ? 'border-primary text-primary font-bold'
                 : 'border-surface-container text-outline'
@@ -135,8 +156,9 @@ export const OnboardingPage: React.FC = () => {
           <button
             type="button"
             aria-current={step === 2 ? 'step' : undefined}
+            disabled={!canOpenStep(2)}
             onClick={() => setStep(2)}
-            className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all ${
+            className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               step === 2
                 ? 'border-primary text-primary font-bold'
                 : 'border-surface-container text-outline'
@@ -150,8 +172,9 @@ export const OnboardingPage: React.FC = () => {
           <button
             type="button"
             aria-current={step === 3 ? 'step' : undefined}
+            disabled={!canOpenStep(3)}
             onClick={() => setStep(3)}
-            className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all ${
+            className={`flex-1 flex items-center gap-2 pb-1 border-b-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               step === 3
                 ? 'border-primary text-primary font-bold'
                 : 'border-surface-container text-outline'
@@ -170,9 +193,9 @@ export const OnboardingPage: React.FC = () => {
           locationName={locationName}
           lat={lat}
           lon={lon}
-          setLocationName={setLocationName}
-          setLat={setLat}
-          setLon={setLon}
+          locationConfirmed={locationConfirmed}
+          onQueryChange={handleQueryChange}
+          onPick={handlePick}
           onNext={() => setStep(2)}
         />
       )}
