@@ -27,13 +27,14 @@ export interface ValidatedAssistantReply {
  * Returns null if validation fails.
  */
 export function validateAssistantReply(
-  data: any,
+  input: unknown,
   profile: Profile,
   allowedForecastValues: (number | string)[] = []
 ): ValidatedAssistantReply | null {
-  if (!data || typeof data !== 'object') {
+  if (!input || typeof input !== 'object') {
     return null;
   }
+  const data = input as Record<string, unknown>;
 
   // 1. Reply Text
   if (typeof data.replyText !== 'string' || data.replyText.trim().length === 0) {
@@ -51,8 +52,8 @@ export function validateAssistantReply(
   let recommendedAction: AssistantRecommendedAction | undefined = undefined;
 
   if (data.recommendedAction && typeof data.recommendedAction === 'object') {
-    const rawAct = data.recommendedAction;
-    if (rawAct.type && ALLOWED_ACTION_TYPES.includes(rawAct.type)) {
+    const rawAct = data.recommendedAction as Record<string, unknown>;
+    if (typeof rawAct.type === 'string' && (ALLOWED_ACTION_TYPES as string[]).includes(rawAct.type)) {
       const type = rawAct.type as ActionType;
 
       // Title and times must come from the model. Without them there is no real action
@@ -64,15 +65,18 @@ export function validateAssistantReply(
 
       // Member ID
       let memberId: string | null = null;
-      if (rawAct.memberId && typeof rawAct.memberId === 'string') {
-        const found = profile.members.find((m) => m.id === rawAct.memberId);
+      const rawMemberId = rawAct.memberId;
+      if (rawMemberId && typeof rawMemberId === 'string') {
+        const found = profile.members.find((m) => m.id === rawMemberId);
         if (found) {
           memberId = found.id;
         }
       }
 
-      const start = typeof rawAct.start === 'string' && TIME_REGEX.test(rawAct.start) ? rawAct.start : null;
-      const end = typeof rawAct.end === 'string' && TIME_REGEX.test(rawAct.end) ? rawAct.end : null;
+      const rawStart = rawAct.start;
+      const rawEnd = rawAct.end;
+      const start = typeof rawStart === 'string' && TIME_REGEX.test(rawStart) ? rawStart : null;
+      const end = typeof rawEnd === 'string' && TIME_REGEX.test(rawEnd) ? rawEnd : null;
 
       if (title && start && end && end > start) {
         recommendedAction = {

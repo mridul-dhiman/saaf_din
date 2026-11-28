@@ -41,9 +41,9 @@ export const TodayPage: React.FC = () => {
         profile.location.lon
       );
       setForecast(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       logger.error('Failed to load forecast data:', err);
-      setError(err?.message || 'Could not connect to forecast service. Please try again.');
+      setError((err instanceof Error && err.message) || 'Could not connect to forecast service. Please try again.');
     } finally {
       setLoading(false);
     }

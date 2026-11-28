@@ -10,6 +10,7 @@ import {
   Firestore,
 } from 'firebase/firestore';
 import { Profile } from '../types';
+import type { EnrichedAction } from '../lib/impact/rulePlanner';
 import { logger } from './logger';
 
 export const firebaseConfig = {
@@ -141,13 +142,19 @@ export async function loadProfileFromFirestore(): Promise<Profile | null> {
   return null;
 }
 
+/** A day's plan as persisted locally and in Firestore. */
+export interface StoredPlan {
+  actions: EnrichedAction[];
+  completionMap: Record<string, boolean>;
+}
+
 /**
  * Saves daily action plan & completion states to users/{uid}/plans/{yyyy-mm-dd}.
  * LocalStorage-first, synced online.
  */
 export async function savePlanToFirestore(
   dateStr: string,
-  planData: { actions: any[]; completionMap: Record<string, boolean> }
+  planData: StoredPlan
 ): Promise<void> {
   const storageKey = `saafdin_plan_${dateStr}`;
   try {
@@ -178,14 +185,14 @@ export async function savePlanToFirestore(
  */
 export async function loadPlanFromFirestore(
   dateStr: string
-): Promise<{ actions: any[]; completionMap: Record<string, boolean> } | null> {
+): Promise<StoredPlan | null> {
   const storageKey = `saafdin_plan_${dateStr}`;
 
   // Check localStorage first
   try {
     const cachedFull = localStorage.getItem(`${storageKey}_full`);
     if (cachedFull) {
-      return JSON.parse(cachedFull);
+      return JSON.parse(cachedFull) as StoredPlan;
     }
   } catch (e) {
     logger.warn('localStorage plan read error:', e);
@@ -198,8 +205,8 @@ export async function loadPlanFromFirestore(
       const snap = await getDoc(planRef);
       if (snap.exists() && snap.data()) {
         const data = snap.data();
-        const res = {
-          actions: data.actions || [],
+        const res: StoredPlan = {
+          actions: (data.actions as EnrichedAction[] | undefined) || [],
           completionMap: data.completionMap || {},
         };
         try {

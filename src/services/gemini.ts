@@ -22,11 +22,18 @@ import { logger } from './logger';
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 /** Quota exhaustion won't clear on retry, and a retry would spend another request. */
-function isQuotaError(err: any): boolean {
-  const msg = String(err?.message || '');
+function isQuotaError(err: unknown): boolean {
+  const msg = errorMessage(err);
   return msg.includes('[429') || /quota/i.test(msg);
 }
 
+
+/** Safely extracts a message string from an unknown thrown value. */
+function errorMessage(err: unknown, fallback = ''): string {
+  if (err instanceof Error) return err.message || fallback;
+  if (typeof err === 'string') return err || fallback;
+  return fallback;
+}
 
 /**
  * Deterministic hash of string for cache keys
@@ -88,6 +95,13 @@ const planResponseSchema = Schema.array({
 /** Where a daily plan came from: Gemini (live or cached today) or the rule-based fallback. */
 export type PlanSource = 'gemini' | 'rules';
 
+/** The subset of an adopted habit swap that is sent to Gemini as context. */
+export interface SwapPromptInfo {
+  title: string;
+  fromHabit: string;
+  toHabit: string;
+}
+
 export interface GeneratedPlan {
   source: PlanSource;
   actions: EnrichedAction[];
@@ -101,7 +115,7 @@ export async function generatePlan(
   profile: Profile,
   forecastPoints: HourlyForecastPoint[],
   windows: DayWindowsResult,
-  adoptedSwaps: any[] = []
+  adoptedSwaps: SwapPromptInfo[] = []
 ): Promise<GeneratedPlan> {
   const dateStr = new Date().toISOString().slice(0, 10);
   // Adopted swaps are part of the prompt, so they must be part of the cache key
@@ -154,7 +168,7 @@ HARD RULES:
 7. Use only action types from: ${ALLOWED_ACTION_TYPES.join(', ')}.`,
       });
 
-      const promptPayload: any = {
+      const promptPayload: Record<string, unknown> = {
         profile: {
           location: profile.location.name,
           members: profile.members.map((m) => ({
@@ -176,7 +190,7 @@ HARD RULES:
           worstWindow: windows.worstWindow,
           canVentilateToday: windows.canVentilateToday,
         },
-        adoptedSwaps: adoptedSwaps.map((s: any) => ({
+        adoptedSwaps: adoptedSwaps.map((s) => ({
           title: s.title,
           fromHabit: s.fromHabit,
           toHabit: s.toHabit,
@@ -189,7 +203,7 @@ HARD RULES:
 
       const response = await model.generateContent(JSON.stringify(promptPayload));
       const text = response.response.text();
-      const parsedJson = JSON.parse(text);
+      const parsedJson: unknown = JSON.parse(text);
 
       const validation = validatePlan(parsedJson, profile);
 
@@ -213,8 +227,8 @@ HARD RULES:
 
       lastErrorHint = validation.error || 'Schema validation failed';
       logger.warn(`Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`);
-    } catch (err: any) {
-      lastErrorHint = err?.message || 'Network or parse error';
+    } catch (err: unknown) {
+      lastErrorHint = errorMessage(err, 'Network or parse error');
       logger.warn(`Attempt ${attempt}: Gemini call failed:`, err);
       if (isQuotaError(err)) break;
     }
@@ -290,7 +304,7 @@ CRITICAL RULES:
 - If the photo is not the interior of a room (for example a person, an animal, food, an object close-up or an outdoor scene), return an empty array. Do not invent findings.`,
       });
 
-      const promptParts: any[] = [
+      const promptParts: Array<string | { inlineData: { mimeType: string; data: string } }> = [
         {
           inlineData: {
             mimeType: 'image/jpeg',
@@ -304,7 +318,7 @@ CRITICAL RULES:
 
       const response = await model.generateContent(promptParts);
       const text = response.response.text();
-      const parsed = JSON.parse(text);
+      const parsed: unknown = JSON.parse(text);
 
       // An empty list is a legitimate answer (nothing room-like in the photo): show
       // "inconclusive" rather than retrying, which tends to produce invented findings.
@@ -319,8 +333,8 @@ CRITICAL RULES:
 
       errorHint = 'Output contained invalid findings or numbers in copy';
       logger.warn(`Attempt ${attempt}: Room scan validation failed, retrying...`);
-    } catch (err: any) {
-      errorHint = err?.message || 'Vision model error';
+    } catch (err: unknown) {
+      errorHint = errorMessage(err, 'Vision model error');
       logger.warn(`Attempt ${attempt}: Room scan failed:`, err);
       if (isQuotaError(err)) break;
     }
@@ -402,7 +416,7 @@ HARD RULES:
 4. Output JSON schema format: { "replyText": string, "recommendedAction": { "type": ActionType, "title": string, "start": "HH:00", "end": "HH:00", "memberId": string | null } }`,
       });
 
-      const contextPayload: any = {
+      const contextPayload: Record<string, unknown> = {
         query: userQuery,
         language: profile.language,
         profile: {
@@ -431,7 +445,7 @@ HARD RULES:
 
       const response = await model.generateContent(JSON.stringify(contextPayload));
       const resText = response.response.text();
-      const parsed = JSON.parse(resText);
+      const parsed: unknown = JSON.parse(resText);
 
       const validated = validateAssistantReply(parsed, profile, allowedForecastValues);
       if (validated) {
@@ -440,8 +454,8 @@ HARD RULES:
 
       errorHint = 'Contains unpermitted numbers or invalid action structure';
       logger.warn(`Attempt ${attempt}: Assistant validation failed, retrying...`);
-    } catch (err: any) {
-      errorHint = err?.message || 'Assistant call error';
+    } catch (err: unknown) {
+      errorHint = errorMessage(err, 'Assistant call error');
       logger.warn(`Attempt ${attempt}: Assistant call failed:`, err);
       if (isQuotaError(err)) break;
     }

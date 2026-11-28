@@ -38,6 +38,28 @@ function parseTimeToMinutes(t: string): number {
   return h * 60 + m;
 }
 
+type RawRecord = Record<string, unknown>;
+
+function isRecord(v: unknown): v is RawRecord {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function isActionType(v: unknown): v is ActionType {
+  return typeof v === 'string' && (ALLOWED_ACTION_TYPES as string[]).includes(v);
+}
+
+function isTime(v: unknown): v is string {
+  return typeof v === 'string' && TIME_REGEX.test(v);
+}
+
+function isTravelMode(v: unknown): v is TravelMode {
+  return typeof v === 'string' && VALID_TRAVEL_MODES.has(v as TravelMode);
+}
+
+function isIntensity(v: unknown): v is Intensity {
+  return typeof v === 'string' && VALID_INTENSITIES.has(v as Intensity);
+}
+
 export interface PlanValidationResult {
   success: boolean;
   actions?: PlannedAction[];
@@ -54,7 +76,7 @@ export interface PlanValidationResult {
  * - Valid params per ActionType
  * - Rejection of overlapping actions for the same household member
  */
-export function validatePlan(data: any, profile: Profile): PlanValidationResult {
+export function validatePlan(data: unknown, profile: Profile): PlanValidationResult {
   if (!Array.isArray(data)) {
     return { success: false, error: 'Output is not an array of actions' };
   }
@@ -67,14 +89,15 @@ export function validatePlan(data: any, profile: Profile): PlanValidationResult 
   const validatedActions: PlannedAction[] = [];
 
   for (let i = 0; i < data.length; i++) {
-    const item = data[i];
-    if (!item || typeof item !== 'object') {
+    const item: unknown = data[i];
+    if (!isRecord(item)) {
       return { success: false, error: `Action at index ${i} is not a valid object` };
     }
 
     // 1. Action Type
-    if (!ALLOWED_ACTION_TYPES.includes(item.type)) {
-      return { success: false, error: `Invalid action type "${item.type}" at index ${i}` };
+    const type = item.type;
+    if (!isActionType(type)) {
+      return { success: false, error: `Invalid action type "${String(type)}" at index ${i}` };
     }
 
     // 2. Member ID: must be null or an existing member ID (fail on unknown memberId)
@@ -92,99 +115,101 @@ export function validatePlan(data: any, profile: Profile): PlanValidationResult 
     }
 
     // 3. Start & End times
-    if (typeof item.start !== 'string' || !TIME_REGEX.test(item.start)) {
-      return { success: false, error: `Invalid start time "${item.start}" at index ${i}. Must be HH:mm format` };
+    const start = item.start;
+    const end = item.end;
+    if (!isTime(start)) {
+      return { success: false, error: `Invalid start time "${String(start)}" at index ${i}. Must be HH:mm format` };
     }
-    if (typeof item.end !== 'string' || !TIME_REGEX.test(item.end)) {
-      return { success: false, error: `Invalid end time "${item.end}" at index ${i}. Must be HH:mm format` };
+    if (!isTime(end)) {
+      return { success: false, error: `Invalid end time "${String(end)}" at index ${i}. Must be HH:mm format` };
     }
 
-    const startMins = parseTimeToMinutes(item.start);
-    const endMins = parseTimeToMinutes(item.end);
+    const startMins = parseTimeToMinutes(start);
+    const endMins = parseTimeToMinutes(end);
     if (endMins <= startMins) {
       return {
         success: false,
-        error: `Action at index ${i} has end time (${item.end}) not strictly after start time (${item.start})`,
+        error: `Action at index ${i} has end time (${end}) not strictly after start time (${start})`,
       };
     }
 
     // 4. Title & Reason: strings, length, and no unpermitted numbers
-    if (typeof item.title !== 'string' || item.title.trim().length === 0) {
+    const title = item.title;
+    const reason = item.reason;
+    if (typeof title !== 'string' || title.trim().length === 0) {
       return { success: false, error: `Missing or empty title at index ${i}` };
     }
-    if (item.title.length > 70) {
-      return { success: false, error: `Title at index ${i} exceeds maximum character limit (${item.title.length} > 70)` };
+    if (title.length > 70) {
+      return { success: false, error: `Title at index ${i} exceeds maximum character limit (${title.length} > 70)` };
     }
-    if (containsQuantity(item.title)) {
+    if (containsQuantity(title)) {
       return {
         success: false,
-        error: `Title at index ${i} ("${item.title}") contains forbidden numeric measurements or quantities`,
+        error: `Title at index ${i} ("${title}") contains forbidden numeric measurements or quantities`,
       };
     }
 
-    if (typeof item.reason !== 'string' || item.reason.trim().length === 0) {
+    if (typeof reason !== 'string' || reason.trim().length === 0) {
       return { success: false, error: `Missing or empty reason at index ${i}` };
     }
-    if (item.reason.length > 180) {
-      return { success: false, error: `Reason at index ${i} exceeds maximum character limit (${item.reason.length} > 180)` };
+    if (reason.length > 180) {
+      return { success: false, error: `Reason at index ${i} exceeds maximum character limit (${reason.length} > 180)` };
     }
-    if (containsQuantity(item.reason)) {
+    if (containsQuantity(reason)) {
       return {
         success: false,
-        error: `Reason at index ${i} ("${item.reason}") contains forbidden numeric measurements or quantities`,
+        error: `Reason at index ${i} ("${reason}") contains forbidden numeric measurements or quantities`,
       };
     }
 
     // 5. Params validation per ActionType
-    const rawParams = item.params && typeof item.params === 'object' ? item.params : {};
-    const params: Record<string, any> = {};
+    const rawParams: RawRecord = isRecord(item.params) ? item.params : {};
+    const params: PlannedAction['params'] = {};
 
-    if (item.type === 'wear_mask') {
-      if (rawParams.mask && typeof rawParams.mask === 'string') {
+    if (type === 'wear_mask') {
+      if (typeof rawParams.mask === 'string') {
         const maskLower = rawParams.mask.toLowerCase();
         if (VALID_MASKS.has(maskLower)) {
           params.mask = maskLower;
         }
       }
-      if (rawParams.intensity && typeof rawParams.intensity === 'string') {
-        if (VALID_INTENSITIES.has(rawParams.intensity as Intensity)) {
-          params.intensity = rawParams.intensity;
-        }
-      }
-    } else if (item.type === 'change_commute_mode') {
-      if (rawParams.baselineMode && VALID_TRAVEL_MODES.has(rawParams.baselineMode)) {
-        params.baselineMode = rawParams.baselineMode;
-      }
-      if (rawParams.targetMode && VALID_TRAVEL_MODES.has(rawParams.targetMode)) {
-        params.targetMode = rawParams.targetMode;
-      }
-    } else if (item.type === 'shift_outdoor_activity' || item.type === 'shift_commute_time') {
-      if (rawParams.originalStart && typeof rawParams.originalStart === 'string' && TIME_REGEX.test(rawParams.originalStart)) {
-        params.originalStart = rawParams.originalStart;
-      }
-      if (rawParams.originalEnd && typeof rawParams.originalEnd === 'string' && TIME_REGEX.test(rawParams.originalEnd)) {
-        params.originalEnd = rawParams.originalEnd;
-      }
-      if (rawParams.intensity && VALID_INTENSITIES.has(rawParams.intensity)) {
+      if (isIntensity(rawParams.intensity)) {
         params.intensity = rawParams.intensity;
       }
-    } else if (item.type === 'ventilate') {
-      if (rawParams.worstStart && typeof rawParams.worstStart === 'string' && TIME_REGEX.test(rawParams.worstStart)) {
+    } else if (type === 'change_commute_mode') {
+      if (isTravelMode(rawParams.baselineMode)) {
+        params.baselineMode = rawParams.baselineMode;
+      }
+      if (isTravelMode(rawParams.targetMode)) {
+        params.targetMode = rawParams.targetMode;
+      }
+    } else if (type === 'shift_outdoor_activity' || type === 'shift_commute_time') {
+      if (isTime(rawParams.originalStart)) {
+        params.originalStart = rawParams.originalStart;
+      }
+      if (isTime(rawParams.originalEnd)) {
+        params.originalEnd = rawParams.originalEnd;
+      }
+      if (isIntensity(rawParams.intensity)) {
+        params.intensity = rawParams.intensity;
+      }
+    } else if (type === 'ventilate') {
+      if (isTime(rawParams.worstStart)) {
         params.worstStart = rawParams.worstStart;
       }
-      if (rawParams.worstEnd && typeof rawParams.worstEnd === 'string' && TIME_REGEX.test(rawParams.worstEnd)) {
+      if (isTime(rawParams.worstEnd)) {
         params.worstEnd = rawParams.worstEnd;
       }
     }
 
     validatedActions.push({
       id: `gemini_act_${i}_${Date.now()}`,
-      type: item.type,
+      type,
       memberId,
-      start: item.start,
-      end: item.end,
-      title: item.title.trim(),
-      reason: item.reason.trim(),
+      start,
+      end,
+      title: title.trim(),
+      reason: reason.trim(),
       params,
       completed: false,
     });

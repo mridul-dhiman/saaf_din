@@ -120,7 +120,7 @@ export class OpenMeteoProvider implements ForecastProvider {
         return [];
       }
 
-      return data.results.map((r: any) => ({
+      return (data.results as Place[]).map((r) => ({
         id: r.id,
         name: r.name,
         admin1: r.admin1,
