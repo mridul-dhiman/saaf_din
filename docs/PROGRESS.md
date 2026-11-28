@@ -14,7 +14,7 @@ Last updated: **2026-11-29**. Read this first when picking the project up on a n
 git clone https://github.com/mridul-dhiman/saaf_din.git
 cd saaf_din
 npm install
-npm test            # expect 135 passing
+npm test            # expect 148 passing
 npm run dev         # http://localhost:5173
 
 npm install -g firebase-tools
@@ -41,10 +41,10 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
   - Tooling: ESLint (typescript-eslint, react-hooks, jsx-a11y), Prettier, `@vitest/coverage-v8`, jsdom + Testing Library; GitHub Actions CI (`.github/workflows/ci.yml`).
   - Code quality: removed every `any` (validators take `unknown` and narrow with type guards); `console.*` routed through `src/services/logger.ts` (dev-only except errors); hook dependency warnings fixed; the repeated per-member loop in `actionImpact.ts` extracted to `sumRestingExposure`.
   - Structure: Onboarding split into `LocationStep`, `FamilyStep` and `HabitsStep`; Today split into `useDailyPlan`, `ActionCard`, `ImpactSummaryCard`, `FamilyCard`, with the impact-card maths moved to pure `src/lib/impact/dailyTotals.ts`.
-  - Tests: 55 → 135. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
+  - Tests: 55 → 148. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
   - Accessibility: labels tied to every form control, icon ligatures `aria-hidden`, Room Scan markers are keyboard-operable buttons, dialogs have `role="dialog"` and close on Escape, plus a skip link, named nav landmarks and `aria-pressed`/`aria-current` on toggles and steps.
-  - Hosting: security headers (`nosniff`, `X-Frame-Options: DENY`, referrer policy, Permissions-Policy allowing only geolocation) and immutable caching for `/assets`. **Not deployed yet.**
-  - Known bug found while testing, not fixed: Simulator *Add to My Plan* only toggles its label; nothing is added to Today's plan.
+  - Hosting: security headers (`nosniff`, `X-Frame-Options: DENY`, referrer policy, Permissions-Policy allowing only geolocation) and immutable caching for `/assets`. Deployed 2026-11-29.
+  - Fixed (`f90aaae`): Simulator *Add to My Plan* used to only toggle its label. It now adds the scenario to Today as a plan action whose receipt comes from the impact model, tracks the added state per scenario, and can be undone. User-added actions from the Simulator and Assistant share `src/services/customPlan.ts`.
 - `d8e8fb6`: AI fixes found by testing against the live Gemini API:
   - Room Scan accepts marker coordinates on 0–100 or 0–1000 scales (Gemini mixes scales; before this, valid findings were dropped).
   - An empty Room Scan result shows *Room Analysis Inconclusive* instead of retrying, which used to produce invented findings (e.g. "pet dander" for a cat photo). The prompt asks for `[]` when the photo isn't a room.
