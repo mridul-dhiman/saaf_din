@@ -54,4 +54,14 @@ describe('SwapsPage', () => {
     await user.click(adopted);
     expect(vi.mocked(saveSwapsToFirestore).mock.calls.at(-1)![0]).not.toContain('swap_daily_puja');
   });
+
+  it('starts a new user with nothing adopted, so Swaps agrees with the plan', async () => {
+    renderWithProviders(<SwapsPage />);
+
+    await screen.findByRole('heading', { name: 'Morning Office Commute' });
+    expect(screen.queryAllByRole('button', { name: /^Adopted:/ })).toHaveLength(0);
+    expect(
+      screen.getByRole('button', { name: /Adopt Swap: Morning Office Commute/ }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
 });

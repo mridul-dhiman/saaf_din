@@ -19,9 +19,10 @@ export const SwapsPage: React.FC = () => {
   const [adoptedSwapIds, setAdoptedSwapIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('saafdin_adopted_swaps');
-      return saved ? JSON.parse(saved) : ['swap_home_cooking', 'swap_office_commute'];
+      // Nothing is adopted until the user adopts it, so Swaps and Today's plan agree.
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return ['swap_home_cooking', 'swap_office_commute'];
+      return [];
     }
   });
 
