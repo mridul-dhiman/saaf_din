@@ -26,7 +26,7 @@ The core design rule: **Gemini decides *what* to do and explains *why*; determin
                     ├─► Forecast + ventilation windows (pure code)
  Open-Meteo hourly ─┘                  │
  PM2.5 / AQI / weather                 ▼
-                         Gemini 2.5 Flash (Firebase AI Logic)
+                         Gemini 3.5 Flash Lite (Firebase AI Logic)
                          structured JSON: action type, title, reason,
                          start/end time, which family member
                                        │
@@ -47,7 +47,7 @@ The core design rule: **Gemini decides *what* to do and explains *why*; determin
 `src/services/forecast/` fetches 24 h of hourly PM2.5, PM10, US AQI and weather from Open-Meteo (CAMS model) for the profile's location. `src/lib/aqi` finds the **best ventilation window** (the cleanest daytime stretch, 06:00–22:00, under 150 µg/m³) and the **worst window**.
 
 ### 2. Gemini plans the day
-`src/services/gemini.ts` sends Gemini 2.5 Flash, via Firebase AI Logic, the household profile (members, ages, sensitivities, routines, commute, cooking fuel, purifier), a forecast summary and any adopted habit swaps. A response schema forces structured JSON. The system prompt forbids numbers in the text and restricts actions to a fixed set of types.
+`src/services/gemini.ts` sends Gemini 3.5 Flash Lite, via Firebase AI Logic, the household profile (members, ages, sensitivities, routines, commute, cooking fuel, purifier), a forecast summary and any adopted habit swaps. A response schema forces structured JSON. The system prompt forbids numbers in the text and restricts actions to a fixed set of types.
 
 ### 3. Validation and fallback
 `src/lib/ai/` checks every reply: schema, allowed action types, real member IDs, valid non-overlapping times, and **no quantities in the text** (`containsQuantity`). A failed reply is retried once with the error message attached. If it fails again, or the network is down, a deterministic rule-based planner takes over. A badge on the Today screen always shows which one you're seeing: **Planned by Gemini** or **Rule-based plan · Gemini unavailable**.
@@ -92,7 +92,7 @@ This is screening guidance, **not medical advice**; disclaimers appear on onboar
 ## Tech stack
 
 - React 18 + Vite + TypeScript, Tailwind CSS, React Router (client-side only, no server code)
-- **Firebase (Spark plan):** Hosting, Anonymous Auth, Firestore (profile and plan sync), **AI Logic → Gemini 2.5 Flash** (Gemini Developer API)
+- **Firebase (Spark plan):** Hosting, Anonymous Auth, Firestore (profile and plan sync), **AI Logic → Gemini 3.5 Flash Lite** (Gemini Developer API)
 - Open-Meteo for air quality, weather and geocoding (no key; behind a `ForecastProvider` interface so it can be swapped for Google's Air Quality API)
 - Vitest: 50 unit tests on the impact maths, AQI banding and AI validators
 

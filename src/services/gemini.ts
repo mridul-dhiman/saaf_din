@@ -17,7 +17,15 @@ import {
  * Current Flash-class model in Firebase AI Logic
  * Documentation source: https://firebase.google.com/docs/ai-logic/models
  */
-export const GEMINI_MODEL = 'gemini-2.5-flash';
+// Free tier allows ~500 requests/day on Flash Lite vs 20 on Flash for this project.
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+/** Quota exhaustion won't clear on retry, and a retry would spend another request. */
+function isQuotaError(err: any): boolean {
+  const msg = String(err?.message || '');
+  return msg.includes('[429') || /quota/i.test(msg);
+}
+
 
 /**
  * Deterministic hash of string for cache keys
@@ -207,6 +215,7 @@ HARD RULES:
     } catch (err: any) {
       lastErrorHint = err?.message || 'Network or parse error';
       console.warn(`Attempt ${attempt}: Gemini call failed:`, err);
+      if (isQuotaError(err)) break;
     }
   }
 
@@ -305,6 +314,7 @@ CRITICAL RULES:
     } catch (err: any) {
       errorHint = err?.message || 'Vision model error';
       console.warn(`Attempt ${attempt}: Room scan failed:`, err);
+      if (isQuotaError(err)) break;
     }
   }
 
@@ -425,6 +435,7 @@ HARD RULES:
     } catch (err: any) {
       errorHint = err?.message || 'Assistant call error';
       console.warn(`Attempt ${attempt}: Assistant call failed:`, err);
+      if (isQuotaError(err)) break;
     }
   }
 
