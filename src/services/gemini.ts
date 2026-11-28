@@ -21,6 +21,9 @@ import { logger } from './logger';
 // Free tier allows ~500 requests/day on Flash Lite vs 20 on Flash for this project.
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
+/** Version of the plan validation rules; part of the same-day plan cache key. */
+const PLAN_RULES_VERSION = 2;
+
 /** Quota exhaustion won't clear on retry, and a retry would spend another request. */
 function isQuotaError(err: unknown): boolean {
   const msg = errorMessage(err);
@@ -119,7 +122,8 @@ export async function generatePlan(
   const dateStr = new Date().toISOString().slice(0, 10);
   // Adopted swaps are part of the prompt, so they must be part of the cache key
   const profileHash = hashString(JSON.stringify({ profile, adoptedSwaps }));
-  const cacheKey = `saafdin_plan_${dateStr}_${profileHash}`;
+  // Bump PLAN_RULES_VERSION when validation rules change, so plans cached under old rules are not reused
+  const cacheKey = `saafdin_plan_v${PLAN_RULES_VERSION}_${dateStr}_${profileHash}`;
 
   // Check today's cache first to protect quota
   try {
@@ -164,7 +168,10 @@ HARD RULES:
 4. Keep reasons to one short sentence explaining why in plain language (no numbers).
 5. Times belong in "start" and "end" (HH:mm format, end > start), NOT in text.
 6. Do NOT suggest overlapping actions for the same family member.
-7. Use only action types from: ${ALLOWED_ACTION_TYPES.join(', ')}.`,
+7. Use only action types from: ${ALLOWED_ACTION_TYPES.join(', ')}.
+8. Windows affect the whole home: "ventilate", "keep_closed" and "run_purifier" are household-wide (memberId null). Never schedule "ventilate" at a time that overlaps "keep_closed" or "run_purifier" (the purifier needs windows shut).
+9. Only suggest "ventilate" if canVentilateToday is true, and only inside bestVentilationWindow; never during worstWindow.
+10. If the plan both opens and shuts windows, say the part of the day in each title (e.g. "Open windows in the clean afternoon", "Keep windows shut during the morning peak") so they don't read as contradictory.`,
       });
 
       const promptPayload: Record<string, unknown> = {
@@ -204,7 +211,7 @@ HARD RULES:
       const text = response.response.text();
       const parsedJson: unknown = JSON.parse(text);
 
-      const validation = validatePlan(parsedJson, profile);
+      const validation = validatePlan(parsedJson, profile, windows);
 
       if (validation.success && validation.actions && validation.actions.length >= 2) {
         // Cache the raw planned actions

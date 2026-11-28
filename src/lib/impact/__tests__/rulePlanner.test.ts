@@ -141,4 +141,43 @@ describe('Rule-based planner', () => {
     expect(exhaustWithoutCooking?.end).toBe('');
     expect(exhaustWithoutCooking?.impact.exposureAvoidedUg).toBeNull();
   });
+
+  it('never schedules contradictory window actions, with or without a purifier or a safe window', () => {
+    const windowsFor = (canVentilateToday: boolean) => ({
+      bestWindow: {
+        startHour: 13,
+        endHour: 16,
+        startTime: '13:00',
+        endTime: '16:00',
+        durationHours: 3,
+        meanPm25: 60,
+        isVentilationRecommended: true,
+      },
+      worstWindow: {
+        startHour: 7,
+        endHour: 10,
+        startTime: '07:00',
+        endTime: '10:00',
+        durationHours: 3,
+        meanPm25: 210,
+        isVentilationRecommended: false,
+      },
+      canVentilateToday,
+      advisory: '',
+    });
+    for (const hasPurifier of [true, false]) {
+      for (const canVentilate of [true, false]) {
+        const windows = windowsFor(canVentilate);
+        const plan = generateRuleBasedPlan({ ...MOCK_PROFILE, hasPurifier }, POINTS_24H, windows);
+        const opens = plan.filter((a) => a.type === 'ventilate');
+        const closes = plan.filter((a) => a.type === 'keep_closed' || a.type === 'run_purifier');
+        if (!canVentilate) expect(opens).toHaveLength(0);
+        for (const o of opens) {
+          for (const c of closes)
+            expect(intervalsOverlap(o.start, o.end, c.start, c.end)).toBe(false);
+        }
+        expect([...opens, ...closes].every((a) => a.memberId === null)).toBe(true);
+      }
+    }
+  });
 });

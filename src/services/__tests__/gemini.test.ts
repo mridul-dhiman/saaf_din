@@ -156,6 +156,38 @@ describe('generatePlan', () => {
     expect(plan.actions.length).toBeGreaterThan(0);
   });
 
+  it('rejects a plan that opens windows while the purifier runs, retrying with the reason', async () => {
+    const contradictory = [
+      VALID_PLAN[0],
+      {
+        type: 'run_purifier',
+        start: '14:00',
+        end: '16:00',
+        title: 'Run the purifier',
+        reason: 'Cleans indoor air.',
+      },
+    ];
+    modelReturns(contradictory);
+    modelReturns(contradictory);
+
+    const plan = await generatePlan(PROFILE, POINTS, WINDOWS);
+
+    const retryPrompt = JSON.parse(generateContent.mock.calls[1][0] as string);
+    expect(retryPrompt.validationCorrectionNotice).toMatch(/Contradictory window actions/);
+    expect(plan.source).toBe('rules');
+  });
+
+  it('rejects ventilation during the forecast worst window', async () => {
+    modelReturns([{ ...VALID_PLAN[0], start: '08:00', end: '09:00' }, VALID_PLAN[1]]);
+    modelReturns(VALID_PLAN);
+
+    const plan = await generatePlan(PROFILE, POINTS, WINDOWS);
+
+    const retryPrompt = JSON.parse(generateContent.mock.calls[1][0] as string);
+    expect(retryPrompt.validationCorrectionNotice).toMatch(/worst pollution window/);
+    expect(plan.source).toBe('gemini');
+  });
+
   it('does not retry on a quota error, which would only spend another request', async () => {
     generateContent.mockRejectedValueOnce(new Error('[429 Too Many Requests] quota exceeded'));
 

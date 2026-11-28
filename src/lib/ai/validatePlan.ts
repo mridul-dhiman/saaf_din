@@ -1,4 +1,5 @@
 import { ActionType, PlannedAction, Profile, TravelMode, Intensity } from '../../types';
+import type { DayWindowsResult } from '../aqi';
 import { containsQuantity } from './containsQuantity';
 
 export const ALLOWED_ACTION_TYPES: ActionType[] = [
@@ -60,6 +61,26 @@ function isIntensity(v: unknown): v is Intensity {
   return typeof v === 'string' && VALID_INTENSITIES.has(v as Intensity);
 }
 
+/**
+ * Window actions affect the whole home, so they are always household-wide, and an
+ * "open" action may never overlap a "closed" one (the purifier assumes shut windows).
+ */
+const WINDOW_STATE: Partial<Record<ActionType, 'open' | 'closed'>> = {
+  ventilate: 'open',
+  keep_closed: 'closed',
+  run_purifier: 'closed',
+};
+
+/** Forecast facts the plan must agree with; optional so the validator stays usable alone. */
+export type PlanForecastContext = Pick<DayWindowsResult, 'canVentilateToday' | 'worstWindow'>;
+
+function overlaps(a: { start: string; end: string }, b: { start: string; end: string }): boolean {
+  return (
+    parseTimeToMinutes(a.start) < parseTimeToMinutes(b.end) &&
+    parseTimeToMinutes(a.end) > parseTimeToMinutes(b.start)
+  );
+}
+
 export interface PlanValidationResult {
   success: boolean;
   actions?: PlannedAction[];
@@ -75,8 +96,14 @@ export interface PlanValidationResult {
  * - Quantitative numbers in title/reason rejected (allowing N95, PM2.5, etc.)
  * - Valid params per ActionType
  * - Rejection of overlapping actions for the same household member
+ * - Window actions are household-wide; opening windows may not overlap keeping them
+ *   shut or running the purifier, and may not happen when the forecast rules it out
  */
-export function validatePlan(data: unknown, profile: Profile): PlanValidationResult {
+export function validatePlan(
+  data: unknown,
+  profile: Profile,
+  forecast?: PlanForecastContext,
+): PlanValidationResult {
   if (!Array.isArray(data)) {
     return { success: false, error: 'Output is not an array of actions' };
   }
@@ -105,8 +132,9 @@ export function validatePlan(data: unknown, profile: Profile): PlanValidationRes
 
     // 2. Member ID: must be null or an existing member ID (fail on unknown memberId)
     let memberId: string | null = null;
-    // The schema has no nullable string, so Gemini sometimes writes the text "null" for household-wide actions
-    const rawMemberId = item.memberId === 'null' ? null : item.memberId;
+    // The schema has no nullable string, so Gemini sometimes writes the text "null" for
+    // household-wide actions. Window actions are household-wide whatever it says.
+    const rawMemberId = item.memberId === 'null' || WINDOW_STATE[type] ? null : item.memberId;
     if (rawMemberId !== undefined && rawMemberId !== null && rawMemberId !== '') {
       if (typeof rawMemberId !== 'string' || !validMemberIds.has(rawMemberId)) {
         return {
@@ -251,6 +279,34 @@ export function validatePlan(data: unknown, profile: Profile): PlanValidationRes
           };
         }
       }
+    }
+  }
+
+  // 7. Window actions must not contradict each other or the forecast
+  const opens = validatedActions.filter((a) => WINDOW_STATE[a.type] === 'open');
+  const closes = validatedActions.filter((a) => WINDOW_STATE[a.type] === 'closed');
+  for (const open of opens) {
+    if (forecast && !forecast.canVentilateToday) {
+      return {
+        success: false,
+        error: `"${open.title}" opens windows, but the forecast has no safe ventilation window today. Do not suggest ventilate.`,
+      };
+    }
+    if (
+      forecast?.worstWindow &&
+      overlaps(open, { start: forecast.worstWindow.startTime, end: forecast.worstWindow.endTime })
+    ) {
+      return {
+        success: false,
+        error: `"${open.title}" (${open.start}–${open.end}) opens windows during the worst pollution window (${forecast.worstWindow.startTime}–${forecast.worstWindow.endTime}).`,
+      };
+    }
+    const clash = closes.find((c) => overlaps(open, c));
+    if (clash) {
+      return {
+        success: false,
+        error: `Contradictory window actions: "${open.title}" (${open.start}–${open.end}) opens windows while "${clash.title}" (${clash.start}–${clash.end}) needs them shut.`,
+      };
     }
   }
 

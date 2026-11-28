@@ -119,15 +119,102 @@ describe('AI Validators: Plan Validation (validatePlan)', () => {
 
   it('fails on an unknown memberId (no silent null)', () => {
     const unknownMember = [
-      validActions[0],
       {
-        ...validActions[1],
+        ...validActions[0],
         memberId: 'm_ghost_id', // Does not exist in profile
       },
+      validActions[1],
     ];
     const res = validatePlan(unknownMember, MOCK_PROFILE);
     expect(res.success).toBe(false);
     expect(res.error).toContain('Unknown memberId');
+  });
+
+  describe('window actions', () => {
+    const forecast = {
+      canVentilateToday: true,
+      worstWindow: {
+        startHour: 7,
+        endHour: 10,
+        startTime: '07:00',
+        endTime: '10:00',
+        durationHours: 3,
+        meanPm25: 210,
+        isVentilationRecommended: false,
+      },
+    };
+
+    it('accepts opening windows in one window and shutting them in another', () => {
+      expect(validatePlan(validActions, MOCK_PROFILE, forecast).success).toBe(true);
+    });
+
+    it('rejects opening windows while another action keeps them shut', () => {
+      const res = validatePlan(
+        [validActions[0], validActions[1], { ...validActions[2], start: '15:00', end: '18:00' }],
+        MOCK_PROFILE,
+      );
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('Contradictory window actions');
+    });
+
+    it('rejects opening windows while the purifier runs, even when tagged to different members', () => {
+      const res = validatePlan(
+        [
+          { ...validActions[1], memberId: 'm1' },
+          {
+            type: 'run_purifier',
+            memberId: 'm2',
+            start: '15:00',
+            end: '17:00',
+            title: 'Run the purifier',
+            reason: 'Cleans indoor air',
+            params: {},
+          },
+        ],
+        MOCK_PROFILE,
+      );
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('Contradictory window actions');
+    });
+
+    it('makes window actions household-wide whatever member Gemini names', () => {
+      const res = validatePlan(
+        [
+          validActions[0],
+          { ...validActions[1], memberId: 'm2' },
+          { ...validActions[2], memberId: 'ghost' },
+        ],
+        MOCK_PROFILE,
+      );
+      expect(res.success).toBe(true);
+      expect(res.actions!.filter((a) => a.type !== 'wear_mask').map((a) => a.memberId)).toEqual([
+        null,
+        null,
+      ]);
+    });
+
+    it('rejects ventilating when the forecast has no safe window today', () => {
+      const res = validatePlan(validActions, MOCK_PROFILE, {
+        ...forecast,
+        canVentilateToday: false,
+      });
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('no safe ventilation window');
+    });
+
+    it('rejects ventilating during the worst pollution window', () => {
+      const res = validatePlan(
+        [validActions[0], { ...validActions[1], start: '09:00', end: '11:00' }],
+        MOCK_PROFILE,
+        forecast,
+      );
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('worst pollution window');
+    });
+
+    it('still checks overlaps without forecast context', () => {
+      expect(validatePlan(validActions, MOCK_PROFILE).success).toBe(true);
+    });
   });
 
   it('fails if end time is not strictly after start time', () => {
