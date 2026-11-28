@@ -1,0 +1,77 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderWithProviders } from '../../test/renderWithProviders';
+import { TodayPage } from '../today/TodayPage';
+import { currentForecastProvider } from '../../services/forecast';
+import { generateGeminiPlan } from '../../services/gemini';
+import { savePlanToFirestore } from '../../services/firebase';
+import { makeForecast } from '../../test/forecastFixture';
+
+vi.mock('../../services/firebase');
+vi.mock('../../services/gemini');
+vi.mock('../../services/forecast');
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('TodayPage', () => {
+  it('shows the current AQI, forecast source and the best and worst windows', async () => {
+    renderWithProviders(<TodayPage />);
+
+    expect(await screen.findByText(/Best Window: 13:00–16:00/)).toBeInTheDocument();
+    expect(screen.getByText(/Worst Window: 07:00 – 10:00/)).toBeInTheDocument();
+    expect(screen.getByText(/fetched at 06:00/)).toBeInTheDocument();
+  });
+
+  it('labels a rule-based plan honestly when Gemini is unavailable', async () => {
+    renderWithProviders(<TodayPage />);
+
+    expect(await screen.findByText(/Rule-based plan/)).toBeInTheDocument();
+    expect(generateGeminiPlan).toHaveBeenCalledTimes(1);
+  });
+
+  it('ticks an action, updates the progress count and persists completion', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TodayPage />);
+
+    const boxes = await screen.findAllByRole('checkbox', { name: /Mark done/ });
+    expect(screen.getAllByText(new RegExp(`0 of ${boxes.length}`)).length).toBeGreaterThan(0);
+
+    await user.click(boxes[0]);
+
+    expect(boxes[0]).toBeChecked();
+    expect(screen.getAllByText(new RegExp(`1 of ${boxes.length}`)).length).toBeGreaterThan(0);
+    const lastSave = vi.mocked(savePlanToFirestore).mock.calls.at(-1)!;
+    expect(Object.values(lastSave[1].completionMap)).toContain(true);
+  });
+
+  it('opens an impact receipt from an action pill and closes it with Escape', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TodayPage />);
+
+    const pills = await screen.findAllByRole('button', { name: /µg PM2\.5/ });
+    await user.click(pills[0]);
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Impact Receipt/i)).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('shows an error with a working retry when the forecast cannot be loaded', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(currentForecastProvider.getHourly).mockRejectedValueOnce(new Error('Network down'));
+    renderWithProviders(<TodayPage />);
+
+    expect(await screen.findByText('Network down')).toBeInTheDocument();
+
+    vi.mocked(currentForecastProvider.getHourly).mockResolvedValueOnce(makeForecast());
+    await user.click(screen.getByRole('button', { name: /retry/i }));
+
+    expect(await screen.findByText(/Best Window/)).toBeInTheDocument();
+  });
+});
