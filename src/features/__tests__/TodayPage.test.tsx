@@ -143,4 +143,30 @@ describe('TodayPage', () => {
       expect(screen.queryByText(custom.title)).not.toBeInTheDocument();
     });
   });
+
+  it('names the member on member-specific actions so same-titled actions stay distinct', async () => {
+    vi.mocked(generateGeminiPlan).mockImplementationOnce(async (profile, points, windows) => {
+      const { generateRuleBasedPlan } = await import('../../lib/impact/rulePlanner');
+      const [first] = generateRuleBasedPlan(profile, points, windows);
+      const [m1, m2] = profile.members;
+      const mask = { ...first, type: 'wear_mask' as const, title: 'Wear N95 mask during commute' };
+      return {
+        source: 'gemini',
+        actions: [
+          { ...mask, id: 'g1', memberId: m1.id },
+          { ...mask, id: 'g2', memberId: m2.id },
+        ],
+      };
+    });
+    renderWithProviders(<TodayPage />);
+
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Mark done: Dadi: Wear N95 mask during commute',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Mark done: Aarav: Wear N95 mask during commute' }),
+    ).toBeInTheDocument();
+  });
 });

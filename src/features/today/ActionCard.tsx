@@ -2,6 +2,7 @@ import React from 'react';
 import type { Member } from '../../types';
 import type { EnrichedAction } from '../../lib/impact/rulePlanner';
 import { StatPill } from '../../components/StatPill';
+import { titleWithMember } from '../../lib/impact/actionTitle';
 
 interface ActionCardProps {
   act: EnrichedAction;
@@ -18,6 +19,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
   onOpenReceipt,
 }) => {
   const beneficiary = act.memberId ? members.find((m) => m.id === act.memberId) : null;
+  const title = titleWithMember(act.title, beneficiary);
 
   return (
     <div
@@ -30,7 +32,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
       {/* Checkbox */}
       <input
         type="checkbox"
-        aria-label={`Mark done: ${act.title}`}
+        aria-label={`Mark done: ${title}`}
         checked={act.completed}
         onChange={() => onToggle(act.id)}
         className="w-5 h-5 mt-1 rounded text-primary accent-primary cursor-pointer shrink-0"
@@ -62,7 +64,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                 unit="µg PM2.5"
                 variant="primary"
                 size="sm"
-                onClick={() => onOpenReceipt(act)}
+                onClick={() => onOpenReceipt({ ...act, title })}
                 title="Click to view calculation breakdown"
               />
             )}
@@ -74,7 +76,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                 unit="kg CO₂"
                 variant="secondary"
                 size="sm"
-                onClick={() => onOpenReceipt(act)}
+                onClick={() => onOpenReceipt({ ...act, title })}
                 title="Click to view emission calculation"
               />
             )}
@@ -83,7 +85,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
 
         {/* Title */}
         <h3 className="font-label-lg text-label-lg font-bold text-on-surface leading-tight">
-          {act.title}
+          {title}
         </h3>
 
         {/* Reason */}
