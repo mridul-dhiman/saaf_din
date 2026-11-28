@@ -14,7 +14,7 @@ Read these before building:
 ## Status
 
 SaafDin is built across Phases 1 through 5 as a client-side React + Vite web application:
-- **Core Engine (`src/lib/impact`, `src/lib/aqi`)**: Deterministic calculations of inhaled PM2.5 dose, travel CO₂ differences, cigarette equivalence (Berkeley Earth), multi-member household action distribution, air purifier electrical grid carbon cost, and daytime rolling ventilation window detection (06:00–22:00 window search, ≤ 150 µg/m³ threshold). 50 unit tests in Vitest.
+- **Core Engine (`src/lib/impact`, `src/lib/aqi`)**: Deterministic calculations of inhaled PM2.5 dose, travel CO₂ differences, cigarette equivalence (Berkeley Earth), multi-member household action distribution, air purifier electrical grid carbon cost, and daytime rolling ventilation window detection (06:00–22:00 window search, ≤ 150 µg/m³ threshold). Unit tests in Vitest; see `npm run test:coverage`.
 - **Model Integration (`src/services/gemini.ts`, `src/lib/ai`)**: Central Gemini service via Firebase AI Logic (`gemini-3.5-flash-lite`) on the Firebase Spark plan with pure schema validators (`validatePlan`, `validateRoomFindings`, `validateAssistantReply`, `containsQuantity`). Gemini never generates numbers; all quantities originate from the impact model.
 - **Responsive Web UI (`src/app`, `src/features`, `src/components`)**: Responsive shell (desktop sidebar ≥ 1024px, mobile bottom tab bar < 1024px) covering Today (hero AQI, 24h strip, timeline, receipts, family cards), Swaps (catalogue, habit adoption), Simulator (what-if scenarios, comparative verdict), Room Scan (multimodal vision markers), Assistant (profile-grounded chat), Onboarding (3 steps, GPS geocoding, demo household), and How We Calculate (transparent equations and constants table).
 - **Persistence & Localization (`src/services/firebase.ts`, `src/i18n`)**: LocalStorage caching with offline resilience, Anonymous Firebase Auth + Firestore sync (`users/{uid}`), and full English and Hindi localization with instant header toggle.
@@ -66,6 +66,7 @@ Cloud Functions and Firebase App Hosting need the paid Blaze plan. Do not add th
 ## Commands
 
 - Dev server: `npm run dev`
-- Run unit tests: `npm test`
+- Run tests: `npm test` (coverage: `npm run test:coverage`)
+- Lint and format: `npm run lint`, `npm run format`
 - Build for production: `npm run build`
 - Deploy to Firebase Hosting: `firebase deploy --only hosting`

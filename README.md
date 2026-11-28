@@ -94,16 +94,18 @@ This is screening guidance, **not medical advice**; disclaimers appear on onboar
 - React 18 + Vite + TypeScript, Tailwind CSS, React Router (client-side only, no server code)
 - **Firebase (Spark plan):** Hosting, Anonymous Auth, Firestore (profile and plan sync), **AI Logic → Gemini 3.5 Flash Lite** (Gemini Developer API)
 - Open-Meteo for air quality, weather and geocoding (no key; behind a `ForecastProvider` interface so it can be swapped for Google's Air Quality API)
-- Vitest: 50 unit tests on the impact maths, AQI banding and AI validators
+- Vitest + Testing Library: 135 tests (impact maths, AQI windows, AI validators, Gemini/Firebase/Open-Meteo services with mocked SDKs, and every screen); about 88% statement coverage
+- ESLint (typescript-eslint, react-hooks, jsx-a11y) and Prettier; GitHub Actions runs lint, format check, typecheck, tests with coverage and build on every push
 
 ```
 src/
   app/            shell, routing (sidebar ≥1024 px, bottom tabs below)
   features/       one folder per screen
-  lib/impact/     exposure, CO₂, cigarettes, simulator, rule-based planner (pure, tested)
+  lib/impact/     exposure, CO₂, cigarettes, simulator, rule-based planner, daily totals (pure, tested)
   lib/aqi/        AQI bands, ventilation-window search
   lib/ai/         Gemini response validators
-  services/       I/O: gemini.ts, firebase.ts, forecast/
+  services/       I/O: gemini.ts, firebase.ts, forecast/, logger.ts (each with __mocks__ for UI tests)
+  test/           test setup, render helper, forecast fixture
   i18n/           en.ts, hi.ts
 docs/             IMPACT_MODEL.md (formulas), HANDOFF.md (spec), PROGRESS.md (current state)
 ```
@@ -113,7 +115,11 @@ docs/             IMPACT_MODEL.md (formulas), HANDOFF.md (spec), PROGRESS.md (cu
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # unit tests
+npm test           # all tests
+npm run test:coverage   # tests plus coverage report in coverage/
+npm run lint       # ESLint, including accessibility rules
+npm run format     # Prettier
+npm run typecheck  # tsc --noEmit
 npm run build      # production build to dist/
 firebase deploy --only hosting   # needs `firebase login` and `firebase use saaf-din`
 ```
