@@ -358,6 +358,7 @@ export const RoomScanPage: React.FC = () => {
 
                     <input
                       type="checkbox"
+                      aria-label={`Mark fixed: ${f.title}`}
                       checked={f.completed}
                       onChange={() => toggleFix(f.id)}
                       className="w-5 h-5 rounded text-primary accent-primary cursor-pointer shrink-0 mt-0.5"

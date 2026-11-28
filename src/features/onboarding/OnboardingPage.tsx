@@ -296,6 +296,7 @@ export const OnboardingPage: React.FC = () => {
               </span>
               <input
                 type="text"
+                aria-label="Search for your city or neighbourhood"
                 value={locationName}
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder={t.onboarding.searchPlaceholder}
@@ -480,12 +481,14 @@ export const OnboardingPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="text"
+                aria-label="New member name"
                 placeholder="Name (e.g. Aarav)"
                 value={newMemberName}
                 onChange={(e) => setNewMemberName(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-surface-container text-on-surface text-body-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <select
+                aria-label="New member age group"
                 value={newMemberAgeGroup}
                 onChange={(e) => setNewMemberAgeGroup(e.target.value as AgeGroup)}
                 className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-surface-container text-on-surface text-body-sm focus:outline-none focus:ring-1 focus:ring-primary"

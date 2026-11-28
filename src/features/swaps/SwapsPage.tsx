@@ -98,6 +98,7 @@ export const SwapsPage: React.FC = () => {
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-surface-container">
           <button
             type="button"
+            aria-pressed={activeCategory === 'all'}
             onClick={() => setActiveCategory('all')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'all'
@@ -109,6 +110,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'commute'}
             onClick={() => setActiveCategory('commute')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'commute'
@@ -120,6 +122,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'cooking'}
             onClick={() => setActiveCategory('cooking')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'cooking'
@@ -131,6 +134,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'puja'}
             onClick={() => setActiveCategory('puja')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'puja'
@@ -142,6 +146,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'fitness'}
             onClick={() => setActiveCategory('fitness')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'fitness'
@@ -286,6 +291,8 @@ export const SwapsPage: React.FC = () => {
               {/* Action Button: Add to My Plan */}
               <button
                 type="button"
+                aria-pressed={isAdopted}
+                aria-label={`${isAdopted ? t.swaps.adopted : t.swaps.adopt}: ${swap.title}`}
                 onClick={() => toggleAdoptSwap(swap.id)}
                 className={`w-full py-2.5 px-3 rounded-xl font-label-md text-label-md font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   isAdopted

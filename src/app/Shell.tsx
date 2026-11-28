@@ -36,6 +36,12 @@ export const Shell: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-surface font-body-md text-on-surface flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-on-primary"
+      >
+        Skip to main content
+      </a>
       {/* DESKTOP SIDEBAR (lg and above) */}
       <aside className="hidden lg:flex fixed left-0 top-0 h-full w-[260px] bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex-col justify-between border-r border-surface-container">
         <div className="flex flex-col">
@@ -75,7 +81,7 @@ export const Shell: React.FC = () => {
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex flex-col gap-space-xs px-space-md">
+          <nav aria-label="Main" className="flex flex-col gap-space-xs px-space-md">
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
@@ -232,7 +238,7 @@ export const Shell: React.FC = () => {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 lg:pl-[260px] pt-20 lg:pt-20 pb-24 lg:pb-12 px-4 lg:px-space-lg w-full relative">
+      <main id="main-content" tabIndex={-1} className="flex-1 lg:pl-[260px] pt-20 lg:pt-20 pb-24 lg:pb-12 px-4 lg:px-space-lg w-full relative">
         {/* Ambient atmospheric depth lighting */}
         <div className="pointer-events-none absolute -top-32 right-12 w-96 h-96 rounded-full bg-error/5 blur-3xl -z-10"></div>
         <div className="pointer-events-none absolute top-16 left-1/3 w-80 h-80 rounded-full bg-secondary-container/10 blur-3xl -z-10"></div>
@@ -243,7 +249,7 @@ export const Shell: React.FC = () => {
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="lg:hidden fixed bottom-0 w-full z-50 pb-[env(safe-area-inset-bottom,0px)] bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)] border-t border-surface-container">
+      <nav aria-label="Main (mobile)" className="lg:hidden fixed bottom-0 w-full z-50 pb-[env(safe-area-inset-bottom,0px)] bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)] border-t border-surface-container">
         <div className="flex justify-around items-center h-16 px-1">
           {navItems
             .filter((item) => !item.desktopOnly)
