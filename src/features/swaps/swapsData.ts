@@ -11,7 +11,10 @@ export interface HabitSwap {
   icon: string;
   fromHabit: string;
   toHabit: string;
-  getImpact: (profile: Profile, currentPm25: number | null) => {
+  getImpact: (
+    profile: Profile,
+    currentPm25: number | null,
+  ) => {
     exposureAvoidedUg: number | null;
     co2SavedKg: number | null;
     specialBenefit?: string;

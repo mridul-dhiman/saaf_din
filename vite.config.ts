@@ -13,5 +13,13 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    environmentMatchGlobs: [['src/**/*.test.tsx', 'jsdom']],
+    setupFiles: ['./src/test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'json-summary'],
+      include: ['src/lib/**', 'src/services/**', 'src/components/**', 'src/features/**'],
+      exclude: ['**/__tests__/**', '**/index.ts'],
+    },
   },
 });

@@ -1,15 +1,15 @@
 export interface ForecastHour {
-  hour: number;          // 0-23
-  pm2_5: number | null;  // µg/m³
-  time?: string;         // ISO or formatted, e.g. "2026-11-25T08:00"
+  hour: number; // 0-23
+  pm2_5: number | null; // µg/m³
+  time?: string; // ISO or formatted, e.g. "2026-11-25T08:00"
   us_aqi?: number | null;
 }
 
 export interface AqiWindow {
   startHour: number;
-  endHour: number;   // e.g. 15 for 13:00 to 15:00
+  endHour: number; // e.g. 15 for 13:00 to 15:00
   startTime: string; // "13:00"
-  endTime: string;   // "15:00"
+  endTime: string; // "15:00"
   durationHours: number;
   meanPm25: number;
   isVentilationRecommended: boolean;
@@ -46,7 +46,7 @@ interface WindowCandidate {
 export function findBestAndWorstWindows(
   hours: ForecastHour[],
   minHour: number = 6,
-  maxHour: number = 22
+  maxHour: number = 22,
 ): DayWindowsResult {
   if (hours.length === 0) {
     return {
@@ -96,7 +96,11 @@ export function findBestAndWorstWindows(
         let isContiguous = true;
         let hasNullPm = false;
         for (let j = 0; j < slice.length; j++) {
-          if (slice[j].pm2_5 === null || slice[j].pm2_5 === undefined || isNaN(slice[j].pm2_5 as number)) {
+          if (
+            slice[j].pm2_5 === null ||
+            slice[j].pm2_5 === undefined ||
+            isNaN(slice[j].pm2_5 as number)
+          ) {
             hasNullPm = true;
             break;
           }
@@ -114,7 +118,10 @@ export function findBestAndWorstWindows(
         const sumPm = slice.reduce((acc, h) => acc + (h.pm2_5 as number), 0);
         const mean = sumPm / len;
 
-        if (mean < bestMean || (mean === bestMean && bestCandidate && len > bestCandidate.duration)) {
+        if (
+          mean < bestMean ||
+          (mean === bestMean && bestCandidate && len > bestCandidate.duration)
+        ) {
           bestMean = mean;
           bestCandidate = {
             startHour: slice[0].hour,
@@ -126,7 +133,10 @@ export function findBestAndWorstWindows(
           };
         }
 
-        if (mean > worstMean || (mean === worstMean && worstCandidate && len > worstCandidate.duration)) {
+        if (
+          mean > worstMean ||
+          (mean === worstMean && worstCandidate && len > worstCandidate.duration)
+        ) {
           worstMean = mean;
           worstCandidate = {
             startHour: slice[0].hour,

@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import { useLanguage } from '../i18n';
 import { Profile } from '../types';
+import { logger } from '../services/logger';
 
 interface ShareCardModalProps {
   profile: Profile;
@@ -21,6 +23,8 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
+  const titleId = useId();
+  useEscapeKey(onClose);
 
   const shareText = `🌿 Today my household in ${profile.location.name} avoided ${pm25AvoidedUg} µg of PM2.5 and saved ${co2SavedKg} kg of CO2 (${cigarettesAvoided} cigarettes avoided) by following optimized clean routines on SaafDin! Check your exposure: https://saaf-din.web.app`;
 
@@ -33,7 +37,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           url: 'https://saaf-din.web.app',
         });
         return;
-      } catch (err) {
+      } catch {
         // Fallback to clipboard
       }
     }
@@ -43,26 +47,40 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch (e) {
-      console.warn('Clipboard write failed:', e);
+      logger.warn('Clipboard write failed:', e);
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-sm animate-fade-in">
-      <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-md lg:p-space-lg shadow-2xl border border-surface-container flex flex-col gap-space-md">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-md lg:p-space-lg shadow-2xl border border-surface-container flex flex-col gap-space-md"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-surface-container pb-space-xs">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-secondary text-[22px]">share</span>
-            <h3 className="font-headline-sm text-[17px] text-on-surface font-bold">
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-secondary text-[22px]"
+            >
+              share
+            </span>
+            <h3 id={titleId} className="font-headline-sm text-[17px] text-on-surface font-bold">
               {t.shareCard.title}
             </h3>
           </div>
           <button
+            type="button"
+            aria-label={t.common.close}
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+              close
+            </span>
           </button>
         </div>
 
@@ -116,7 +134,9 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           </div>
 
           <div className="text-[11px] text-primary-fixed/80 border-t border-primary-container/60 pt-2 relative z-10 flex items-center justify-between">
-            <span>{completedActionsCount} {t.today.actionsDone}</span>
+            <span>
+              {completedActionsCount} {t.today.actionsDone}
+            </span>
             <span className="font-semibold text-white">saaf-din.web.app</span>
           </div>
         </div>
@@ -127,7 +147,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           onClick={handleCopyOrShare}
           className="w-full py-3 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-sm"
         >
-          <span className="material-symbols-outlined text-[18px]">
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
             {copied ? 'check' : 'ios_share'}
           </span>
           <span>{copied ? `${t.shareCard.copied} ✓` : t.shareCard.copyLink}</span>

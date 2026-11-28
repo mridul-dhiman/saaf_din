@@ -11,6 +11,8 @@ export interface TranslationDictionary {
     retry: string;
     loading: string;
     tryDemo: string;
+    setUpHousehold: string;
+    notSetUpYet: string;
     actionsDone: string;
     noData: string;
     manage: string;
@@ -158,6 +160,9 @@ export interface TranslationDictionary {
     step3Title: string;
     step3Desc: string;
     searchPlaceholder: string;
+    noPlacesFound: string;
+    pickPlaceHint: string;
+    addMemberToContinue: string;
     gpsButton: string;
     popularCities: string;
     addMember: string;

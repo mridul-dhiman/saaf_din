@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Profile } from '../types';
 import { DEMO_PROFILE } from '../types/demoProfile';
 import {
@@ -6,6 +6,7 @@ import {
   loadProfileFromFirestore,
   saveProfileToFirestore,
 } from '../services/firebase';
+import { logger } from '../services/logger';
 
 interface ProfileContextType {
   profile: Profile;
@@ -31,7 +32,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return JSON.parse(saved);
       }
     } catch (e) {
-      console.warn('Failed to parse local profile:', e);
+      logger.warn('Failed to parse local profile:', e);
     }
     return null;
   });
@@ -45,6 +46,8 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  // Whether a profile was found in localStorage at mount; decides if Firestore is consulted.
+  const hadLocalProfileAtMount = useRef(profileState !== null);
 
   useEffect(() => {
     let isMounted = true;
@@ -54,7 +57,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       await initAnonymousAuth();
 
       // 2. If no local profile found, attempt to load from Firestore
-      if (!profileState) {
+      if (!hadLocalProfileAtMount.current) {
         try {
           const remoteProfile = await loadProfileFromFirestore();
           if (isMounted && remoteProfile) {
@@ -64,7 +67,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
             localStorage.setItem(IS_DEMO_KEY, 'false');
           }
         } catch (err) {
-          console.warn('Error loading remote profile:', err);
+          logger.warn('Error loading remote profile:', err);
         }
       }
 
@@ -87,7 +90,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newProfile));
       localStorage.setItem(IS_DEMO_KEY, markAsDemo ? 'true' : 'false');
     } catch (e) {
-      console.warn('Failed to save profile to localStorage:', e);
+      logger.warn('Failed to save profile to localStorage:', e);
     }
     saveProfileToFirestore(newProfile);
   };

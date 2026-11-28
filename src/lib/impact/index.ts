@@ -5,3 +5,5 @@ export * from './cigarettes';
 export * from './actionImpact';
 export * from './swaps';
 export * from './simulator';
+export * from './dailyTotals';
+export * from './actionTitle';

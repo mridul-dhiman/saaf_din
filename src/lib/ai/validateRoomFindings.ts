@@ -39,15 +39,16 @@ export function normalizeCoord(raw: unknown): number | null {
  * - Rejects any finding containing unpermitted numeric measurements
  * Returns null if no valid findings remain.
  */
-export function validateRoomFindings(data: any): RoomFinding[] | null {
+export function validateRoomFindings(data: unknown): RoomFinding[] | null {
   if (!Array.isArray(data)) {
     return null;
   }
 
   const validFindings: RoomFinding[] = [];
 
-  for (const item of data) {
-    if (!item || typeof item !== 'object') continue;
+  for (const raw of data as unknown[]) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as Record<string, unknown>;
 
     // Title
     if (typeof item.title !== 'string' || item.title.trim().length === 0) continue;
@@ -78,8 +79,9 @@ export function validateRoomFindings(data: any): RoomFinding[] | null {
 
     // Point coordinates { x, y } in [0, 1]
     if (!item.point || typeof item.point !== 'object') continue;
-    const x = normalizeCoord(item.point.x);
-    const y = normalizeCoord(item.point.y);
+    const point = item.point as Record<string, unknown>;
+    const x = normalizeCoord(point.x);
+    const y = normalizeCoord(point.y);
     if (x === null || y === null) continue;
 
     validFindings.push({

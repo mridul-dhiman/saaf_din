@@ -11,7 +11,8 @@ const DEFAULT_FINDINGS: RoomFinding[] = [
     id: 'fix_1',
     number: 1,
     title: 'Seal the gap under the sliding balcony door',
-    issue: 'Outdoor particulate smog infiltrates freely through the unsealed bottom perimeter track.',
+    issue:
+      'Outdoor particulate smog infiltrates freely through the unsealed bottom perimeter track.',
     fix: 'Install a flexible self-adhesive silicone draft sweep along the bottom edge.',
     category: 'leak',
     impact: 'high',
@@ -23,12 +24,13 @@ const DEFAULT_FINDINGS: RoomFinding[] = [
     id: 'fix_2',
     number: 2,
     title: 'Relocate air purifier away from the sofa obstruction',
-    issue: 'Purifier intake is partially blocked by furniture, creating a localized dead-zone in room circulation.',
+    issue:
+      'Purifier intake is partially blocked by furniture, creating a localized dead-zone in room circulation.',
     fix: 'Move unit at least one meter into open space with unobstructed intake.',
     category: 'airflow',
     impact: 'medium',
     cost: 'free',
-    point: { x: 0.46, y: 0.70 },
+    point: { x: 0.46, y: 0.7 },
     completed: false,
   },
   {
@@ -111,9 +113,7 @@ export const RoomScanPage: React.FC = () => {
   };
 
   const toggleFix = (id: string) => {
-    setFindings(
-      findings.map((f) => (f.id === id ? { ...f, completed: !f.completed } : f))
-    );
+    setFindings(findings.map((f) => (f.id === id ? { ...f, completed: !f.completed } : f)));
   };
 
   return (
@@ -122,7 +122,9 @@ export const RoomScanPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-2xl p-space-md lg:p-space-lg shadow-sm border border-surface-container flex flex-col gap-space-sm">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">document_scanner</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
+              document_scanner
+            </span>
           </div>
           <div className="flex flex-col">
             <h1 className="font-headline-md text-headline-sm lg:text-headline-md text-on-surface font-bold">
@@ -139,7 +141,9 @@ export const RoomScanPage: React.FC = () => {
       {stage === 'upload' && (
         <div className="bg-surface-container-lowest rounded-2xl p-space-lg lg:p-space-xl shadow-sm border border-surface-container flex flex-col items-center justify-center text-center gap-space-md min-h-[400px]">
           <div className="w-16 h-16 rounded-2xl bg-surface-container flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[36px]">photo_camera</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[36px]">
+              photo_camera
+            </span>
           </div>
 
           <div className="flex flex-col gap-1 max-w-md">
@@ -153,7 +157,9 @@ export const RoomScanPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
             <label className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors cursor-pointer shadow-sm flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">upload</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                upload
+              </span>
               <span>{t.roomScan.uploadImage}</span>
               <input
                 type="file"
@@ -172,14 +178,17 @@ export const RoomScanPage: React.FC = () => {
               onClick={handleUseSample}
               className="px-4 py-2.5 rounded-xl border border-surface-container bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px] text-secondary">image</span>
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[18px] text-secondary"
+              >
+                image
+              </span>
               <span>{t.roomScan.sampleDemoScan}</span>
             </button>
           </div>
 
-          <span className="text-[11px] text-outline mt-3">
-            {t.roomScan.privacyNote}
-          </span>
+          <span className="text-[11px] text-outline mt-3">{t.roomScan.privacyNote}</span>
         </div>
       )}
 
@@ -188,7 +197,9 @@ export const RoomScanPage: React.FC = () => {
         <div className="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-surface-container flex flex-col items-center justify-center text-center gap-space-md min-h-[420px]">
           <div className="relative w-16 h-16 flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border-4 border-primary/20 border-t-primary animate-spin"></div>
-            <span className="material-symbols-outlined text-[28px] text-primary">radar</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[28px] text-primary">
+              radar
+            </span>
           </div>
 
           <div className="flex flex-col gap-1">
@@ -206,7 +217,9 @@ export const RoomScanPage: React.FC = () => {
       {stage === 'error' && (
         <div className="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-error/30 flex flex-col items-center justify-center text-center gap-space-md min-h-[400px]">
           <div className="w-16 h-16 rounded-2xl bg-error-container text-error flex items-center justify-center">
-            <span className="material-symbols-outlined text-[36px]">error_outline</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[36px]">
+              error_outline
+            </span>
           </div>
 
           <div className="flex flex-col gap-1 max-w-md">
@@ -225,7 +238,9 @@ export const RoomScanPage: React.FC = () => {
                 onClick={() => runAudit(lastUploadedBase64)}
                 className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors cursor-pointer shadow-sm flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-[18px]">refresh</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                  refresh
+                </span>
                 <span>{t.roomScan.retryAnalysis}</span>
               </button>
             )}
@@ -259,8 +274,11 @@ export const RoomScanPage: React.FC = () => {
                 {findings.map((finding) => {
                   const isHighlighted = activeHighlightId === finding.id;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={finding.id}
+                      aria-label={`Finding ${finding.number}: ${finding.title}`}
+                      aria-pressed={isHighlighted}
                       style={{
                         top: `${finding.point.y * 100}%`,
                         left: `${finding.point.x * 100}%`,
@@ -268,27 +286,34 @@ export const RoomScanPage: React.FC = () => {
                       onClick={() => setActiveHighlightId(finding.id)}
                       onMouseEnter={() => setActiveHighlightId(finding.id)}
                       onMouseLeave={() => setActiveHighlightId(null)}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-20 group/marker"
+                      onFocus={() => setActiveHighlightId(finding.id)}
+                      onBlur={() => setActiveHighlightId(null)}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-20 group/marker rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span className="absolute -inset-2 rounded-full bg-error/30 animate-ping"></span>
-                      <div
+                      <span
                         className={`relative flex items-center justify-center w-8 h-8 rounded-full font-bold text-label-md shadow-lg ring-4 ring-white/70 transition-transform ${
-                          isHighlighted ? 'scale-125 bg-primary text-on-primary' : 'bg-error text-white'
+                          isHighlighted
+                            ? 'scale-125 bg-primary text-on-primary'
+                            : 'bg-error text-white'
                         }`}
                       >
                         {finding.number}
-                      </div>
+                      </span>
 
                       {/* Tooltip on hover */}
-                      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden group-hover/marker:flex flex-col bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap z-30 pointer-events-none border border-surface-container">
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden group-hover/marker:flex group-focus-visible/marker:flex flex-col bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap z-30 pointer-events-none border border-surface-container"
+                      >
                         <span className="font-label-sm text-[10px] text-error uppercase font-bold">
                           {finding.category}
                         </span>
                         <span className="font-body-sm text-[12px] font-semibold text-on-surface">
                           {finding.title}
                         </span>
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -353,6 +378,7 @@ export const RoomScanPage: React.FC = () => {
 
                     <input
                       type="checkbox"
+                      aria-label={`Mark fixed: ${f.title}`}
                       checked={f.completed}
                       onChange={() => toggleFix(f.id)}
                       className="w-5 h-5 rounded text-primary accent-primary cursor-pointer shrink-0 mt-0.5"
@@ -362,7 +388,8 @@ export const RoomScanPage: React.FC = () => {
                   {/* Issue & Solution */}
                   <div className="flex flex-col gap-1 text-[13px] text-on-surface-variant pl-9">
                     <p>
-                      <strong className="text-on-surface">{t.roomScan.issueLabel}:</strong> {f.issue}
+                      <strong className="text-on-surface">{t.roomScan.issueLabel}:</strong>{' '}
+                      {f.issue}
                     </p>
                     <p>
                       <strong className="text-secondary">{t.roomScan.fixLabel}:</strong> {f.fix}

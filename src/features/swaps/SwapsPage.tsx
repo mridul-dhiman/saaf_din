@@ -6,6 +6,7 @@ import { HourlyForecast } from '../../types';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { scoreAndFilterSwaps, calculateWeeklySwapTotals, ScoredSwap } from '../../lib/impact';
 import { saveSwapsToFirestore, loadSwapsFromFirestore } from '../../services/firebase';
+import { logger } from '../../services/logger';
 
 export type SwapCategory = 'all' | 'commute' | 'cooking' | 'puja' | 'fitness' | 'high-impact';
 
@@ -18,9 +19,10 @@ export const SwapsPage: React.FC = () => {
   const [adoptedSwapIds, setAdoptedSwapIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('saafdin_adopted_swaps');
-      return saved ? JSON.parse(saved) : ['swap_home_cooking', 'swap_office_commute'];
-    } catch (e) {
-      return ['swap_home_cooking', 'swap_office_commute'];
+      // Nothing is adopted until the user adopts it, so Swaps and Today's plan agree.
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
     }
   });
 
@@ -36,11 +38,12 @@ export const SwapsPage: React.FC = () => {
 
   useEffect(() => {
     setLoading(true);
-    currentForecastProvider.getHourly(profile.location.lat, profile.location.lon)
+    currentForecastProvider
+      .getHourly(profile.location.lat, profile.location.lon)
       .then((f) => {
         setForecast(f);
       })
-      .catch((e) => console.warn(e))
+      .catch((e) => logger.warn(e))
       .finally(() => setLoading(false));
   }, [profile.location.lat, profile.location.lon]);
 
@@ -81,7 +84,9 @@ export const SwapsPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-2xl p-space-md lg:p-space-lg shadow-sm border border-surface-container flex flex-col gap-space-sm">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">swap_horiz</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
+              swap_horiz
+            </span>
           </div>
           <div>
             <h1 className="font-headline-sm text-headline-sm text-on-surface font-bold">
@@ -97,6 +102,7 @@ export const SwapsPage: React.FC = () => {
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-surface-container">
           <button
             type="button"
+            aria-pressed={activeCategory === 'all'}
             onClick={() => setActiveCategory('all')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'all'
@@ -108,6 +114,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'commute'}
             onClick={() => setActiveCategory('commute')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'commute'
@@ -119,6 +126,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'cooking'}
             onClick={() => setActiveCategory('cooking')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'cooking'
@@ -130,6 +138,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'puja'}
             onClick={() => setActiveCategory('puja')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'puja'
@@ -141,6 +150,7 @@ export const SwapsPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={activeCategory === 'fitness'}
             onClick={() => setActiveCategory('fitness')}
             className={`shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-all ${
               activeCategory === 'fitness'
@@ -159,7 +169,9 @@ export const SwapsPage: React.FC = () => {
                 : 'bg-secondary/15 text-secondary hover:bg-secondary/25'
             }`}
           >
-            <span className="material-symbols-outlined text-[16px]">bolt</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+              bolt
+            </span>
             <span>{t.swaps.highImpact}</span>
           </button>
         </div>
@@ -189,7 +201,10 @@ export const SwapsPage: React.FC = () => {
                 {/* Header: Icon + Title + Difficulty Tag */}
                 <div className="flex items-start justify-between gap-2 mb-space-sm">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-secondary text-[22px]">
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-secondary text-[22px]"
+                    >
                       {swap.icon}
                     </span>
                     <h3 className="font-headline-sm text-[16px] text-on-surface font-bold leading-tight">
@@ -206,7 +221,9 @@ export const SwapsPage: React.FC = () => {
                   {/* Current Routine */}
                   <div className="flex items-start gap-2">
                     <div className="w-5 h-5 rounded-full bg-error/15 text-error flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-[12px]">close</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[12px]">
+                        close
+                      </span>
                     </div>
                     <div className="flex flex-col">
                       <span className="font-label-sm text-[10px] text-outline uppercase font-semibold">
@@ -221,7 +238,10 @@ export const SwapsPage: React.FC = () => {
                   {/* Downward Transition Arrow */}
                   <div className="flex items-center justify-center my-0.5">
                     <div className="h-[1px] flex-1 bg-surface-container-highest"></div>
-                    <span className="material-symbols-outlined text-secondary text-[16px] mx-2">
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-secondary text-[16px] mx-2"
+                    >
                       arrow_downward
                     </span>
                     <div className="h-[1px] flex-1 bg-surface-container-highest"></div>
@@ -230,7 +250,9 @@ export const SwapsPage: React.FC = () => {
                   {/* Clean Alternative */}
                   <div className="flex items-start gap-2">
                     <div className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="material-symbols-outlined text-[12px]">check</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[12px]">
+                        check
+                      </span>
                     </div>
                     <div className="flex flex-col">
                       <span className="font-label-sm text-[10px] text-secondary uppercase font-bold">
@@ -285,6 +307,8 @@ export const SwapsPage: React.FC = () => {
               {/* Action Button: Add to My Plan */}
               <button
                 type="button"
+                aria-pressed={isAdopted}
+                aria-label={`${isAdopted ? t.swaps.adopted : t.swaps.adopt}: ${swap.title}`}
                 onClick={() => toggleAdoptSwap(swap.id)}
                 className={`w-full py-2.5 px-3 rounded-xl font-label-md text-label-md font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   isAdopted
@@ -292,7 +316,7 @@ export const SwapsPage: React.FC = () => {
                     : 'bg-primary text-on-primary hover:bg-primary-container shadow-sm'
                 }`}
               >
-                <span className="material-symbols-outlined text-[18px]">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                   {isAdopted ? 'task_alt' : 'add_circle'}
                 </span>
                 <span>{isAdopted ? `${t.swaps.adopted} ✓` : t.swaps.adopt}</span>
@@ -307,14 +331,20 @@ export const SwapsPage: React.FC = () => {
         <div className="bg-primary text-on-primary rounded-2xl p-space-md lg:p-space-lg shadow-xl flex flex-col md:flex-row items-center justify-between gap-space-md">
           <div className="flex items-center gap-space-md">
             <div className="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-secondary-fixed text-[26px]">eco</span>
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-secondary-fixed text-[26px]"
+              >
+                eco
+              </span>
             </div>
             <div>
               <div className="font-label-md text-label-md text-primary-fixed uppercase tracking-wider font-semibold">
                 {t.swaps.weeklyImpact} (5 days commute, 7 days daily habits)
               </div>
               <div className="font-headline-sm text-headline-sm text-white font-bold tracking-tight">
-                {weeklyImpact.totalUg > 0 && `${weeklyImpact.totalUg} µg PM2.5 ${t.today.pm25Avoided}`}
+                {weeklyImpact.totalUg > 0 &&
+                  `${weeklyImpact.totalUg} µg PM2.5 ${t.today.pm25Avoided}`}
                 {weeklyImpact.totalCo2 > 0 && (
                   <>
                     <span className="text-primary-fixed opacity-70"> · </span>
@@ -337,7 +367,9 @@ export const SwapsPage: React.FC = () => {
             className="px-4 py-2.5 rounded-xl font-label-md text-label-md bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim transition-colors flex items-center gap-1 font-bold shadow-sm shrink-0 cursor-pointer"
           >
             <span>{t.today.howCalculated}</span>
-            <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+              chevron_right
+            </span>
           </button>
         </div>
       )}

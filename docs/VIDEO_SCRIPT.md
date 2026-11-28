@@ -33,13 +33,14 @@ Target length: **3:45**. Timings are a budget, not a stopwatch.
 ## 0:15 – 0:55 · Onboarding: live input, success and edge cases
 
 **Step 1: Neighbourhood**
-- Type **`xqzvv`** in the search box → pause on the empty/no-match result.
-  > "Edge case: a nonsense place returns nothing, so the app can't plan for a location it doesn't know."
-- Clear it, type **`Lajpat Nagar`** → pick *Lajpat Nagar, New Delhi*. Pause on it.
+- Type **`xqzvv`** in the search box → pause on *No places found for "xqzvv"*. Point at the greyed-out **Continue**.
+  > "Edge case: a nonsense place returns nothing, and I can't continue until I pick a real place, so the app never plans for a location it doesn't know."
+- Clear it, type **`Lajpat Nagar`** → pick *Lajpat Nagar* from the list. Pause on the location card with its live US AQI, then **Continue**.
 
 **Step 2: Household members**
+- The household starts empty and **Continue** is disabled ("Add at least one household member to continue").
 - Click **Add Member** with the name empty → button stays disabled.
-  > "Edge case: you can't add a nameless member."
+  > "Edge case: you can't add a nameless member, or a household with nobody in it."
 - Type **`Aarav`**, choose *Child*, tick *Asthma*, routine e.g. **`School bus 7:30`**. Add.
 - Type **`Dadi`**, choose *Elderly*, routine **`Morning park walk`**. Add.
 
@@ -64,7 +65,7 @@ Target length: **3:45**. Timings are a budget, not a stopwatch.
 
 ## 1:40 – 2:05 · Swaps: prove the AI output is dynamic
 
-- Open **Swaps** → filter **Commute** → **Adopt** *Car → Metro* (pause on the exposure-avoided and CO₂-saved figures).
+- Open **Swaps** → filter **Commute** → on *Morning Office Commute* (solo car → Delhi Metro) click **Adopt Swap** → it turns to *Adopted ✓* (pause on the exposure-avoided and CO₂-saved figures). A new household starts with nothing adopted, so this is a real change.
 - Go back to **Today** and wait for the plan to refresh.
   > "I changed one habit and Gemini re-planned. The timeline now reflects the Metro commute instead of the car. Same app, different input, different plan, so nothing is hard-coded."
 
@@ -72,12 +73,14 @@ Target length: **3:45**. Timings are a budget, not a stopwatch.
 
 ## 2:05 – 2:35 · Simulator: what-if, with changing numbers
 
-- **Select member:** Aarav. **Activity:** Commute.
-- Baseline: *Car, no mask*, duration **`45`** min. Alternative: *Metro, N95*.
-- Pause on the **Simulated Exposure Reduction** and verdict.
-- Change the duration to **`90`** → numbers update live.
-  > "Doubling the trip changes the dose. This is the impact model, not the AI."
-- Click **Add to My Plan** → "Added to My Plan ✓".
+The Simulator has three dropdowns (**Routine Activity**, **Time of Day**, **Family Member**) and compares *Your Usual Routine* with an *Alternative Scenario*, then gives a verdict. Wait a moment after opening it: **Add to My Plan** stays greyed out until the forecast has loaded.
+
+- **Family Member:** Aarav. **Activity:** *Work / School Commute*. **Time of Day:** *08:30 AM*.
+- Pause on the two cards: *Solo Petrol Car (12 km)* vs *Metro Rail (12 km)*, each with an **Inhaled PM2.5 Dose** and **Trip CO₂ Footprint**, and on the verdict.
+  > "Metro saves tailpipe CO₂. If the model says the dose goes up, it says so; it doesn't spin a trade-off into a win. This is the impact model, not the AI."
+- Change **Time of Day** to *02:00 PM* → the doses update live from the hourly forecast.
+- Change **Activity** to *Daily Workout & Exercise* → outdoor jog vs indoor workout, with a large dose reduction.
+- Click **Add to My Plan** → "Added to My Plan ✓". *(Optional: open Today and point at the new "Aarav: exercise indoors" card with its µg receipt.)*
 
 ---
 
@@ -125,8 +128,8 @@ Target length: **3:45**. Timings are a budget, not a stopwatch.
 | Guide requirement | Segment |
 |---|---|
 | Core features in logical order | Onboarding → Today → Swaps → Simulator → Room Scan → Assistant → How We Calculate |
-| Data entered live | Location, members, commute, simulator duration, photos, chat questions |
-| Success **and** edge cases | Nonsense location, empty member name, non-room photo |
+| Data entered live | Location, members, commute, simulator activity and time, photos, chat questions |
+| Success **and** edge cases | Nonsense location, empty household and member name, non-room photo |
 | Exact values readable | Every typed value is listed above in **bold code** |
 | GenAI clearly shown | "This is Gemini" call-outs at plan, room scan, assistant |
 | AI is dynamic | Plan re-generates after adopting a swap; assistant answers different questions/people/language |

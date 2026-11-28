@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext } from 'react';
 import { TranslationDictionary } from './types';
 import { en } from './en';
 import { hi } from './hi';
 import { useProfile } from '../context/ProfileContext';
+import { logger } from '../services/logger';
 
 interface LanguageContextType {
   language: 'en' | 'hi';
@@ -14,12 +15,10 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { profile, setProfile } = useProfile();
-  const [lang, setLangState] = useState<'en' | 'hi'>(() => {
-    return profile.language || 'en';
-  });
+  // The profile is the single source of truth for the UI language.
+  const lang: 'en' | 'hi' = profile.language || 'en';
 
   const setLanguage = (newLang: 'en' | 'hi') => {
-    setLangState(newLang);
     setProfile({
       ...profile,
       language: newLang,
@@ -27,15 +26,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       localStorage.setItem('saafdin_lang', newLang);
     } catch (e) {
-      console.warn(e);
+      logger.warn(e);
     }
   };
-
-  useEffect(() => {
-    if (profile.language && profile.language !== lang) {
-      setLangState(profile.language);
-    }
-  }, [profile.language]);
 
   const t = lang === 'hi' ? hi : en;
 

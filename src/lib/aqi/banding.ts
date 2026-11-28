@@ -42,7 +42,8 @@ export const AQI_BANDS: AqiBandInfo[] = [
     badgeBgClass: 'bg-amber-100',
     badgeTextClass: 'text-amber-800',
     borderClass: 'border-amber-300',
-    healthDescription: 'Acceptable; unusually sensitive people should consider reducing prolonged outdoor exertion.',
+    healthDescription:
+      'Acceptable; unusually sensitive people should consider reducing prolonged outdoor exertion.',
   },
   {
     category: 'Unhealthy for Sensitive Groups',
@@ -54,7 +55,8 @@ export const AQI_BANDS: AqiBandInfo[] = [
     badgeBgClass: 'bg-orange-100',
     badgeTextClass: 'text-orange-800',
     borderClass: 'border-orange-300',
-    healthDescription: 'Children, older adults, and individuals with respiratory issues may experience symptoms.',
+    healthDescription:
+      'Children, older adults, and individuals with respiratory issues may experience symptoms.',
   },
   {
     category: 'Unhealthy',
@@ -66,7 +68,8 @@ export const AQI_BANDS: AqiBandInfo[] = [
     badgeBgClass: 'bg-error-container',
     badgeTextClass: 'text-on-error-container',
     borderClass: 'border-red-300',
-    healthDescription: 'Some members of the general public may experience health effects; sensitive groups more severely.',
+    healthDescription:
+      'Some members of the general public may experience health effects; sensitive groups more severely.',
   },
   {
     category: 'Very Unhealthy',
@@ -78,7 +81,8 @@ export const AQI_BANDS: AqiBandInfo[] = [
     badgeBgClass: 'bg-purple-100',
     badgeTextClass: 'text-purple-800',
     borderClass: 'border-purple-300',
-    healthDescription: 'Health alert: risk of health effects increased for everyone. Minimize outdoor exposure.',
+    healthDescription:
+      'Health alert: risk of health effects increased for everyone. Minimize outdoor exposure.',
   },
   {
     category: 'Hazardous',
@@ -90,7 +94,8 @@ export const AQI_BANDS: AqiBandInfo[] = [
     badgeBgClass: 'bg-rose-950 text-white',
     badgeTextClass: 'text-white',
     borderClass: 'border-rose-800',
-    healthDescription: 'Health warning of emergency conditions. Everyone is more likely to be affected.',
+    healthDescription:
+      'Health warning of emergency conditions. Everyone is more likely to be affected.',
   },
 ];
 

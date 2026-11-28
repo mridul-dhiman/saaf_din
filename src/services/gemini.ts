@@ -12,6 +12,7 @@ import {
   RoomFinding,
   ValidatedAssistantReply,
 } from '../lib/ai';
+import { logger } from './logger';
 
 /**
  * Current Flash-class model in Firebase AI Logic
@@ -20,12 +21,21 @@ import {
 // Free tier allows ~500 requests/day on Flash Lite vs 20 on Flash for this project.
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
+/** Version of the plan validation rules; part of the same-day plan cache key. */
+const PLAN_RULES_VERSION = 2;
+
 /** Quota exhaustion won't clear on retry, and a retry would spend another request. */
-function isQuotaError(err: any): boolean {
-  const msg = String(err?.message || '');
+function isQuotaError(err: unknown): boolean {
+  const msg = errorMessage(err);
   return msg.includes('[429') || /quota/i.test(msg);
 }
 
+/** Safely extracts a message string from an unknown thrown value. */
+function errorMessage(err: unknown, fallback = ''): string {
+  if (err instanceof Error) return err.message || fallback;
+  if (typeof err === 'string') return err || fallback;
+  return fallback;
+}
 
 /**
  * Deterministic hash of string for cache keys
@@ -34,7 +44,7 @@ function hashString(str: string): string {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash |= 0;
   }
   return Math.abs(hash).toString(36);
@@ -87,6 +97,13 @@ const planResponseSchema = Schema.array({
 /** Where a daily plan came from: Gemini (live or cached today) or the rule-based fallback. */
 export type PlanSource = 'gemini' | 'rules';
 
+/** The subset of an adopted habit swap that is sent to Gemini as context. */
+export interface SwapPromptInfo {
+  title: string;
+  fromHabit: string;
+  toHabit: string;
+}
+
 export interface GeneratedPlan {
   source: PlanSource;
   actions: EnrichedAction[];
@@ -100,12 +117,13 @@ export async function generatePlan(
   profile: Profile,
   forecastPoints: HourlyForecastPoint[],
   windows: DayWindowsResult,
-  adoptedSwaps: any[] = []
+  adoptedSwaps: SwapPromptInfo[] = [],
 ): Promise<GeneratedPlan> {
   const dateStr = new Date().toISOString().slice(0, 10);
   // Adopted swaps are part of the prompt, so they must be part of the cache key
   const profileHash = hashString(JSON.stringify({ profile, adoptedSwaps }));
-  const cacheKey = `saafdin_plan_${dateStr}_${profileHash}`;
+  // Bump PLAN_RULES_VERSION when validation rules change, so plans cached under old rules are not reused
+  const cacheKey = `saafdin_plan_v${PLAN_RULES_VERSION}_${dateStr}_${profileHash}`;
 
   // Check today's cache first to protect quota
   try {
@@ -122,7 +140,7 @@ export async function generatePlan(
       };
     }
   } catch (e) {
-    console.warn('Cache check failed:', e);
+    logger.warn('Cache check failed:', e);
   }
 
   let lastErrorHint = '';
@@ -150,10 +168,13 @@ HARD RULES:
 4. Keep reasons to one short sentence explaining why in plain language (no numbers).
 5. Times belong in "start" and "end" (HH:mm format, end > start), NOT in text.
 6. Do NOT suggest overlapping actions for the same family member.
-7. Use only action types from: ${ALLOWED_ACTION_TYPES.join(', ')}.`,
+7. Use only action types from: ${ALLOWED_ACTION_TYPES.join(', ')}.
+8. Windows affect the whole home: "ventilate", "keep_closed" and "run_purifier" are household-wide (memberId null). Never schedule "ventilate" at a time that overlaps "keep_closed" or "run_purifier" (the purifier needs windows shut).
+9. Only suggest "ventilate" if canVentilateToday is true, and only inside bestVentilationWindow; never during worstWindow.
+10. If the plan both opens and shuts windows, say the part of the day in each title (e.g. "Open windows in the clean afternoon", "Keep windows shut during the morning peak") so they don't read as contradictory.`,
       });
 
-      const promptPayload: any = {
+      const promptPayload: Record<string, unknown> = {
         profile: {
           location: profile.location.name,
           members: profile.members.map((m) => ({
@@ -175,7 +196,7 @@ HARD RULES:
           worstWindow: windows.worstWindow,
           canVentilateToday: windows.canVentilateToday,
         },
-        adoptedSwaps: adoptedSwaps.map((s: any) => ({
+        adoptedSwaps: adoptedSwaps.map((s) => ({
           title: s.title,
           fromHabit: s.fromHabit,
           toHabit: s.toHabit,
@@ -188,16 +209,16 @@ HARD RULES:
 
       const response = await model.generateContent(JSON.stringify(promptPayload));
       const text = response.response.text();
-      const parsedJson = JSON.parse(text);
+      const parsedJson: unknown = JSON.parse(text);
 
-      const validation = validatePlan(parsedJson, profile);
+      const validation = validatePlan(parsedJson, profile, windows);
 
       if (validation.success && validation.actions && validation.actions.length >= 2) {
         // Cache the raw planned actions
         try {
           localStorage.setItem(cacheKey, JSON.stringify(validation.actions));
         } catch (e) {
-          console.warn('Failed to cache gemini plan:', e);
+          logger.warn('Failed to cache gemini plan:', e);
         }
 
         const getHourlyPm25 = makePm25Lookup(forecastPoints);
@@ -211,16 +232,18 @@ HARD RULES:
       }
 
       lastErrorHint = validation.error || 'Schema validation failed';
-      console.warn(`Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`);
-    } catch (err: any) {
-      lastErrorHint = err?.message || 'Network or parse error';
-      console.warn(`Attempt ${attempt}: Gemini call failed:`, err);
+      logger.warn(
+        `Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`,
+      );
+    } catch (err: unknown) {
+      lastErrorHint = errorMessage(err, 'Network or parse error');
+      logger.warn(`Attempt ${attempt}: Gemini call failed:`, err);
       if (isQuotaError(err)) break;
     }
   }
 
   // Graceful fallback to rule-based plan
-  console.info('Falling back to rule-based daily plan.');
+  logger.info('Falling back to rule-based daily plan.');
   return { source: 'rules', actions: generateRuleBasedPlan(profile, forecastPoints, windows) };
 }
 
@@ -289,7 +312,7 @@ CRITICAL RULES:
 - If the photo is not the interior of a room (for example a person, an animal, food, an object close-up or an outdoor scene), return an empty array. Do not invent findings.`,
       });
 
-      const promptParts: any[] = [
+      const promptParts: Array<string | { inlineData: { mimeType: string; data: string } }> = [
         {
           inlineData: {
             mimeType: 'image/jpeg',
@@ -303,7 +326,7 @@ CRITICAL RULES:
 
       const response = await model.generateContent(promptParts);
       const text = response.response.text();
-      const parsed = JSON.parse(text);
+      const parsed: unknown = JSON.parse(text);
 
       // An empty list is a legitimate answer (nothing room-like in the photo): show
       // "inconclusive" rather than retrying, which tends to produce invented findings.
@@ -317,10 +340,10 @@ CRITICAL RULES:
       }
 
       errorHint = 'Output contained invalid findings or numbers in copy';
-      console.warn(`Attempt ${attempt}: Room scan validation failed, retrying...`);
-    } catch (err: any) {
-      errorHint = err?.message || 'Vision model error';
-      console.warn(`Attempt ${attempt}: Room scan failed:`, err);
+      logger.warn(`Attempt ${attempt}: Room scan validation failed, retrying...`);
+    } catch (err: unknown) {
+      errorHint = errorMessage(err, 'Vision model error');
+      logger.warn(`Attempt ${attempt}: Room scan failed:`, err);
       if (isQuotaError(err)) break;
     }
   }
@@ -359,7 +382,7 @@ export async function askAssistant(
   profile: Profile,
   forecast: HourlyForecast | null,
   windows: DayWindowsResult,
-  currentPlan: EnrichedAction[] = []
+  currentPlan: EnrichedAction[] = [],
 ): Promise<ValidatedAssistantReply | null> {
   const currentAqi = forecast?.points[0]?.us_aqi;
   const currentPm25 = forecast?.points[0]?.pm2_5;
@@ -370,12 +393,14 @@ export async function askAssistant(
   if (windows.bestWindow) {
     allowedForecastValues.push(windows.bestWindow.startTime);
     allowedForecastValues.push(windows.bestWindow.endTime);
-    if (windows.bestWindow.meanPm25 !== null) allowedForecastValues.push(Math.round(windows.bestWindow.meanPm25));
+    if (windows.bestWindow.meanPm25 !== null)
+      allowedForecastValues.push(Math.round(windows.bestWindow.meanPm25));
   }
   if (windows.worstWindow) {
     allowedForecastValues.push(windows.worstWindow.startTime);
     allowedForecastValues.push(windows.worstWindow.endTime);
-    if (windows.worstWindow.meanPm25 !== null) allowedForecastValues.push(Math.round(windows.worstWindow.meanPm25));
+    if (windows.worstWindow.meanPm25 !== null)
+      allowedForecastValues.push(Math.round(windows.worstWindow.meanPm25));
   }
 
   let errorHint = '';
@@ -401,7 +426,7 @@ HARD RULES:
 4. Output JSON schema format: { "replyText": string, "recommendedAction": { "type": ActionType, "title": string, "start": "HH:00", "end": "HH:00", "memberId": string | null } }`,
       });
 
-      const contextPayload: any = {
+      const contextPayload: Record<string, unknown> = {
         query: userQuery,
         language: profile.language,
         profile: {
@@ -430,7 +455,7 @@ HARD RULES:
 
       const response = await model.generateContent(JSON.stringify(contextPayload));
       const resText = response.response.text();
-      const parsed = JSON.parse(resText);
+      const parsed: unknown = JSON.parse(resText);
 
       const validated = validateAssistantReply(parsed, profile, allowedForecastValues);
       if (validated) {
@@ -438,10 +463,10 @@ HARD RULES:
       }
 
       errorHint = 'Contains unpermitted numbers or invalid action structure';
-      console.warn(`Attempt ${attempt}: Assistant validation failed, retrying...`);
-    } catch (err: any) {
-      errorHint = err?.message || 'Assistant call error';
-      console.warn(`Attempt ${attempt}: Assistant call failed:`, err);
+      logger.warn(`Attempt ${attempt}: Assistant validation failed, retrying...`);
+    } catch (err: unknown) {
+      errorHint = errorMessage(err, 'Assistant call error');
+      logger.warn(`Attempt ${attempt}: Assistant call failed:`, err);
       if (isQuotaError(err)) break;
     }
   }

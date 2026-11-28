@@ -21,10 +21,7 @@ export function getTimeSlices(startStr: string, endStr: string): ExposureSlice[]
   const [startH, startM] = startStr.split(':').map(Number);
   const [endH, endM] = endStr.split(':').map(Number);
 
-  if (
-    isNaN(startH) || isNaN(startM) ||
-    isNaN(endH) || isNaN(endM)
-  ) {
+  if (isNaN(startH) || isNaN(startM) || isNaN(endH) || isNaN(endM)) {
     return [];
   }
 
@@ -78,7 +75,7 @@ export interface ActivityContext {
  * Built from the points array so Phase 4 can switch to timestamp keys without touching callers.
  */
 export function makePm25Lookup(
-  points: { hour?: number; pm2_5: number | null; time?: string }[]
+  points: { hour?: number; pm2_5: number | null; time?: string }[],
 ): (hour: number) => number | null {
   const map = new Map<number, number | null>();
   for (const pt of points) {
@@ -107,7 +104,7 @@ export function makePm25Lookup(
 export function calcInhaledUg(
   slices: ExposureSlice[],
   getHourlyPm25: (hour: number) => number | null,
-  context: ActivityContext
+  context: ActivityContext,
 ): number | null {
   if (slices.length === 0) return 0;
 
@@ -134,7 +131,7 @@ export function calcInhaledUg(
  */
 export function calcExposureAvoided(
   baselineInhaled: number | null,
-  alternativeInhaled: number | null
+  alternativeInhaled: number | null,
 ): number | null {
   if (baselineInhaled === null || alternativeInhaled === null) {
     return null;

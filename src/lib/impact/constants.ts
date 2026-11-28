@@ -281,7 +281,7 @@ export const MODE_TO_ENV: Record<TravelMode, EnvFactorKey> = {
   walk: 'outdoors',
   cycle: 'outdoors',
   two_wheeler: 'two_wheeler', // F_env = 1.0 (open)
-  auto_cng: 'auto_rickshaw',  // F_env = 1.0 (open)
+  auto_cng: 'auto_rickshaw', // F_env = 1.0 (open)
   car_petrol: 'car_closed_recirc',
   car_diesel: 'car_closed_recirc',
   car_cng: 'car_closed_recirc',

@@ -8,14 +8,7 @@
  * - Optional allowedValues whitelist (e.g. current forecast AQI/PM2.5 passed into assistant).
  */
 
-const ALLOWED_TOKENS = [
-  /PM2\.5/gi,
-  /PM10/gi,
-  /N95/gi,
-  /FFP2/gi,
-  /CO2/gi,
-  /CO₂/gi,
-];
+const ALLOWED_TOKENS = [/PM2\.5/gi, /PM10/gi, /N95/gi, /FFP2/gi, /CO2/gi, /CO₂/gi];
 
 // Matches ASCII digits 0-9 and Unicode Devanagari digits ०-९ (\u0966-\u096F)
 const DIGIT_REGEX = /[0-9\u0966-\u096F]/;
@@ -24,10 +17,7 @@ const DIGIT_REGEX = /[0-9\u0966-\u096F]/;
  * Checks whether text contains quantitative claims or unpermitted digits.
  * Returns true if an unpermitted quantity/digit is found, false if clean.
  */
-export function containsQuantity(
-  text: string,
-  allowedValues: (string | number)[] = []
-): boolean {
+export function containsQuantity(text: string, allowedValues: (string | number)[] = []): boolean {
   if (!text || typeof text !== 'string') return false;
 
   let sanitized = text;

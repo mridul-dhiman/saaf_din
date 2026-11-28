@@ -10,15 +10,17 @@ import {
   Firestore,
 } from 'firebase/firestore';
 import { Profile } from '../types';
+import type { EnrichedAction } from '../lib/impact/rulePlanner';
+import { logger } from './logger';
 
 export const firebaseConfig = {
-  projectId: "saaf-din",
-  appId: "1:790892695516:web:c9807566d4b2d8b781c919",
-  storageBucket: "saaf-din.firebasestorage.app",
-  apiKey: "AIzaSyBFN-KAIu0mRJ74Td2IOGqwpS2RJglYrBU",
-  authDomain: "saaf-din.firebaseapp.com",
-  messagingSenderId: "790892695516",
-  measurementId: "G-KNWSG5H2E2",
+  projectId: 'saaf-din',
+  appId: '1:790892695516:web:c9807566d4b2d8b781c919',
+  storageBucket: 'saaf-din.firebasestorage.app',
+  apiKey: 'AIzaSyBFN-KAIu0mRJ74Td2IOGqwpS2RJglYrBU',
+  authDomain: 'saaf-din.firebaseapp.com',
+  messagingSenderId: '790892695516',
+  measurementId: 'G-KNWSG5H2E2',
 };
 
 // Initialize Firebase App
@@ -39,7 +41,7 @@ onAuthStateChanged(auth, (user) => {
     try {
       localStorage.setItem('saafdin_auth_uid', user.uid);
     } catch (e) {
-      console.warn('localStorage error:', e);
+      logger.warn('localStorage error:', e);
     }
   }
 });
@@ -59,7 +61,7 @@ export async function initAnonymousAuth(): Promise<User | null> {
     currentUser = cred.user;
     return currentUser;
   } catch (err) {
-    console.warn('Anonymous auth failed (offline or auth disabled in console):', err);
+    logger.warn('Anonymous auth failed (offline or auth disabled in console):', err);
     return null;
   }
 }
@@ -70,7 +72,7 @@ export function getCurrentUid(): string {
   try {
     const cachedUid = localStorage.getItem('saafdin_auth_uid');
     if (cachedUid) return cachedUid;
-  } catch (e) {
+  } catch {
     // ignore
   }
   return 'anonymous_local_user';
@@ -86,19 +88,23 @@ export async function saveProfileToFirestore(profile: Profile): Promise<void> {
   try {
     localStorage.setItem('saafdin_profile', JSON.stringify(profile));
   } catch (e) {
-    console.warn('Local storage write failed:', e);
+    logger.warn('Local storage write failed:', e);
   }
 
   // Attempt remote Firestore save if authenticated
   if (auth.currentUser) {
     try {
       const userRef = doc(db, 'users', uid);
-      await setDoc(userRef, {
-        profile,
-        updatedAt: new Date().toISOString(),
-      }, { merge: true });
+      await setDoc(
+        userRef,
+        {
+          profile,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
     } catch (err) {
-      console.warn('Firestore profile save failed:', err);
+      logger.warn('Firestore profile save failed:', err);
     }
   }
 }
@@ -117,13 +123,13 @@ export async function loadProfileFromFirestore(): Promise<Profile | null> {
         const p = snap.data().profile as Profile;
         try {
           localStorage.setItem('saafdin_profile', JSON.stringify(p));
-        } catch (e) {
+        } catch {
           // ignore
         }
         return p;
       }
     } catch (err) {
-      console.warn('Firestore profile load failed:', err);
+      logger.warn('Firestore profile load failed:', err);
     }
   }
 
@@ -134,39 +140,46 @@ export async function loadProfileFromFirestore(): Promise<Profile | null> {
       return JSON.parse(cached) as Profile;
     }
   } catch (e) {
-    console.warn('Local storage read error:', e);
+    logger.warn('Local storage read error:', e);
   }
 
   return null;
+}
+
+/** A day's plan as persisted locally and in Firestore. */
+export interface StoredPlan {
+  actions: EnrichedAction[];
+  completionMap: Record<string, boolean>;
 }
 
 /**
  * Saves daily action plan & completion states to users/{uid}/plans/{yyyy-mm-dd}.
  * LocalStorage-first, synced online.
  */
-export async function savePlanToFirestore(
-  dateStr: string,
-  planData: { actions: any[]; completionMap: Record<string, boolean> }
-): Promise<void> {
+export async function savePlanToFirestore(dateStr: string, planData: StoredPlan): Promise<void> {
   const storageKey = `saafdin_plan_${dateStr}`;
   try {
     localStorage.setItem(storageKey, JSON.stringify(planData.completionMap));
     localStorage.setItem(`${storageKey}_full`, JSON.stringify(planData));
   } catch (e) {
-    console.warn('localStorage plan write error:', e);
+    logger.warn('localStorage plan write error:', e);
   }
 
   if (auth.currentUser) {
     try {
       const uid = getCurrentUid();
       const planRef = doc(db, 'users', uid, 'plans', dateStr);
-      await setDoc(planRef, {
-        actions: planData.actions,
-        completionMap: planData.completionMap,
-        updatedAt: new Date().toISOString(),
-      }, { merge: true });
+      await setDoc(
+        planRef,
+        {
+          actions: planData.actions,
+          completionMap: planData.completionMap,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
     } catch (err) {
-      console.warn('Firestore plan sync failed:', err);
+      logger.warn('Firestore plan sync failed:', err);
     }
   }
 }
@@ -175,19 +188,17 @@ export async function savePlanToFirestore(
  * Loads daily action plan & completion states for users/{uid}/plans/{yyyy-mm-dd}.
  * LocalStorage-first, synced from Firestore when online.
  */
-export async function loadPlanFromFirestore(
-  dateStr: string
-): Promise<{ actions: any[]; completionMap: Record<string, boolean> } | null> {
+export async function loadPlanFromFirestore(dateStr: string): Promise<StoredPlan | null> {
   const storageKey = `saafdin_plan_${dateStr}`;
 
   // Check localStorage first
   try {
     const cachedFull = localStorage.getItem(`${storageKey}_full`);
     if (cachedFull) {
-      return JSON.parse(cachedFull);
+      return JSON.parse(cachedFull) as StoredPlan;
     }
   } catch (e) {
-    console.warn('localStorage plan read error:', e);
+    logger.warn('localStorage plan read error:', e);
   }
 
   if (auth.currentUser) {
@@ -197,20 +208,20 @@ export async function loadPlanFromFirestore(
       const snap = await getDoc(planRef);
       if (snap.exists() && snap.data()) {
         const data = snap.data();
-        const res = {
-          actions: data.actions || [],
+        const res: StoredPlan = {
+          actions: (data.actions as EnrichedAction[] | undefined) || [],
           completionMap: data.completionMap || {},
         };
         try {
           localStorage.setItem(storageKey, JSON.stringify(res.completionMap));
           localStorage.setItem(`${storageKey}_full`, JSON.stringify(res));
-        } catch (e) {
+        } catch {
           // ignore
         }
         return res;
       }
     } catch (err) {
-      console.warn('Firestore plan load error:', err);
+      logger.warn('Firestore plan load error:', err);
     }
   }
 
@@ -225,7 +236,7 @@ export async function saveSwapsToFirestore(adoptedSwapIds: string[]): Promise<vo
   try {
     localStorage.setItem('saafdin_adopted_swaps', JSON.stringify(adoptedSwapIds));
   } catch (e) {
-    console.warn('localStorage swaps write error:', e);
+    logger.warn('localStorage swaps write error:', e);
   }
 
   if (auth.currentUser) {
@@ -233,14 +244,18 @@ export async function saveSwapsToFirestore(adoptedSwapIds: string[]): Promise<vo
       const uid = getCurrentUid();
       for (const swapId of adoptedSwapIds) {
         const swapRef = doc(db, 'users', uid, 'swaps', swapId);
-        await setDoc(swapRef, {
-          swapId,
-          adopted: true,
-          updatedAt: new Date().toISOString(),
-        }, { merge: true });
+        await setDoc(
+          swapRef,
+          {
+            swapId,
+            adopted: true,
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true },
+        );
       }
     } catch (err) {
-      console.warn('Firestore swaps sync failed:', err);
+      logger.warn('Firestore swaps sync failed:', err);
     }
   }
 }
@@ -256,7 +271,7 @@ export async function loadSwapsFromFirestore(): Promise<string[] | null> {
       return JSON.parse(cached) as string[];
     }
   } catch (e) {
-    console.warn('localStorage swaps read error:', e);
+    logger.warn('localStorage swaps read error:', e);
   }
 
   if (auth.currentUser) {
@@ -273,13 +288,13 @@ export async function loadSwapsFromFirestore(): Promise<string[] | null> {
       if (list.length > 0) {
         try {
           localStorage.setItem('saafdin_adopted_swaps', JSON.stringify(list));
-        } catch (e) {
+        } catch {
           // ignore
         }
         return list;
       }
     } catch (err) {
-      console.warn('Firestore swaps load error:', err);
+      logger.warn('Firestore swaps load error:', err);
     }
   }
 

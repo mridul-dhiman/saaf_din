@@ -72,7 +72,8 @@ describe('AQI & Ventilation Windows Tests (IMPACT_MODEL.md Section 5 & 7)', () =
     const series: ForecastHour[] = [];
     for (let h = 0; h < 24; h++) {
       let pm: number | null = 250;
-      if (h === 13 || h === 14) pm = null; // Missing hours
+      if (h === 13 || h === 14)
+        pm = null; // Missing hours
       else if (h === 16) pm = 80;
       else if (h === 17) pm = 90;
 
@@ -154,7 +155,7 @@ describe('AQI & Ventilation Windows Tests (IMPACT_MODEL.md Section 5 & 7)', () =
   // Phase 4: Forecast starting at 21:00 identifies Tomorrow clean window
   it('Phase 4: forecast starting at 21:00 searches next 24 hours and identifies Tomorrow clean window', () => {
     const series: ForecastHour[] = [];
-    
+
     // Day 1: 21:00 to 23:00 (hours 21, 22, 23)
     for (let h = 21; h < 24; h++) {
       series.push({

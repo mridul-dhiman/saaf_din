@@ -6,6 +6,8 @@ import { HourlyForecast, ActionType, PlannedAction } from '../../types';
 import { findBestAndWorstWindows } from '../../lib/aqi';
 import { askAssistant } from '../../services/gemini';
 import { computeActionImpact, ActionImpactResult, makePm25Lookup } from '../../lib/impact';
+import { logger } from '../../services/logger';
+import { addCustomPlanAction } from '../../services/customPlan';
 
 interface RecommendedActionDisplay {
   id: string;
@@ -37,9 +39,10 @@ export const AssistantPage: React.FC = () => {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: profile.language === 'hi'
-        ? `नमस्ते! मैं आपका स्वच्छ वायु सहायक हूँ। ${profile.location.name} के आज के वायु पूर्वानुमान के आधार पर मैं आपकी कैसे मदद कर सकता हूँ?`
-        : `Hello! I am your clean air assistant. Based on today's forecast for ${profile.location.name}, how can I help protect your household?`,
+      text:
+        profile.language === 'hi'
+          ? `नमस्ते! मैं आपका स्वच्छ वायु सहायक हूँ। ${profile.location.name} के आज के वायु पूर्वानुमान के आधार पर मैं आपकी कैसे मदद कर सकता हूँ?`
+          : `Hello! I am your clean air assistant. Based on today's forecast for ${profile.location.name}, how can I help protect your household?`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -47,9 +50,10 @@ export const AssistantPage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    currentForecastProvider.getHourly(profile.location.lat, profile.location.lon)
+    currentForecastProvider
+      .getHourly(profile.location.lat, profile.location.lon)
       .then((f) => setForecast(f))
-      .catch((e) => console.warn(e));
+      .catch((e) => logger.warn(e));
   }, [profile.location.lat, profile.location.lon]);
 
   useEffect(() => {
@@ -64,19 +68,28 @@ export const AssistantPage: React.FC = () => {
   const child = profile.members.find((m) => m.ageGroup === 'child');
   const elderly = profile.members.find((m) => m.ageGroup === 'elderly');
 
-  const suggestedQuestions = profile.language === 'hi'
-    ? [
-        'आज खिड़कियाँ खोलने का सबसे अच्छा समय कब है?',
-        child ? `क्या ${child.name} को स्कूल के लिए N95 मास्क पहनना चाहिए?` : 'मुझे बाहर N95 मास्क कब पहनना चाहिए?',
-        elderly ? `क्या आज ${elderly.name} के लिए बाहर टहलना सुरक्षित है?` : 'घर के अंदर रहकर कितना प्रदूषण बचाया जा सकता है?',
-        'कार के बजाय मेट्रो लेने का क्या प्रभाव है?',
-      ]
-    : [
-        'When is the best window to ventilate today?',
-        child ? `Should ${child.name} wear an N95 mask to school?` : 'When should I wear an N95 mask outdoors?',
-        elderly ? `Is it safe for ${elderly.name} to walk outside today?` : 'How much exposure do I avoid by staying indoors?',
-        'What is the impact of taking the Metro instead of driving?',
-      ];
+  const suggestedQuestions =
+    profile.language === 'hi'
+      ? [
+          'आज खिड़कियाँ खोलने का सबसे अच्छा समय कब है?',
+          child
+            ? `क्या ${child.name} को स्कूल के लिए N95 मास्क पहनना चाहिए?`
+            : 'मुझे बाहर N95 मास्क कब पहनना चाहिए?',
+          elderly
+            ? `क्या आज ${elderly.name} के लिए बाहर टहलना सुरक्षित है?`
+            : 'घर के अंदर रहकर कितना प्रदूषण बचाया जा सकता है?',
+          'कार के बजाय मेट्रो लेने का क्या प्रभाव है?',
+        ]
+      : [
+          'When is the best window to ventilate today?',
+          child
+            ? `Should ${child.name} wear an N95 mask to school?`
+            : 'When should I wear an N95 mask outdoors?',
+          elderly
+            ? `Is it safe for ${elderly.name} to walk outside today?`
+            : 'How much exposure do I avoid by staying indoors?',
+          'What is the impact of taking the Metro instead of driving?',
+        ];
 
   const handleSend = async (userText: string) => {
     const textToSend = userText.trim();
@@ -99,7 +112,7 @@ export const AssistantPage: React.FC = () => {
         profile,
         forecast,
         windowsResult,
-        [] // current plan items
+        [], // current plan items
       );
 
       if (reply) {
@@ -146,39 +159,54 @@ export const AssistantPage: React.FC = () => {
         return;
       }
     } catch (err) {
-      console.warn('Gemini chat error, falling back to deterministic response:', err);
+      logger.warn('Gemini chat error, falling back to deterministic response:', err);
     } finally {
       setIsSending(false);
     }
 
     // Intelligent deterministic fallback response (strictly no invented numbers)
     const currentAqi = forecast?.points[0]?.us_aqi;
-    let fallbackText = currentAqi != null
-      ? (profile.language === 'hi'
+    let fallbackText =
+      currentAqi != null
+        ? profile.language === 'hi'
           ? `आज ${profile.location.name} में US AQI लगभग ${currentAqi} है। `
-          : `Today in ${profile.location.name}, current US AQI is around ${currentAqi}. `)
-      : (profile.language === 'hi' ? `आज ${profile.location.name} में: ` : `Today in ${profile.location.name}: `);
+          : `Today in ${profile.location.name}, current US AQI is around ${currentAqi}. `
+        : profile.language === 'hi'
+          ? `आज ${profile.location.name} में: `
+          : `Today in ${profile.location.name}: `;
 
-    if (textToSend.toLowerCase().includes('ventilate') || textToSend.toLowerCase().includes('window') || textToSend.includes('खिड़की')) {
-      fallbackText += windowsResult.canVentilateToday && windowsResult.bestWindow
-        ? (profile.language === 'hi'
+    if (
+      textToSend.toLowerCase().includes('ventilate') ||
+      textToSend.toLowerCase().includes('window') ||
+      textToSend.includes('खिड़की')
+    ) {
+      fallbackText +=
+        windowsResult.canVentilateToday && windowsResult.bestWindow
+          ? profile.language === 'hi'
             ? `हवादार करने का सबसे सुरक्षित समय ${windowsResult.bestWindow.startTime} से ${windowsResult.bestWindow.endTime} के बीच है।`
-            : `The safest ventilation window is between ${windowsResult.bestWindow.startTime} and ${windowsResult.bestWindow.endTime}.`)
-        : (profile.language === 'hi'
+            : `The safest ventilation window is between ${windowsResult.bestWindow.startTime} and ${windowsResult.bestWindow.endTime}.`
+          : profile.language === 'hi'
             ? `बाहरी हवा अत्यधिक प्रदूषित है, इसलिए खिड़कियाँ बंद रखना सुरक्षित है।`
-            : `Outdoor air quality remains heavily polluted, so it is safer to keep windows sealed.`);
+            : `Outdoor air quality remains heavily polluted, so it is safer to keep windows sealed.`;
     } else if (textToSend.toLowerCase().includes('mask') || textToSend.includes('मास्क')) {
-      fallbackText += profile.language === 'hi'
-        ? `बाहरी यात्रा के दौरान N95 मास्क पहनने से श्वसन सुरक्षा मिलती है।`
-        : `Wearing an N95 respirator significantly reduces inhaled particulate exposure during outdoor transit.`;
-    } else if (textToSend.toLowerCase().includes('metro') || textToSend.toLowerCase().includes('commute') || textToSend.includes('मेट्रो')) {
-      fallbackText += profile.language === 'hi'
-        ? `निजी वाहन के बजाय मेट्रो से यात्रा करने से उत्सर्जन कम होता है और स्वच्छ हवा मिलती है।`
-        : `Switching from solo driving to Metro rail avoids tailpipe emissions and reduces in-cabin particulate exposure.`;
+      fallbackText +=
+        profile.language === 'hi'
+          ? `बाहरी यात्रा के दौरान N95 मास्क पहनने से श्वसन सुरक्षा मिलती है।`
+          : `Wearing an N95 respirator significantly reduces inhaled particulate exposure during outdoor transit.`;
+    } else if (
+      textToSend.toLowerCase().includes('metro') ||
+      textToSend.toLowerCase().includes('commute') ||
+      textToSend.includes('मेट्रो')
+    ) {
+      fallbackText +=
+        profile.language === 'hi'
+          ? `निजी वाहन के बजाय मेट्रो से यात्रा करने से उत्सर्जन कम होता है और स्वच्छ हवा मिलती है।`
+          : `Switching from solo driving to Metro rail avoids tailpipe emissions and reduces in-cabin particulate exposure.`;
     } else {
-      fallbackText += profile.language === 'hi'
-        ? `घर के अंदर वायु निस्पंदन का उपयोग करने और सुबह के व्यस्त समय में बाहरी व्यायाम से बचने की सलाह दी जाती है।`
-        : `I recommend prioritizing indoor air filtration and shifting outdoor exercise away from morning peak traffic.`;
+      fallbackText +=
+        profile.language === 'hi'
+          ? `घर के अंदर वायु निस्पंदन का उपयोग करने और सुबह के व्यस्त समय में बाहरी व्यायाम से बचने की सलाह दी जाती है।`
+          : `I recommend prioritizing indoor air filtration and shifting outdoor exercise away from morning peak traffic.`;
     }
 
     const botMsg: ChatMessage = {
@@ -192,24 +220,18 @@ export const AssistantPage: React.FC = () => {
   };
 
   const handleAddToPlan = (msgId: string, action: RecommendedActionDisplay) => {
-    // Add to today's plan in localStorage
-    try {
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const listKey = `saafdin_custom_plan_actions_${dateStr}`;
-      const existing = JSON.parse(localStorage.getItem(listKey) || '[]');
-      existing.push({
-        id: action.id,
-        type: action.type,
-        title: action.title,
-        start: action.start,
-        end: action.end,
-        memberId: action.memberId,
-        impact: action.impact,
-      });
-      localStorage.setItem(listKey, JSON.stringify(existing));
-    } catch (e) {
-      console.warn('Failed to add action to plan:', e);
-    }
+    addCustomPlanAction({
+      id: action.id,
+      type: action.type,
+      title: action.title,
+      reason: '',
+      params: {},
+      start: action.start,
+      end: action.end,
+      memberId: action.memberId,
+      impact: action.impact,
+      completed: false,
+    });
 
     // Update message state
     setMessages((prev) =>
@@ -224,7 +246,7 @@ export const AssistantPage: React.FC = () => {
           };
         }
         return msg;
-      })
+      }),
     );
   };
 
@@ -234,7 +256,9 @@ export const AssistantPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm border border-surface-container flex items-center justify-between">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold">
-            <span className="material-symbols-outlined text-[24px]">forum</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
+              forum
+            </span>
           </div>
           <div className="flex flex-col">
             <h1 className="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">
@@ -337,13 +361,17 @@ export const AssistantPage: React.FC = () => {
                           : 'bg-primary text-on-primary hover:bg-primary-container cursor-pointer'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-[14px]">
+                      <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
                         {msg.recommendedAction.added ? 'check' : 'add'}
                       </span>
                       <span>
                         {msg.recommendedAction.added
-                          ? (profile.language === 'hi' ? 'दैनिक योजना में जोड़ा गया ✓' : 'Added to plan ✓')
-                          : (profile.language === 'hi' ? 'मेरी योजना में जोड़ें' : 'Add to my plan')}
+                          ? profile.language === 'hi'
+                            ? 'दैनिक योजना में जोड़ा गया ✓'
+                            : 'Added to plan ✓'
+                          : profile.language === 'hi'
+                            ? 'मेरी योजना में जोड़ें'
+                            : 'Add to my plan'}
                       </span>
                     </button>
                   </div>
@@ -374,6 +402,7 @@ export const AssistantPage: React.FC = () => {
       >
         <input
           type="text"
+          aria-label={profile.language === 'hi' ? 'सहायक से प्रश्न पूछें' : 'Ask the assistant'}
           value={inputQuery}
           onChange={(e) => setInputQuery(e.target.value)}
           placeholder={
@@ -390,13 +419,17 @@ export const AssistantPage: React.FC = () => {
           className="px-5 py-3 rounded-2xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors shadow-sm disabled:opacity-50 flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
           <span>{profile.language === 'hi' ? 'भेजें' : 'Send'}</span>
-          <span className="material-symbols-outlined text-[18px]">send</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+            send
+          </span>
         </button>
       </form>
 
       {/* Non-Medical Disclaimer */}
       <div className="flex items-center justify-center gap-1.5 text-outline text-[11px] text-center">
-        <span className="material-symbols-outlined text-[14px]">info</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
+          info
+        </span>
         <span>
           {profile.language === 'hi'
             ? 'साफदिन वायुमंडलीय जोखिम मूल्यांकन प्रदान करता है। व्यक्तिगत चिकित्सीय सलाह के लिए डॉक्टर से परामर्श लें।'

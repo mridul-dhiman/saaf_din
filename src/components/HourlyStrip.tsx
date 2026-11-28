@@ -85,11 +85,14 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
         {windows.worstWindow && (
           <div className="flex items-center gap-space-sm bg-error-container/30 border border-error-container p-3 rounded-xl">
             <div className="w-9 h-9 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[20px]">block</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                block
+              </span>
             </div>
             <div className="flex flex-col">
               <span className="font-label-sm text-label-sm text-error font-bold uppercase tracking-wider">
-                {t.today.worstWindow}: {windows.worstWindow.startTime} – {windows.worstWindow.endTime}
+                {t.today.worstWindow}: {windows.worstWindow.startTime} –{' '}
+                {windows.worstWindow.endTime}
               </span>
               <span className="font-body-sm text-body-sm text-on-surface">
                 Average ~{windows.worstWindow.meanPm25} µg/m³ · Keep windows tightly sealed
@@ -114,7 +117,7 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
                   : 'bg-surface-container text-outline'
               }`}
             >
-              <span className="material-symbols-outlined text-[20px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                 {windows.canVentilateToday ? 'air' : 'lock'}
               </span>
             </div>
@@ -169,9 +172,10 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
                 ? 6
                 : Math.max(12, Math.round(((p.pm2_5 as number) / maxPm25) * 100));
               const aqiBand = getAqiBand(p.us_aqi);
-              const colorClass = isNull || p.us_aqi === null
-                ? 'bg-surface-container-high border border-dashed border-outline/40'
-                : aqiBand.bgClass;
+              const colorClass =
+                isNull || p.us_aqi === null
+                  ? 'bg-surface-container-high border border-dashed border-outline/40'
+                  : aqiBand.bgClass;
 
               return (
                 <div
@@ -183,10 +187,16 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
                   {/* Window badge indicator above bar */}
                   <div className="h-4 flex items-center justify-center mb-1">
                     {isBest && (
-                      <span className="w-2 h-2 rounded-full bg-secondary ring-2 ring-secondary/30" title="Best window" />
+                      <span
+                        className="w-2 h-2 rounded-full bg-secondary ring-2 ring-secondary/30"
+                        title="Best window"
+                      />
                     )}
                     {isWorst && (
-                      <span className="w-2 h-2 rounded-full bg-error ring-2 ring-error/30" title="Worst window" />
+                      <span
+                        className="w-2 h-2 rounded-full bg-error ring-2 ring-error/30"
+                        title="Worst window"
+                      />
                     )}
                   </div>
 
@@ -207,10 +217,10 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
                         hoveredIdx === idx
                           ? 'text-primary font-bold'
                           : isBest
-                          ? 'text-secondary font-bold'
-                          : isWorst
-                          ? 'text-error font-bold'
-                          : 'text-on-surface-variant'
+                            ? 'text-secondary font-bold'
+                            : isWorst
+                              ? 'text-error font-bold'
+                              : 'text-on-surface-variant'
                       }`}
                     >
                       {formatHourLabel(p.hour)}
