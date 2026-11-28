@@ -13,6 +13,8 @@ export const hi: TranslationDictionary = {
     retry: 'पुनः प्रयास करें',
     loading: 'लोड हो रहा है…',
     tryDemo: 'डेमो परिवार से आज़माएं',
+    setUpHousehold: 'अपना परिवार सेट करें',
+    notSetUpYet: 'अभी सेट नहीं है',
     actionsDone: 'उपाय पूर्ण',
     noData: 'कोई डेटा नहीं',
     manage: 'प्रबंधन',

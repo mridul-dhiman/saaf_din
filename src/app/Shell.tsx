@@ -47,10 +47,25 @@ export const Shell: React.FC = () => {
     },
   ];
 
-  const householdInitials =
-    profile.members.length > 0
-      ? profile.members[0].name.substring(0, 1) + (profile.members[1]?.name?.substring(0, 1) || 'F')
-      : 'SF';
+  // Before onboarding is finished, `profile` is only the demo fallback: show neutral
+  // placeholders rather than the demo household's name and location.
+  const locationLabel = hasProfile ? profile.location.name : t.common.setUpHousehold;
+  const householdAvatar =
+    hasProfile && profile.members.length > 0 ? (
+      profile.members[0].name.substring(0, 1) + (profile.members[1]?.name?.substring(0, 1) || '')
+    ) : (
+      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+        person
+      </span>
+    );
+  const householdName = !hasProfile
+    ? t.common.setUpHousehold
+    : profile.members[0]?.name
+      ? `${profile.members[0].name}'s Household`
+      : t.common.setUpHousehold;
+  const householdSize = hasProfile
+    ? `${profile.members.length} ${t.today.family.toLowerCase()}`
+    : t.common.notSetUpYet;
 
   return (
     <div className="min-h-screen bg-surface font-body-md text-on-surface flex flex-col">
@@ -82,13 +97,17 @@ export const Shell: React.FC = () => {
               className="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between shadow-[0_1px_3px_0_rgba(15,23,42,0.03)] hover:bg-surface-container transition-colors group"
             >
               <div className="flex items-center gap-space-xs overflow-hidden">
-                <span className="w-2 h-2 rounded-full bg-error animate-pulse shrink-0"></span>
+                {hasProfile && (
+                  <span className="w-2 h-2 rounded-full bg-error animate-pulse shrink-0"></span>
+                )}
                 <div className="flex flex-col truncate">
                   <span className="font-label-sm text-label-sm text-on-surface truncate font-semibold">
-                    {profile.location.name}
+                    {locationLabel}
                   </span>
-                  <span className="font-body-sm text-[11px] text-error font-semibold leading-tight">
-                    {t.banner.usAqi} Monitored
+                  <span
+                    className={`font-body-sm text-[11px] font-semibold leading-tight ${hasProfile ? 'text-error' : 'text-on-surface-variant'}`}
+                  >
+                    {hasProfile ? `${t.banner.usAqi} Monitored` : t.common.notSetUpYet}
                   </span>
                 </div>
               </div>
@@ -132,16 +151,14 @@ export const Shell: React.FC = () => {
           >
             <div className="flex items-center gap-space-sm overflow-hidden">
               <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 font-bold text-label-sm">
-                {householdInitials}
+                {householdAvatar}
               </div>
               <div className="flex flex-col truncate">
                 <span className="font-label-md text-label-md text-on-surface truncate font-semibold">
-                  {profile.members[0]?.name
-                    ? `${profile.members[0].name}'s Household`
-                    : 'Sharma Family'}
+                  {householdName}
                 </span>
                 <span className="font-body-sm text-[11px] text-on-surface-variant truncate">
-                  {profile.members.length} {t.today.family.toLowerCase()}
+                  {householdSize}
                 </span>
               </div>
             </div>
@@ -217,7 +234,7 @@ export const Shell: React.FC = () => {
             aria-label="Household Profile"
             className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-sm shadow-sm hover:opacity-90 transition-opacity"
           >
-            {householdInitials}
+            {householdAvatar}
           </NavLink>
         </div>
       </header>
@@ -268,7 +285,7 @@ export const Shell: React.FC = () => {
               >
                 near_me
               </span>
-              <span className="truncate max-w-[90px] font-semibold">{profile.location.name}</span>
+              <span className="truncate max-w-[90px] font-semibold">{locationLabel}</span>
             </NavLink>
 
             <NavLink
@@ -276,7 +293,7 @@ export const Shell: React.FC = () => {
               aria-label="Profile"
               className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-label-sm"
             >
-              {householdInitials}
+              {householdAvatar}
             </NavLink>
           </div>
         </div>

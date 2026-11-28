@@ -11,6 +11,8 @@ export interface TranslationDictionary {
     retry: string;
     loading: string;
     tryDemo: string;
+    setUpHousehold: string;
+    notSetUpYet: string;
     actionsDone: string;
     noData: string;
     manage: string;

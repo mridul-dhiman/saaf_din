@@ -59,4 +59,20 @@ describe('Shell', () => {
       '#main-content',
     );
   });
+
+  it('shows neutral placeholders, not the demo household, before onboarding is finished', async () => {
+    renderWithProviders(<App />, { route: '/onboarding', profile: null });
+
+    expect(await screen.findByText('Onboarding content')).toBeInTheDocument();
+    expect(screen.getAllByText('Set up your household').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/South Ext/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Dadi's Household/)).not.toBeInTheDocument();
+  });
+
+  it("shows the saved household's name and location once a profile exists", async () => {
+    renderWithProviders(<App />, { route: '/today' });
+
+    expect(await screen.findByText("Dadi's Household")).toBeInTheDocument();
+    expect(screen.getAllByText('New Delhi, South Ext').length).toBeGreaterThan(0);
+  });
 });

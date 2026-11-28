@@ -13,6 +13,8 @@ export const en: TranslationDictionary = {
     retry: 'Retry',
     loading: 'Loading…',
     tryDemo: 'Try a demo household',
+    setUpHousehold: 'Set up your household',
+    notSetUpYet: 'Not set up yet',
     actionsDone: 'actions done',
     noData: 'No data',
     manage: 'Manage',
