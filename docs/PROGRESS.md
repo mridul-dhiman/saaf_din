@@ -24,7 +24,8 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
 
 - No `.env` needed: the Firebase web config (including the public web API key) is in `src/services/firebase.ts`. That key is designed to be public; access is controlled by Firebase rules and console settings.
 - Deploy: `npm run build && firebase deploy --only hosting` (hosting site `saaf-din`, serves `dist/`).
-- Design zips (`*.zip`) are gitignored; the unzipped `design/` folders are committed.
+- Design zips (`*.zip`) are gitignored; the unzipped `design/` folders are committed. On the original machine the two Stitch export zips were moved out of the repo to `../saaf_din_archive/`.
+- Before pushing, run what CI runs: `npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run build`.
 
 ## Firebase console state (all resolved 2026-11-28)
 
@@ -32,6 +33,11 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
 - **App Check:** *unenforced* for Firebase AI Logic. The app doesn't send App Check tokens; if enforcement is switched on, every Gemini call fails with 401 "App Check token is invalid".
 - **Anonymous Auth:** enabled.
 - **Gemini quota (free tier):** `gemini-3.5-flash-lite` allows ~500 requests/day, while `gemini-3.8-flash` allows only 20/day. `gemini-2.5-flash` is not available to new projects (404). Check limits at https://ai.dev/rate-limit. Avoid automated test loops against the real API: each fresh browser costs 1–2 plan calls.
+
+## GitHub repo state (2026-11-29)
+
+- **CI:** `.github/workflows/ci.yml` runs on every push to `main` and on pull requests: lint, Prettier check, typecheck, tests with coverage (report uploaded as the `coverage` artifact) and build. Actions: `checkout@v5`, `setup-node@v5` (Node 22), `upload-artifact@v7`, all on the Node 24 runtime, so there are no deprecation warnings.
+- **GitHub Pages: disabled.** It had been publishing the raw `main` branch at `mridul-dhiman.github.io/saaf_din` and running a "pages build and deployment" job on every push. The app is hosted only on Firebase, as the hackathon rules require.
 
 **Verify:** open https://saaf-din.web.app in an incognito window → *Try a demo household* → the badge next to "Action Plan for Today" goes from *Asking Gemini…* to **Planned by Gemini**.
 
@@ -44,6 +50,7 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
   - Tests: 55 → 148. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
   - Accessibility: labels tied to every form control, icon ligatures `aria-hidden`, Room Scan markers are keyboard-operable buttons, dialogs have `role="dialog"` and close on Escape, plus a skip link, named nav landmarks and `aria-pressed`/`aria-current` on toggles and steps.
   - Hosting: security headers (`nosniff`, `X-Frame-Options: DENY`, referrer policy, Permissions-Policy allowing only geolocation) and immutable caching for `/assets`. Deployed 2026-11-29.
+  - CI actions bumped to v5 (`checkout`, `setup-node`) and v7 (`upload-artifact`) to clear the Node 20 deprecation warning (`65db4d8`, `9f56be1`, `ece1179`). GitHub Pages switched off in the repo settings.
   - Fixed (`f90aaae`): Simulator *Add to My Plan* used to only toggle its label. It now adds the scenario to Today as a plan action whose receipt comes from the impact model, tracks the added state per scenario, and can be undone. User-added actions from the Simulator and Assistant share `src/services/customPlan.ts`.
 - `d8e8fb6`: AI fixes found by testing against the live Gemini API:
   - Room Scan accepts marker coordinates on 0–100 or 0–1000 scales (Gemini mixes scales; before this, valid findings were dropped).
@@ -73,8 +80,9 @@ In Room Scan, use your own photo for the video. "Try with Sample Room" shows a l
 
 ## Next steps
 
-1. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
-2. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
+1. On the live site, check the Simulator fix: *Add to My Plan* should add the action to Today, and pressing it again should remove it. This hasn't been checked in a browser yet; only the automated tests cover it.
+2. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
+3. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
 
 ## Known gaps (unchanged, also in AGENTS.md)
 
