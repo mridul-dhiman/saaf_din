@@ -14,7 +14,7 @@ Last updated: **2026-11-29**. Read this first when picking the project up on a n
 git clone https://github.com/mridul-dhiman/saaf_din.git
 cd saaf_din
 npm install
-npm test            # expect 149 passing
+npm test            # expect 159 passing
 npm run dev         # http://localhost:5173
 
 npm install -g firebase-tools
@@ -43,11 +43,27 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
 
 ## Recent work (newest first)
 
+- **2026-11-29: video-script dry run on the live site, and fixes.** Running the script's steps in a fresh browser found that several didn't behave as written. Fixed:
+  - `5931bcc` **Swaps:** with nothing saved, the page showed *Car → Metro* and home cooking as already adopted, while Today and Gemini saw no swaps. Adopting Car → Metro actually un-adopted it. New users now start with nothing adopted.
+  - `2cb93b2` **Onboarding:**
+    - First-time visitors start with no location and no members, instead of the demo household, so following the script no longer duplicates Aarav and Dadi.
+    - Typed text no longer becomes the location. *Continue* and the later step tabs stay disabled until a place is picked from search, a city chip or GPS, and Habits needs at least one member.
+    - A search with no matches says "No places found for …".
+    - Out-of-order geocoder replies are ignored. Live, the reply for `xq` arrived after the one for `xqzvv`.
+  - `5653f12` **Sidebar:** before onboarding is finished, it no longer shows the demo household ("New Delhi, South Ext", "Dadi's Household · 4 family"); it shows "Set up your household".
+  - `c742dfd` **Plan titles:** member-specific actions show the member's name ("Aarav: Wear N95 mask during commute"). Gemini often gives two commuters identical titles, which also gave their checkboxes identical labels (`src/lib/impact/actionTitle.ts`).
+  - `7f8eba9` **Video script** updated: the Simulator section now matches the real screen (activity, time of day and member dropdowns; no duration or mask inputs), and the onboarding and Swaps steps describe the new behaviour.
+  - **Live re-check after deploy:**
+    - `xqzvv` shows the no-results message and keeps *Continue* disabled.
+    - *Lajpat Nagar* can be picked, and the household starts empty.
+    - Adopting *Morning Office Commute* saves it, and Gemini re-plans Today with a different plan.
+    - Gemini's plan can still contain contradictory-looking pairs, such as "Open windows for fresh air" and "Keep windows closed" at different times; worth a glance before recording.
+
 - **2026-11-29: quality pass after the AI evaluation** (scores: code quality 86, testing 83, accessibility 96). One commit per step:
   - Tooling: ESLint (typescript-eslint, react-hooks, jsx-a11y), Prettier, `@vitest/coverage-v8`, jsdom + Testing Library; GitHub Actions CI (`.github/workflows/ci.yml`).
   - Code quality: removed every `any` (validators take `unknown` and narrow with type guards); `console.*` routed through `src/services/logger.ts` (dev-only except errors); hook dependency warnings fixed; the repeated per-member loop in `actionImpact.ts` extracted to `sumRestingExposure`.
   - Structure: Onboarding split into `LocationStep`, `FamilyStep` and `HabitsStep`; Today split into `useDailyPlan`, `ActionCard`, `ImpactSummaryCard`, `FamilyCard`, with the impact-card maths moved to pure `src/lib/impact/dailyTotals.ts`.
-  - Tests: 55 → 149. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
+  - Tests: 55 → 159. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
   - Accessibility: labels tied to every form control, icon ligatures `aria-hidden`, Room Scan markers are keyboard-operable buttons, dialogs have `role="dialog"` and close on Escape, plus a skip link, named nav landmarks and `aria-pressed`/`aria-current` on toggles and steps.
   - Hosting: security headers (`nosniff`, `X-Frame-Options: DENY`, referrer policy, Permissions-Policy allowing only geolocation) and immutable caching for `/assets`. Deployed 2026-11-29.
   - CI actions bumped to v5 (`checkout`, `setup-node`) and v7 (`upload-artifact`) to clear the Node 20 deprecation warning (`65db4d8`, `9f56be1`, `ece1179`). GitHub Pages switched off in the repo settings.
@@ -82,8 +98,7 @@ In Room Scan, use your own photo for the video. "Try with Sample Room" shows a l
 
 ## Next steps
 
-1. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
-2. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
+1. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
 
 ## Known gaps (unchanged, also in AGENTS.md)
 

@@ -94,7 +94,7 @@ This is screening guidance, **not medical advice**; disclaimers appear on onboar
 - React 18 + Vite + TypeScript, Tailwind CSS, React Router (client-side only, no server code)
 - **Firebase (Spark plan):** Hosting, Anonymous Auth, Firestore (profile and plan sync), **AI Logic → Gemini 3.5 Flash Lite** (Gemini Developer API)
 - Open-Meteo for air quality, weather and geocoding (no key; behind a `ForecastProvider` interface so it can be swapped for Google's Air Quality API)
-- Vitest + Testing Library: 149 tests (impact maths, AQI windows, AI validators, Gemini/Firebase/Open-Meteo services with mocked SDKs, and every screen); about 88% statement coverage
+- Vitest + Testing Library: 159 tests (impact maths, AQI windows, AI validators, Gemini/Firebase/Open-Meteo services with mocked SDKs, and every screen); about 88% statement coverage
 - ESLint (typescript-eslint, react-hooks, jsx-a11y) and Prettier; GitHub Actions runs lint, format check, typecheck, tests with coverage and build on every push
 
 ```
