@@ -5,7 +5,7 @@ Last updated: **2026-11-28**. Read this first when picking the project up on a n
 ## TL;DR
 
 - App is feature-complete (Phases 1–5) and deployed at **https://saaf-din.web.app**.
-- **Gemini works on the live site** as of 2026-11-28 (model `gemini-3.5-flash-lite`, plan in ~4 s, badge shows *Planned by Gemini*).
+- **All three Gemini features work on the live site** as of 2026-11-28 (model `gemini-3.5-flash-lite`): Today plan (badge shows *Planned by Gemini*), Room Scan, and Assistant in English and Hindi. Each call takes about 3–5 s.
 - Remaining hackathon deliverable: **the demo video**. Script is in `docs/VIDEO_SCRIPT.md`; the submission guide's rules are summarised at the top of it.
 
 ## Set up on a new machine
@@ -14,7 +14,7 @@ Last updated: **2026-11-28**. Read this first when picking the project up on a n
 git clone https://github.com/mridul-dhiman/saaf_din.git
 cd saaf_din
 npm install
-npm test            # expect 50 passing
+npm test            # expect 55 passing
 npm run dev         # http://localhost:5173
 
 npm install -g firebase-tools
@@ -37,6 +37,11 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
 
 ## Recent work (newest first)
 
+- `d8e8fb6`: AI fixes found by testing against the live Gemini API:
+  - Room Scan accepts marker coordinates on 0–100 or 0–1000 scales (Gemini mixes scales; before this, valid findings were dropped).
+  - An empty Room Scan result shows *Room Analysis Inconclusive* instead of retrying, which used to produce invented findings (e.g. "pet dander" for a cat photo). The prompt asks for `[]` when the photo isn't a room.
+  - Assistant `recommendedAction` must have a title, start and end (schema-enforced); an incomplete one is dropped instead of defaulting to a made-up 10:00–12:00 window with an impact number.
+  - The plan validator treats `memberId: "null"` (text) as household-wide.
 - `c3980fd`: switched the model to `gemini-3.5-flash-lite`; quota (429) errors no longer trigger a retry.
 - `560bac7`: `README.md`; Firestore initialised with `ignoreUndefinedProperties` (plan sync was failing on `undefined` fields).
 - `5d1452e`: this file.
@@ -46,11 +51,22 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
   - Also added `docs/VIDEO_SCRIPT.md`.
 - `c815ed0` and earlier: Phases 1–5 and review fixes; see `git log`.
 
+## Last live smoke test (2026-11-28, after `d8e8fb6`)
+
+| Check | Result |
+|---|---|
+| Today plan (demo household) | *Planned by Gemini*, valid first time |
+| Room Scan: kitchen photo | Two prioritised fixes with markers |
+| Room Scan: cat photo | *Room Analysis Inconclusive* (correct edge case) |
+| Assistant EN: "Should Aarav wear an N95 mask to school today?" | Grounded reply plus action *Wear N95 Mask to School*, 07:30–15:00, Aarav |
+| Assistant HI: "दादी के लिए आज शाम टहलना ठीक है?" | Hindi reply plus a Hindi-titled action, 17:00–18:00, Dadi |
+
+In Room Scan, use your own photo for the video. "Try with Sample Room" shows a labelled canned example, not a live call.
+
 ## Next steps
 
-1. Smoke-test the live Gemini paths: plan, Room Scan with a real photo (not "Try with Sample Room", which is a labelled canned example), and Assistant in English and Hindi.
-2. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
-3. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
+1. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
+2. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
 
 ## Known gaps (unchanged, also in AGENTS.md)
 
