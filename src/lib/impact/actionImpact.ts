@@ -8,7 +8,7 @@ import {
   TravelMode,
   Intensity,
 } from '../../types';
-import { calcExposureAvoided, calcInhaledUg, getTimeSlices } from './exposure';
+import { calcExposureAvoided, calcInhaledUg, getTimeSlices, ExposureSlice } from './exposure';
 import { calcTravelCo2SavedKg } from './emissions';
 import {
   ENV_FACTORS,
@@ -30,6 +30,73 @@ export interface ActionImpactResult {
   alternativeSlices?: EffectiveSlice[];
   calculationBreakdown?: ActionCalculationBreakdown;
   details?: string;
+}
+
+interface RestingExposureTotals {
+  memberBreakdown: MemberExposureBreakdown[];
+  /** Rounded household totals, or null when any member's dose could not be computed. */
+  baselineTotalUg: number | null;
+  alternativeTotalUg: number | null;
+  exposureAvoidedUg: number | null;
+}
+
+/**
+ * Sums resting-rate inhaled PM2.5 for each target member under a baseline and an
+ * alternative indoor scenario. Used by the indoor actions (keep_closed, run_purifier,
+ * ventilate), which differ only in their slices and envelope factors.
+ */
+function sumRestingExposure(
+  members: Member[],
+  getHourlyPm25: (hour: number) => number | null,
+  baseline: { slices: ExposureSlice[]; env: EnvFactorKey },
+  alternative: { slices: ExposureSlice[]; env: EnvFactorKey }
+): RestingExposureTotals {
+  const memberBreakdown: MemberExposureBreakdown[] = [];
+  let totalBaseUg = 0;
+  let totalAltUg = 0;
+  let anyNull = false;
+
+  for (const m of members) {
+    const ir = INHALATION_RATES['rest'][m.ageGroup];
+    const mBase = calcInhaledUg(baseline.slices, getHourlyPm25, {
+      ageGroup: m.ageGroup,
+      intensity: 'rest',
+      env: baseline.env,
+    });
+    const mAlt = calcInhaledUg(alternative.slices, getHourlyPm25, {
+      ageGroup: m.ageGroup,
+      intensity: 'rest',
+      env: alternative.env,
+    });
+
+    if (mBase === null || mAlt === null) {
+      anyNull = true;
+    } else {
+      totalBaseUg += mBase;
+      totalAltUg += mAlt;
+    }
+
+    memberBreakdown.push({
+      memberId: m.id,
+      memberName: m.name,
+      ageGroup: m.ageGroup,
+      ir,
+      baselineInhaledUg: mBase !== null ? Math.round(mBase) : null,
+      altInhaledUg: mAlt !== null ? Math.round(mAlt) : null,
+      avoidedUg: calcExposureAvoided(mBase, mAlt),
+    });
+  }
+
+  return {
+    memberBreakdown,
+    baselineTotalUg: anyNull ? null : Math.round(totalBaseUg),
+    alternativeTotalUg: anyNull ? null : Math.round(totalAltUg),
+    exposureAvoidedUg: anyNull ? null : calcExposureAvoided(totalBaseUg, totalAltUg),
+  };
+}
+
+function toEffectiveSlices(slices: ExposureSlice[], fEnv: number, fMask: number): EffectiveSlice[] {
+  return slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv, fMask }));
 }
 
 /**
@@ -74,50 +141,18 @@ export function computeActionImpact(
       const fMaskBase = MASK_FACTORS['none'];
       const fMaskAlt = MASK_FACTORS['none'];
 
-      const memberBreakdown: MemberExposureBreakdown[] = [];
-      let totalBaseUg = 0;
-      let totalAltUg = 0;
-      let anyNull = false;
-
-      for (const m of targetMembers) {
-        const ir = INHALATION_RATES['rest'][m.ageGroup];
-        const mBase = calcInhaledUg(slices, getHourlyPm25, {
-          ageGroup: m.ageGroup,
-          intensity: 'rest',
-          env: 'indoors_open',
-        });
-        const mAlt = calcInhaledUg(slices, getHourlyPm25, {
-          ageGroup: m.ageGroup,
-          intensity: 'rest',
-          env: 'indoors_closed',
-        });
-
-        if (mBase === null || mAlt === null) {
-          anyNull = true;
-        } else {
-          totalBaseUg += mBase;
-          totalAltUg += mAlt;
-        }
-
-        const mAvoided = calcExposureAvoided(mBase, mAlt);
-        memberBreakdown.push({
-          memberId: m.id,
-          memberName: m.name,
-          ageGroup: m.ageGroup,
-          ir,
-          baselineInhaledUg: mBase !== null ? Math.round(mBase) : null,
-          altInhaledUg: mAlt !== null ? Math.round(mAlt) : null,
-          avoidedUg: mAvoided,
-        });
-      }
-
-      const totalAvoided = anyNull ? null : calcExposureAvoided(totalBaseUg, totalAltUg);
+      const totals = sumRestingExposure(
+        targetMembers,
+        getHourlyPm25,
+        { slices: slices, env: 'indoors_open' },
+        { slices: slices, env: 'indoors_closed' }
+      );
 
       return {
-        exposureAvoidedUg: totalAvoided,
+        exposureAvoidedUg: totals.exposureAvoidedUg,
         co2SavedKg: null,
-        baselineSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        baselineSlices: toEffectiveSlices(slices, fEnvBase, fMaskBase),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
@@ -127,10 +162,10 @@ export function computeActionImpact(
           fMaskBase,
           fMaskAlt,
           ir: !isHousehold ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult'] : undefined,
-          baselineTotalUg: anyNull ? null : Math.round(totalBaseUg),
-          alternativeTotalUg: anyNull ? null : Math.round(totalAltUg),
+          baselineTotalUg: totals.baselineTotalUg,
+          alternativeTotalUg: totals.alternativeTotalUg,
           isHousehold,
-          memberBreakdown: isHousehold ? memberBreakdown : undefined,
+          memberBreakdown: isHousehold ? totals.memberBreakdown : undefined,
         },
       };
     }
@@ -141,54 +176,22 @@ export function computeActionImpact(
       const fMaskBase = MASK_FACTORS['none'];
       const fMaskAlt = MASK_FACTORS['none'];
 
-      const memberBreakdown: MemberExposureBreakdown[] = [];
-      let totalBaseUg = 0;
-      let totalAltUg = 0;
-      let anyNull = false;
-
-      for (const m of targetMembers) {
-        const ir = INHALATION_RATES['rest'][m.ageGroup];
-        const mBase = calcInhaledUg(slices, getHourlyPm25, {
-          ageGroup: m.ageGroup,
-          intensity: 'rest',
-          env: 'indoors_closed',
-        });
-        const mAlt = calcInhaledUg(slices, getHourlyPm25, {
-          ageGroup: m.ageGroup,
-          intensity: 'rest',
-          env: 'indoors_closed_purifier',
-        });
-
-        if (mBase === null || mAlt === null) {
-          anyNull = true;
-        } else {
-          totalBaseUg += mBase;
-          totalAltUg += mAlt;
-        }
-
-        const mAvoided = calcExposureAvoided(mBase, mAlt);
-        memberBreakdown.push({
-          memberId: m.id,
-          memberName: m.name,
-          ageGroup: m.ageGroup,
-          ir,
-          baselineInhaledUg: mBase !== null ? Math.round(mBase) : null,
-          altInhaledUg: mAlt !== null ? Math.round(mAlt) : null,
-          avoidedUg: mAvoided,
-        });
-      }
-
-      const totalAvoided = anyNull ? null : calcExposureAvoided(totalBaseUg, totalAltUg);
+      const totals = sumRestingExposure(
+        targetMembers,
+        getHourlyPm25,
+        { slices: slices, env: 'indoors_closed' },
+        { slices: slices, env: 'indoors_closed_purifier' }
+      );
 
       // Compute purifier electrical CO2 cost (not displayed as its own pill, but shown in receipt)
       const kWh = (PURIFIER_WATTS * durationHours) / 1000;
       const co2CostKg = Number((kWh * GRID_KG_CO2_PER_KWH).toFixed(2));
 
       return {
-        exposureAvoidedUg: totalAvoided,
+        exposureAvoidedUg: totals.exposureAvoidedUg,
         co2SavedKg: null,
-        baselineSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        baselineSlices: toEffectiveSlices(slices, fEnvBase, fMaskBase),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
@@ -198,11 +201,11 @@ export function computeActionImpact(
           fMaskBase,
           fMaskAlt,
           ir: !isHousehold ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult'] : undefined,
-          baselineTotalUg: anyNull ? null : Math.round(totalBaseUg),
-          alternativeTotalUg: anyNull ? null : Math.round(totalAltUg),
+          baselineTotalUg: totals.baselineTotalUg,
+          alternativeTotalUg: totals.alternativeTotalUg,
           co2CostKg,
           isHousehold,
-          memberBreakdown: isHousehold ? memberBreakdown : undefined,
+          memberBreakdown: isHousehold ? totals.memberBreakdown : undefined,
         },
       };
     }
@@ -239,50 +242,18 @@ export function computeActionImpact(
       const fMaskBase = MASK_FACTORS['none'];
       const fMaskAlt = MASK_FACTORS['none'];
 
-      const memberBreakdown: MemberExposureBreakdown[] = [];
-      let totalBaseUg = 0;
-      let totalAltUg = 0;
-      let anyNull = false;
-
-      for (const m of targetMembers) {
-        const ir = INHALATION_RATES['rest'][m.ageGroup];
-        const mBase = calcInhaledUg(worstSlices, getHourlyPm25, {
-          ageGroup: m.ageGroup,
-          intensity: 'rest',
-          env: 'indoors_open',
-        });
-        const mAlt = calcInhaledUg(slices, getHourlyPm25, {
-          ageGroup: m.ageGroup,
-          intensity: 'rest',
-          env: 'indoors_open',
-        });
-
-        if (mBase === null || mAlt === null) {
-          anyNull = true;
-        } else {
-          totalBaseUg += mBase;
-          totalAltUg += mAlt;
-        }
-
-        const mAvoided = calcExposureAvoided(mBase, mAlt);
-        memberBreakdown.push({
-          memberId: m.id,
-          memberName: m.name,
-          ageGroup: m.ageGroup,
-          ir,
-          baselineInhaledUg: mBase !== null ? Math.round(mBase) : null,
-          altInhaledUg: mAlt !== null ? Math.round(mAlt) : null,
-          avoidedUg: mAvoided,
-        });
-      }
-
-      const totalAvoided = anyNull ? null : calcExposureAvoided(totalBaseUg, totalAltUg);
+      const totals = sumRestingExposure(
+        targetMembers,
+        getHourlyPm25,
+        { slices: worstSlices, env: 'indoors_open' },
+        { slices: slices, env: 'indoors_open' }
+      );
 
       return {
-        exposureAvoidedUg: totalAvoided,
+        exposureAvoidedUg: totals.exposureAvoidedUg,
         co2SavedKg: null,
-        baselineSlices: worstSlices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        baselineSlices: toEffectiveSlices(worstSlices, fEnvBase, fMaskBase),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
@@ -292,10 +263,10 @@ export function computeActionImpact(
           fMaskBase,
           fMaskAlt,
           ir: !isHousehold ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult'] : undefined,
-          baselineTotalUg: anyNull ? null : Math.round(totalBaseUg),
-          alternativeTotalUg: anyNull ? null : Math.round(totalAltUg),
+          baselineTotalUg: totals.baselineTotalUg,
+          alternativeTotalUg: totals.alternativeTotalUg,
           isHousehold,
-          memberBreakdown: isHousehold ? memberBreakdown : undefined,
+          memberBreakdown: isHousehold ? totals.memberBreakdown : undefined,
         },
       };
     }
@@ -332,8 +303,8 @@ export function computeActionImpact(
       return {
         exposureAvoidedUg: avoidedUg,
         co2SavedKg: null,
-        baselineSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        baselineSlices: toEffectiveSlices(slices, fEnvBase, fMaskBase),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
@@ -378,8 +349,8 @@ export function computeActionImpact(
       return {
         exposureAvoidedUg: avoidedUg,
         co2SavedKg: null,
-        baselineSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        baselineSlices: toEffectiveSlices(slices, fEnvBase, fMaskBase),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
@@ -427,7 +398,7 @@ export function computeActionImpact(
         exposureAvoidedUg: avoidedUg,
         co2SavedKg: null,
         baselineSlices: originalSlices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
@@ -481,8 +452,8 @@ export function computeActionImpact(
       return {
         exposureAvoidedUg: calcExposureAvoided(baselineInhaled, altInhaled),
         co2SavedKg: co2Saved,
-        baselineSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
-        alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvAlt, fMask: fMaskAlt })),
+        baselineSlices: toEffectiveSlices(slices, fEnvBase, fMaskBase),
+        alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
           hoursUsed,
