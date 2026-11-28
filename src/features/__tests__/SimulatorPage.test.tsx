@@ -3,6 +3,8 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { SimulatorPage } from '../simulator/SimulatorPage';
+import { loadCustomPlanActions } from '../../services/customPlan';
+import { DEMO_PROFILE } from '../../types/demoProfile';
 
 vi.mock('../../services/firebase');
 vi.mock('../../services/gemini');
@@ -43,5 +45,48 @@ describe('SimulatorPage', () => {
         expect.stringContaining('Rohan'),
       ]),
     );
+  });
+
+  it("adds the simulated alternative to today's plan with a computed receipt, and removes it again", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SimulatorPage />);
+    await screen.findByText(/Switching from solo petrol car/);
+
+    const add = screen.getByRole('button', { name: /Add to My Plan/ });
+    expect(add).toHaveAttribute('aria-pressed', 'false');
+    await user.click(add);
+
+    expect(screen.getByRole('button', { name: /Added to My Plan/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const [saved] = loadCustomPlanActions();
+    expect(saved).toMatchObject({ type: 'change_commute_mode', start: '08:30' });
+    expect(saved.impact.co2SavedKg).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole('button', { name: /Added to My Plan/ }));
+    expect(loadCustomPlanActions()).toEqual([]);
+  });
+
+  it('tracks the added state per scenario rather than globally', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SimulatorPage />);
+    await screen.findByText(/Switching from solo petrol car/);
+
+    await user.click(screen.getByRole('button', { name: /Add to My Plan/ }));
+    await user.selectOptions(screen.getByLabelText(/Routine Activity/), 'exercise');
+
+    expect(screen.getByRole('button', { name: /Add to My Plan/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  it('disables adding when the commute cannot be simulated', async () => {
+    renderWithProviders(<SimulatorPage />, {
+      profile: { ...DEMO_PROFILE, commute: { ...DEMO_PROFILE.commute, distanceKm: 0 } },
+    });
+
+    expect(await screen.findByRole('button', { name: /Add to My Plan/ })).toBeDisabled();
   });
 });

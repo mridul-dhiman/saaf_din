@@ -102,4 +102,45 @@ describe('TodayPage', () => {
     const box = await screen.findByRole('checkbox', { name: `Mark done: ${saved[0].title}` });
     expect(box).toBeChecked();
   });
+
+  describe('actions added from the Simulator or Assistant', () => {
+    const custom = {
+      id: 'sim_exercise_1400_m1',
+      type: 'move_activity_indoors' as const,
+      memberId: null,
+      start: '14:00',
+      end: '15:00',
+      title: 'Exercise indoors (from simulator)',
+      reason: '',
+      params: {},
+      completed: false,
+      impact: { exposureAvoidedUg: 12, co2SavedKg: null },
+    };
+    const customKey = `saafdin_custom_plan_actions_${new Date().toISOString().slice(0, 10)}`;
+
+    async function savedPlanWith(extra: typeof custom) {
+      const { generateRuleBasedPlan } = await import('../../lib/impact/rulePlanner');
+      const { findBestAndWorstWindows } = await import('../../lib/aqi');
+      const { DEMO_PROFILE } = await import('../../types/demoProfile');
+      const points = makeForecast().points;
+      const rulePlan = generateRuleBasedPlan(DEMO_PROFILE, points, findBestAndWorstWindows(points));
+      return { actions: [...rulePlan, extra], completionMap: {} };
+    }
+
+    it('merges them into the plan', async () => {
+      renderWithProviders(<TodayPage />, { storage: { [customKey]: [custom] } });
+
+      expect(await screen.findByText(custom.title)).toBeInTheDocument();
+    });
+
+    it('drops one the user removed, even if an earlier saved plan still lists it', async () => {
+      vi.mocked(loadPlanFromFirestore).mockResolvedValueOnce(await savedPlanWith(custom));
+      // Keep Gemini pending so the saved plan is what's on screen
+      vi.mocked(generateGeminiPlan).mockReturnValueOnce(new Promise(() => {}));
+      renderWithProviders(<TodayPage />, { storage: { [customKey]: [] } });
+
+      await screen.findAllByRole('checkbox', { name: /Mark done/ });
+      expect(screen.queryByText(custom.title)).not.toBeInTheDocument();
+    });
+  });
 });

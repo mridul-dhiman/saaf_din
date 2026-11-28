@@ -3,7 +3,19 @@ import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
 import { currentForecastProvider } from '../../services/forecast';
 import { HourlyForecastPoint } from '../../types';
-import { computeSimulationScenario, ScenarioActivity } from '../../lib/impact';
+import {
+  computeSimulationScenario,
+  buildSimulatorAction,
+  simulatorActionId,
+  computeActionImpact,
+  makePm25Lookup,
+  ScenarioActivity,
+} from '../../lib/impact';
+import {
+  addCustomPlanAction,
+  loadCustomPlanActions,
+  removeCustomPlanAction,
+} from '../../services/customPlan';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { logger } from '../../services/logger';
 
@@ -19,7 +31,9 @@ export const SimulatorPage: React.FC = () => {
     profile.members[0]?.id || 'default',
   );
 
-  const [addedToPlan, setAddedToPlan] = useState<boolean>(false);
+  const [addedIds, setAddedIds] = useState<Set<string>>(
+    () => new Set(loadCustomPlanActions().map((a) => a.id)),
+  );
   const [showFormulaModal, setShowFormulaModal] = useState<boolean>(false);
 
   useEffect(() => {
@@ -39,6 +53,25 @@ export const SimulatorPage: React.FC = () => {
       selectedMemberId,
     });
   }, [profile, forecastPoints, activity, timeSlot, selectedMemberId]);
+
+  const selections = { activity, timeSlot, selectedMemberId };
+  const scenarioActionId = simulatorActionId(selections);
+  const addedToPlan = addedIds.has(scenarioActionId);
+  const plannedAction = buildSimulatorAction(profile, selections, simulationResults);
+
+  const toggleAddToPlan = () => {
+    const next = new Set(addedIds);
+    if (addedToPlan) {
+      removeCustomPlanAction(scenarioActionId);
+      next.delete(scenarioActionId);
+    } else if (plannedAction) {
+      // The plan card's receipt comes from the impact model, like every other action.
+      const impact = computeActionImpact(plannedAction, profile, makePm25Lookup(forecastPoints));
+      addCustomPlanAction({ ...plannedAction, impact });
+      next.add(scenarioActionId);
+    }
+    setAddedIds(next);
+  };
 
   return (
     <div className="flex flex-col gap-space-lg w-full pb-32 lg:pb-16">
@@ -323,8 +356,10 @@ export const SimulatorPage: React.FC = () => {
         <div className="flex items-center gap-space-sm shrink-0 w-full md:w-auto justify-end">
           <button
             type="button"
-            onClick={() => setAddedToPlan(!addedToPlan)}
-            className={`w-full md:w-auto px-5 py-2.5 rounded-xl font-label-md text-label-md font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer ${
+            onClick={toggleAddToPlan}
+            disabled={!plannedAction}
+            aria-pressed={addedToPlan}
+            className={`w-full md:w-auto px-5 py-2.5 rounded-xl font-label-md text-label-md font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               addedToPlan
                 ? 'bg-secondary-fixed text-on-secondary-fixed'
                 : 'bg-surface-container-lowest text-primary hover:bg-surface-container'

@@ -5,6 +5,7 @@ import { generateRuleBasedPlan, EnrichedAction } from '../../lib/impact/rulePlan
 import { generateGeminiPlan, PlanSource } from '../../services/gemini';
 import { savePlanToFirestore, loadPlanFromFirestore } from '../../services/firebase';
 import { logger } from '../../services/logger';
+import { loadCustomPlanActions, isCustomActionId } from '../../services/customPlan';
 import { HABIT_SWAPS } from '../swaps/swapsData';
 
 export interface DailyPlan {
@@ -36,23 +37,18 @@ export function useDailyPlan(
     // First render immediate rule-based plan so UI is never blank
     const initialPlan = generateRuleBasedPlan(profile, forecast.points, windowsResult);
 
-    // Check custom actions added via Assistant
-    let customActions: EnrichedAction[] = [];
-    try {
-      const customSaved = localStorage.getItem(`saafdin_custom_plan_actions_${todayDateStr}`);
-      if (customSaved) {
-        customActions = JSON.parse(customSaved);
-      }
-    } catch {
-      // ignore
-    }
+    // Actions the user added from the Assistant or the Simulator
+    const customActions = loadCustomPlanActions();
+    const customIds = new Set(customActions.map((a) => a.id));
 
     const applyCompletions = (
       planList: EnrichedAction[],
       completionMap: Record<string, boolean>,
     ) => {
-      const existingIds = new Set(planList.map((a) => a.id));
-      const combined = [...planList];
+      // A saved plan may still hold a custom action the user has since removed
+      const kept = planList.filter((a) => !isCustomActionId(a.id) || customIds.has(a.id));
+      const existingIds = new Set(kept.map((a) => a.id));
+      const combined = [...kept];
       for (const custom of customActions) {
         if (!existingIds.has(custom.id)) {
           combined.push(custom);

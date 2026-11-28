@@ -10,6 +10,8 @@ interface Options {
   route?: string;
   /** Profile to seed into localStorage; pass null to start with no profile. */
   profile?: Profile | null;
+  /** Extra localStorage entries to seed before rendering. */
+  storage?: Record<string, unknown>;
 }
 
 /**
@@ -18,11 +20,14 @@ interface Options {
  */
 export function renderWithProviders(
   ui: React.ReactElement,
-  { route = '/', profile = DEMO_PROFILE }: Options = {},
+  { route = '/', profile = DEMO_PROFILE, storage = {} }: Options = {},
 ) {
   localStorage.clear();
   if (profile) {
     localStorage.setItem('saafdin_profile', JSON.stringify(profile));
+  }
+  for (const [key, value] of Object.entries(storage)) {
+    localStorage.setItem(key, JSON.stringify(value));
   }
   return render(
     <ProfileProvider>

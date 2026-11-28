@@ -1,4 +1,4 @@
-import { Profile, TravelMode, HourlyForecastPoint } from '../../types';
+import { Profile, TravelMode, HourlyForecastPoint, PlannedAction } from '../../types';
 import { URBAN_SPEEDS_KMH, SIMULATOR_COMPARABLE_TOLERANCE_PCT, EnvFactorKey } from './constants';
 import { getTimeSlices, calcInhaledUg, calcExposureAvoided, makePm25Lookup } from './exposure';
 import { calcTravelCo2Kg, calcTravelCo2SavedKg } from './emissions';
@@ -16,6 +16,9 @@ export interface ScenarioResultSide {
 export interface SimulationResult {
   activityLabel: string;
   durationLabel: string;
+  /** The simulated time window; absent when the scenario cannot be computed. */
+  startTime?: string;
+  endTime?: string;
   baseline: ScenarioResultSide;
   alternative: ScenarioResultSide;
   exposureAvoidedUg: number | null;
@@ -182,6 +185,8 @@ export function computeSimulationScenario(
     return {
       activityLabel: 'Work / School Commute',
       durationLabel: `${selections.timeSlot} – ${endTime} (${Math.round(durationHours * 60)} mins)`,
+      startTime: selections.timeSlot,
+      endTime,
       baseline: {
         title: `${baseTitle} (${distanceKm} km)`,
         envLabel: baseEnvLabel,
@@ -250,6 +255,8 @@ export function computeSimulationScenario(
     return {
       activityLabel: 'Daily Workout & Exercise',
       durationLabel: `${selections.timeSlot} – ${endTime} (60 mins)`,
+      startTime: selections.timeSlot,
+      endTime,
       baseline: {
         title: 'Outdoor Roadside Jog / Workout',
         envLabel: 'Ambient Outdoor Air',
@@ -314,6 +321,8 @@ export function computeSimulationScenario(
   return {
     activityLabel: 'Home Ventilation & Air Cleaning',
     durationLabel: `${selections.timeSlot} – ${endTime} (60 mins)`,
+    startTime: selections.timeSlot,
+    endTime,
     baseline: {
       title: 'Open Windows during Peak Pollution',
       envLabel: 'Outdoor Air Infiltration',
@@ -332,5 +341,77 @@ export function computeSimulationScenario(
     co2SavedKg: null,
     percentageCut,
     verdict,
+  };
+}
+
+export interface SimulatorSelections {
+  activity: ScenarioActivity;
+  timeSlot: string;
+  selectedMemberId: string;
+}
+
+/** Stable id so the same scenario is recognised as already added to today's plan. */
+export function simulatorActionId(selections: SimulatorSelections): string {
+  return `sim_${selections.activity}_${selections.timeSlot.replace(':', '')}_${selections.selectedMemberId}`;
+}
+
+/**
+ * Turns the simulated alternative into a plan action of the matching type, so Today
+ * computes its receipt with the standard impact model. Returns null when the scenario
+ * has no time window (for example, a commute with no distance set).
+ */
+export function buildSimulatorAction(
+  profile: Profile,
+  selections: SimulatorSelections,
+  result: SimulationResult,
+): PlannedAction | null {
+  if (!result.startTime || !result.endTime) return null;
+  const member = profile.members.find((m) => m.id === selections.selectedMemberId);
+  if (!member) return null;
+  const hi = profile.language === 'hi';
+  const base = {
+    id: simulatorActionId(selections),
+    memberId: member.id,
+    start: result.startTime,
+    end: result.endTime,
+    completed: false,
+  };
+
+  if (selections.activity === 'commute') {
+    const baselineMode = profile.commute.mode || 'car_petrol';
+    const targetMode: TravelMode = baselineMode === 'metro' ? 'bus' : 'metro';
+    return {
+      ...base,
+      type: 'change_commute_mode',
+      title: hi
+        ? `${member.name}: ${targetMode === 'metro' ? 'मेट्रो' : 'बस'} से यात्रा करें`
+        : `${member.name}: commute by ${targetMode === 'metro' ? 'Metro' : 'bus'}`,
+      reason: hi ? 'सिम्युलेटर से जोड़ा गया।' : 'Added from the simulator.',
+      params: { baselineMode, targetMode },
+    };
+  }
+
+  if (selections.activity === 'exercise') {
+    return {
+      ...base,
+      type: 'move_activity_indoors',
+      title: hi ? `${member.name}: व्यायाम घर के अंदर करें` : `${member.name}: exercise indoors`,
+      reason: hi ? 'सिम्युलेटर से जोड़ा गया।' : 'Added from the simulator.',
+      params: { intensity: 'moderate' },
+    };
+  }
+
+  return {
+    ...base,
+    type: profile.hasPurifier ? 'run_purifier' : 'keep_closed',
+    title: profile.hasPurifier
+      ? hi
+        ? 'खिड़कियाँ बंद रखें और प्यूरीफ़ायर चलाएँ'
+        : 'Keep windows shut and run the purifier'
+      : hi
+        ? 'खिड़कियाँ बंद रखें'
+        : 'Keep windows shut',
+    reason: hi ? 'सिम्युलेटर से जोड़ा गया।' : 'Added from the simulator.',
+    params: {},
   };
 }

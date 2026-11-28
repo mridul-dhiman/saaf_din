@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SIMULATOR_COMPARABLE_TOLERANCE_PCT } from '../constants';
-import { computeSimulationScenario } from '../simulator';
+import { computeSimulationScenario, buildSimulatorAction, simulatorActionId } from '../simulator';
 import type { Profile } from '../../../types';
 import { MOCK_PROFILE, POINTS_24H } from './fixtures';
 
@@ -148,5 +148,53 @@ describe('What-if simulator', () => {
     expect(simMetro.verdict).toContain(
       `comparable particulate exposure (within ${SIMULATOR_COMPARABLE_TOLERANCE_PCT}%)`,
     );
+  });
+});
+
+describe('buildSimulatorAction', () => {
+  const run = (activity: 'commute' | 'exercise' | 'ventilation', profile = MOCK_PROFILE) => {
+    const selections = { activity, timeSlot: '08:30', selectedMemberId: 'm1' };
+    const result = computeSimulationScenario(profile, POINTS_24H, selections);
+    return { result, action: buildSimulatorAction(profile, selections, result) };
+  };
+
+  it('turns a commute scenario into a commute-mode change over the simulated window', () => {
+    const { result, action } = run('commute');
+
+    expect(action).toMatchObject({
+      id: 'sim_commute_0830_m1',
+      type: 'change_commute_mode',
+      memberId: 'm1',
+      start: result.startTime,
+      end: result.endTime,
+      params: { baselineMode: 'car_petrol', targetMode: 'metro' },
+    });
+  });
+
+  it('turns an exercise scenario into moving the workout indoors', () => {
+    expect(run('exercise').action).toMatchObject({
+      type: 'move_activity_indoors',
+      start: '08:30',
+      end: '09:30',
+    });
+  });
+
+  it('uses the purifier action only when the household has one', () => {
+    expect(run('ventilation').action?.type).toBe('run_purifier');
+    expect(run('ventilation', { ...MOCK_PROFILE, hasPurifier: false }).action?.type).toBe(
+      'keep_closed',
+    );
+  });
+
+  it('returns null when the scenario has no time window', () => {
+    const noDistance = { ...MOCK_PROFILE, commute: { ...MOCK_PROFILE.commute, distanceKm: 0 } };
+
+    expect(run('commute', noDistance).action).toBeNull();
+  });
+
+  it('gives the same scenario the same id', () => {
+    const sel = { activity: 'exercise' as const, timeSlot: '14:00', selectedMemberId: 'm1' };
+    expect(simulatorActionId(sel)).toBe(simulatorActionId({ ...sel }));
+    expect(simulatorActionId(sel)).not.toBe(simulatorActionId({ ...sel, timeSlot: '18:00' }));
   });
 });

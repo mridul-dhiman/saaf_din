@@ -7,6 +7,7 @@ import { findBestAndWorstWindows } from '../../lib/aqi';
 import { askAssistant } from '../../services/gemini';
 import { computeActionImpact, ActionImpactResult, makePm25Lookup } from '../../lib/impact';
 import { logger } from '../../services/logger';
+import { addCustomPlanAction } from '../../services/customPlan';
 
 interface RecommendedActionDisplay {
   id: string;
@@ -219,24 +220,18 @@ export const AssistantPage: React.FC = () => {
   };
 
   const handleAddToPlan = (msgId: string, action: RecommendedActionDisplay) => {
-    // Add to today's plan in localStorage
-    try {
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const listKey = `saafdin_custom_plan_actions_${dateStr}`;
-      const existing = JSON.parse(localStorage.getItem(listKey) || '[]');
-      existing.push({
-        id: action.id,
-        type: action.type,
-        title: action.title,
-        start: action.start,
-        end: action.end,
-        memberId: action.memberId,
-        impact: action.impact,
-      });
-      localStorage.setItem(listKey, JSON.stringify(existing));
-    } catch (e) {
-      logger.warn('Failed to add action to plan:', e);
-    }
+    addCustomPlanAction({
+      id: action.id,
+      type: action.type,
+      title: action.title,
+      reason: '',
+      params: {},
+      start: action.start,
+      end: action.end,
+      memberId: action.memberId,
+      impact: action.impact,
+      completed: false,
+    });
 
     // Update message state
     setMessages((prev) =>
