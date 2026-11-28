@@ -14,7 +14,7 @@ Last updated: **2026-11-29**. Read this first when picking the project up on a n
 git clone https://github.com/mridul-dhiman/saaf_din.git
 cd saaf_din
 npm install
-npm test            # expect 148 passing
+npm test            # expect 149 passing
 npm run dev         # http://localhost:5173
 
 npm install -g firebase-tools
@@ -47,11 +47,13 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
   - Tooling: ESLint (typescript-eslint, react-hooks, jsx-a11y), Prettier, `@vitest/coverage-v8`, jsdom + Testing Library; GitHub Actions CI (`.github/workflows/ci.yml`).
   - Code quality: removed every `any` (validators take `unknown` and narrow with type guards); `console.*` routed through `src/services/logger.ts` (dev-only except errors); hook dependency warnings fixed; the repeated per-member loop in `actionImpact.ts` extracted to `sumRestingExposure`.
   - Structure: Onboarding split into `LocationStep`, `FamilyStep` and `HabitsStep`; Today split into `useDailyPlan`, `ActionCard`, `ImpactSummaryCard`, `FamilyCard`, with the impact-card maths moved to pure `src/lib/impact/dailyTotals.ts`.
-  - Tests: 55 → 148. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
+  - Tests: 55 → 149. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
   - Accessibility: labels tied to every form control, icon ligatures `aria-hidden`, Room Scan markers are keyboard-operable buttons, dialogs have `role="dialog"` and close on Escape, plus a skip link, named nav landmarks and `aria-pressed`/`aria-current` on toggles and steps.
   - Hosting: security headers (`nosniff`, `X-Frame-Options: DENY`, referrer policy, Permissions-Policy allowing only geolocation) and immutable caching for `/assets`. Deployed 2026-11-29.
   - CI actions bumped to v5 (`checkout`, `setup-node`) and v7 (`upload-artifact`) to clear the Node 20 deprecation warning (`65db4d8`, `9f56be1`, `ece1179`). GitHub Pages switched off in the repo settings.
   - Fixed (`f90aaae`): Simulator *Add to My Plan* used to only toggle its label. It now adds the scenario to Today as a plan action whose receipt comes from the impact model, tracks the added state per scenario, and can be undone. User-added actions from the Simulator and Assistant share `src/services/customPlan.ts`.
+  - Fixed (`3be4e89`), found by checking the live site: for a moment after the Simulator opened, its forecast was still loading but *Add to My Plan* already worked, so an early click saved an action with no PM2.5 figure. Adding is now disabled until the forecast loads; removing is always allowed.
+  - **Live check (2026-11-29, headless Chrome against https://saaf-din.web.app):** adding a scenario shows it on Today with figures from the impact model, the added state follows the selected scenario, and removing it takes it off Today, including after a reload. The commute scenario correctly shows no µg figure, because Metro means more PM2.5 exposure for this household, so nothing is avoided.
 - `d8e8fb6`: AI fixes found by testing against the live Gemini API:
   - Room Scan accepts marker coordinates on 0–100 or 0–1000 scales (Gemini mixes scales; before this, valid findings were dropped).
   - An empty Room Scan result shows *Room Analysis Inconclusive* instead of retrying, which used to produce invented findings (e.g. "pet dander" for a cat photo). The prompt asks for `[]` when the photo isn't a room.
@@ -80,9 +82,8 @@ In Room Scan, use your own photo for the video. "Try with Sample Room" shows a l
 
 ## Next steps
 
-1. On the live site, check the Simulator fix: *Add to My Plan* should add the action to Today, and pressing it again should remove it. This hasn't been checked in a browser yet; only the automated tests cover it.
-2. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
-3. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
+1. Check the two script moments that haven't been run yet: what a nonsense location search (`xqzvv`) shows in onboarding, and that the Today plan visibly changes after adopting *Car → Metro* in Swaps.
+2. **Re-record the video** (the first take was made while Gemini was down, so it shows the rule-based fallback) following `docs/VIDEO_SCRIPT.md` (under 4 min), upload as unlisted YouTube or public Drive, test the link in incognito, and submit.
 
 ## Known gaps (unchanged, also in AGENTS.md)
 
