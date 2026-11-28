@@ -24,15 +24,33 @@ export const Shell: React.FC = () => {
     { path: '/today', label: t.nav.today, icon: 'grid_view', mobileIcon: 'event_available' },
     { path: '/swaps', label: t.nav.swaps, icon: 'swap_horiz', mobileIcon: 'swap_horiz' },
     { path: '/simulator', label: t.nav.simulator, icon: 'tune', mobileIcon: 'tune' },
-    { path: '/room-scan', label: t.nav.roomScan, icon: 'document_scanner', mobileIcon: 'document_scanner' },
+    {
+      path: '/room-scan',
+      label: t.nav.roomScan,
+      icon: 'document_scanner',
+      mobileIcon: 'document_scanner',
+    },
     { path: '/assistant', label: t.nav.assistant, icon: 'forum', mobileIcon: 'chat_bubble' },
-    { path: '/how-we-calculate', label: t.nav.howCalculated, icon: 'calculate', mobileIcon: 'calculate', desktopOnly: true },
-    { path: '/onboarding', label: t.nav.profile, icon: 'person', mobileIcon: 'person', desktopOnly: true },
+    {
+      path: '/how-we-calculate',
+      label: t.nav.howCalculated,
+      icon: 'calculate',
+      mobileIcon: 'calculate',
+      desktopOnly: true,
+    },
+    {
+      path: '/onboarding',
+      label: t.nav.profile,
+      icon: 'person',
+      mobileIcon: 'person',
+      desktopOnly: true,
+    },
   ];
 
-  const householdInitials = profile.members.length > 0
-    ? profile.members[0].name.substring(0, 1) + (profile.members[1]?.name?.substring(0, 1) || 'F')
-    : 'SF';
+  const householdInitials =
+    profile.members.length > 0
+      ? profile.members[0].name.substring(0, 1) + (profile.members[1]?.name?.substring(0, 1) || 'F')
+      : 'SF';
 
   return (
     <div className="min-h-screen bg-surface font-body-md text-on-surface flex flex-col">
@@ -74,7 +92,10 @@ export const Shell: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <span aria-hidden="true" className="material-symbols-outlined text-outline text-[18px] group-hover:text-primary transition-colors">
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-outline text-[18px] group-hover:text-primary transition-colors"
+              >
                 near_me
               </span>
             </NavLink>
@@ -94,7 +115,9 @@ export const Shell: React.FC = () => {
                   }`
                 }
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+                  {item.icon}
+                </span>
                 <span>{item.label}</span>
               </NavLink>
             ))}
@@ -113,14 +136,18 @@ export const Shell: React.FC = () => {
               </div>
               <div className="flex flex-col truncate">
                 <span className="font-label-md text-label-md text-on-surface truncate font-semibold">
-                  {profile.members[0]?.name ? `${profile.members[0].name}'s Household` : 'Sharma Family'}
+                  {profile.members[0]?.name
+                    ? `${profile.members[0].name}'s Household`
+                    : 'Sharma Family'}
                 </span>
                 <span className="font-body-sm text-[11px] text-on-surface-variant truncate">
                   {profile.members.length} {t.today.family.toLowerCase()}
                 </span>
               </div>
             </div>
-            <span aria-hidden="true" className="material-symbols-outlined text-outline text-[18px]">unfold_more</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-outline text-[18px]">
+              unfold_more
+            </span>
           </NavLink>
         </div>
       </aside>
@@ -130,8 +157,15 @@ export const Shell: React.FC = () => {
       <header className="hidden lg:flex fixed top-0 left-[260px] right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 items-center justify-between px-space-lg border-b border-surface-container">
         <div className="flex items-center gap-space-md">
           <div className="flex items-center gap-space-xs text-on-surface-variant">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary">calendar_today</span>
-            <span className="font-label-md text-label-md text-on-surface font-semibold">{todayFormatted}</span>
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[18px] text-secondary"
+            >
+              calendar_today
+            </span>
+            <span className="font-label-md text-label-md text-on-surface font-semibold">
+              {todayFormatted}
+            </span>
             <span className="text-outline-variant font-label-md">·</span>
             <span className="font-label-md text-label-md text-on-surface-variant">
               {t.banner.forecastSource}
@@ -148,7 +182,9 @@ export const Shell: React.FC = () => {
               aria-pressed={language === 'en'}
               onClick={() => setLanguage('en')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
-                language === 'en' ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:text-on-surface'
+                language === 'en'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               EN
@@ -159,7 +195,9 @@ export const Shell: React.FC = () => {
               aria-pressed={language === 'hi'}
               onClick={() => setLanguage('hi')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
-                language === 'hi' ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:text-on-surface'
+                language === 'hi'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               हिं
@@ -168,7 +206,9 @@ export const Shell: React.FC = () => {
 
           {/* Disclaimer badge */}
           <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-[11px]">
-            <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-outline">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-outline">
+              info
+            </span>
             <span>{t.disclaimer}</span>
           </div>
 
@@ -197,8 +237,8 @@ export const Shell: React.FC = () => {
               <button
                 type="button"
                 aria-label="English"
-              aria-pressed={language === 'en'}
-              onClick={() => setLanguage('en')}
+                aria-pressed={language === 'en'}
+                onClick={() => setLanguage('en')}
                 className={`px-2 py-0.5 rounded-full transition-colors ${
                   language === 'en' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                 }`}
@@ -208,8 +248,8 @@ export const Shell: React.FC = () => {
               <button
                 type="button"
                 aria-label="हिन्दी (Hindi)"
-              aria-pressed={language === 'hi'}
-              onClick={() => setLanguage('hi')}
+                aria-pressed={language === 'hi'}
+                onClick={() => setLanguage('hi')}
                 className={`px-2 py-0.5 rounded-full transition-colors ${
                   language === 'hi' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                 }`}
@@ -222,7 +262,12 @@ export const Shell: React.FC = () => {
               to="/onboarding"
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-label-sm border border-surface-container"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-secondary">near_me</span>
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined text-[14px] text-secondary"
+              >
+                near_me
+              </span>
               <span className="truncate max-w-[90px] font-semibold">{profile.location.name}</span>
             </NavLink>
 
@@ -238,7 +283,11 @@ export const Shell: React.FC = () => {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main id="main-content" tabIndex={-1} className="flex-1 lg:pl-[260px] pt-20 lg:pt-20 pb-24 lg:pb-12 px-4 lg:px-space-lg w-full relative">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 lg:pl-[260px] pt-20 lg:pt-20 pb-24 lg:pb-12 px-4 lg:px-space-lg w-full relative"
+      >
         {/* Ambient atmospheric depth lighting */}
         <div className="pointer-events-none absolute -top-32 right-12 w-96 h-96 rounded-full bg-error/5 blur-3xl -z-10"></div>
         <div className="pointer-events-none absolute top-16 left-1/3 w-80 h-80 rounded-full bg-secondary-container/10 blur-3xl -z-10"></div>
@@ -249,7 +298,10 @@ export const Shell: React.FC = () => {
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav aria-label="Main (mobile)" className="lg:hidden fixed bottom-0 w-full z-50 pb-[env(safe-area-inset-bottom,0px)] bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)] border-t border-surface-container">
+      <nav
+        aria-label="Main (mobile)"
+        className="lg:hidden fixed bottom-0 w-full z-50 pb-[env(safe-area-inset-bottom,0px)] bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)] border-t border-surface-container"
+      >
         <div className="flex justify-around items-center h-16 px-1">
           {navItems
             .filter((item) => !item.desktopOnly)
@@ -265,16 +317,15 @@ export const Shell: React.FC = () => {
                       : 'text-on-surface-variant hover:text-on-surface font-medium'
                   }`}
                 >
-                  <span aria-hidden="true"
+                  <span
+                    aria-hidden="true"
                     className={`material-symbols-outlined text-[22px] mb-0.5 ${
                       isActive ? 'text-primary' : 'text-outline'
                     }`}
                   >
                     {item.mobileIcon}
                   </span>
-                  <span className="text-[11px] leading-tight">
-                    {item.label}
-                  </span>
+                  <span className="text-[11px] leading-tight">{item.label}</span>
                 </NavLink>
               );
             })}

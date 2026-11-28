@@ -21,7 +21,9 @@ export const ImpactReceipt: React.FC<ImpactReceiptProps> = ({
   const { t } = useLanguage();
 
   return (
-    <div className={`flex flex-col gap-3 bg-surface-container-low rounded-xl p-3.5 border border-surface-container/70 text-[12px] ${className}`}>
+    <div
+      className={`flex flex-col gap-3 bg-surface-container-low rounded-xl p-3.5 border border-surface-container/70 text-[12px] ${className}`}
+    >
       <div className="flex items-center justify-between border-b border-surface-container pb-2">
         <span className="font-label-sm text-label-sm text-on-surface font-bold uppercase tracking-wide">
           {t.receipt.calculationBreakdown}
@@ -32,24 +34,34 @@ export const ImpactReceipt: React.FC<ImpactReceiptProps> = ({
       </div>
 
       {/* Summary figures if provided */}
-      {(exposureAvoidedUg !== null || co2SavedKg !== null || (cigarettesAvoided !== undefined && cigarettesAvoided !== null)) && (
+      {(exposureAvoidedUg !== null ||
+        co2SavedKg !== null ||
+        (cigarettesAvoided !== undefined && cigarettesAvoided !== null)) && (
         <div className="grid grid-cols-3 gap-2 p-2 bg-surface-container-lowest rounded-lg border border-surface-container text-center">
           <div>
-            <div className="text-[10px] text-on-surface-variant font-medium">{t.receipt.pm25Avoided}</div>
+            <div className="text-[10px] text-on-surface-variant font-medium">
+              {t.receipt.pm25Avoided}
+            </div>
             <div className="text-[13px] font-bold text-primary">
               {exposureAvoidedUg !== null ? `${exposureAvoidedUg} µg` : '—'}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-on-surface-variant font-medium">{t.receipt.co2Saved}</div>
+            <div className="text-[10px] text-on-surface-variant font-medium">
+              {t.receipt.co2Saved}
+            </div>
             <div className="text-[13px] font-bold text-secondary">
               {co2SavedKg !== null ? `${co2SavedKg} kg` : '—'}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-on-surface-variant font-medium">{t.receipt.cigarettes}</div>
+            <div className="text-[10px] text-on-surface-variant font-medium">
+              {t.receipt.cigarettes}
+            </div>
             <div className="text-[13px] font-bold text-on-surface">
-              {cigarettesAvoided !== undefined && cigarettesAvoided !== null ? cigarettesAvoided : '—'}
+              {cigarettesAvoided !== undefined && cigarettesAvoided !== null
+                ? cigarettesAvoided
+                : '—'}
             </div>
           </div>
         </div>
@@ -66,7 +78,8 @@ export const ImpactReceipt: React.FC<ImpactReceiptProps> = ({
               key={h.hour}
               className="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono text-[11px]"
             >
-              {String(h.hour).padStart(2, '0')}:00 → {h.pm2_5 !== null ? `${h.pm2_5} µg/m³` : t.common.noData}
+              {String(h.hour).padStart(2, '0')}:00 →{' '}
+              {h.pm2_5 !== null ? `${h.pm2_5} µg/m³` : t.common.noData}
             </span>
           ))}
         </div>
@@ -128,7 +141,9 @@ export const ImpactReceipt: React.FC<ImpactReceiptProps> = ({
       {/* Travel parameters if applicable */}
       {breakdown.distanceKm !== undefined && breakdown.efBase !== undefined && (
         <div className="p-2 rounded-lg bg-surface-container-lowest/80 border border-surface-container/60 flex flex-col gap-1">
-          <span className="font-bold text-[11px] text-secondary">{t.receipt.travelEmissionConstants}</span>
+          <span className="font-bold text-[11px] text-secondary">
+            {t.receipt.travelEmissionConstants}
+          </span>
           <div className="flex justify-between text-[11px]">
             <span className="text-outline">{t.receipt.oneWayDistance}</span>
             <span className="font-semibold text-on-surface">{breakdown.distanceKm} km</span>

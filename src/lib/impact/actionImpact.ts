@@ -49,7 +49,7 @@ function sumRestingExposure(
   members: Member[],
   getHourlyPm25: (hour: number) => number | null,
   baseline: { slices: ExposureSlice[]; env: EnvFactorKey },
-  alternative: { slices: ExposureSlice[]; env: EnvFactorKey }
+  alternative: { slices: ExposureSlice[]; env: EnvFactorKey },
 ): RestingExposureTotals {
   const memberBreakdown: MemberExposureBreakdown[] = [];
   let totalBaseUg = 0;
@@ -111,7 +111,7 @@ function toEffectiveSlices(slices: ExposureSlice[], fEnv: number, fMask: number)
 export function computeActionImpact(
   action: PlannedAction,
   profile: Profile,
-  getHourlyPm25: (hour: number) => number | null
+  getHourlyPm25: (hour: number) => number | null,
 ): ActionImpactResult {
   const slices = getTimeSlices(action.start, action.end);
   const durationHours = slices.reduce((acc, s) => acc + s.fraction, 0);
@@ -145,7 +145,7 @@ export function computeActionImpact(
         targetMembers,
         getHourlyPm25,
         { slices: slices, env: 'indoors_open' },
-        { slices: slices, env: 'indoors_closed' }
+        { slices: slices, env: 'indoors_closed' },
       );
 
       return {
@@ -161,7 +161,9 @@ export function computeActionImpact(
           fEnvAlt,
           fMaskBase,
           fMaskAlt,
-          ir: !isHousehold ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult'] : undefined,
+          ir: !isHousehold
+            ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult']
+            : undefined,
           baselineTotalUg: totals.baselineTotalUg,
           alternativeTotalUg: totals.alternativeTotalUg,
           isHousehold,
@@ -180,7 +182,7 @@ export function computeActionImpact(
         targetMembers,
         getHourlyPm25,
         { slices: slices, env: 'indoors_closed' },
-        { slices: slices, env: 'indoors_closed_purifier' }
+        { slices: slices, env: 'indoors_closed_purifier' },
       );
 
       // Compute purifier electrical CO2 cost (not displayed as its own pill, but shown in receipt)
@@ -200,7 +202,9 @@ export function computeActionImpact(
           fEnvAlt,
           fMaskBase,
           fMaskAlt,
-          ir: !isHousehold ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult'] : undefined,
+          ir: !isHousehold
+            ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult']
+            : undefined,
           baselineTotalUg: totals.baselineTotalUg,
           alternativeTotalUg: totals.alternativeTotalUg,
           co2CostKg,
@@ -246,7 +250,7 @@ export function computeActionImpact(
         targetMembers,
         getHourlyPm25,
         { slices: worstSlices, env: 'indoors_open' },
-        { slices: slices, env: 'indoors_open' }
+        { slices: slices, env: 'indoors_open' },
       );
 
       return {
@@ -262,7 +266,9 @@ export function computeActionImpact(
           fEnvAlt,
           fMaskBase,
           fMaskAlt,
-          ir: !isHousehold ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult'] : undefined,
+          ir: !isHousehold
+            ? INHALATION_RATES['rest'][targetMembers[0]?.ageGroup || 'adult']
+            : undefined,
           baselineTotalUg: totals.baselineTotalUg,
           alternativeTotalUg: totals.alternativeTotalUg,
           isHousehold,
@@ -273,7 +279,7 @@ export function computeActionImpact(
 
     case 'wear_mask': {
       const rawMask = (action.params?.mask as string) || 'n95';
-      const maskType: MaskFactorKey = (rawMask in MASK_FACTORS) ? (rawMask as MaskFactorKey) : 'n95';
+      const maskType: MaskFactorKey = rawMask in MASK_FACTORS ? (rawMask as MaskFactorKey) : 'n95';
       const intensity = (action.params?.intensity as Intensity) || 'light';
 
       const fEnvBase = ENV_FACTORS['outdoors'];
@@ -323,7 +329,9 @@ export function computeActionImpact(
 
     case 'move_activity_indoors': {
       const intensity = (action.params?.intensity as Intensity) || 'moderate';
-      const targetEnv: EnvFactorKey = profile.hasPurifier ? 'indoors_closed_purifier' : 'indoors_closed';
+      const targetEnv: EnvFactorKey = profile.hasPurifier
+        ? 'indoors_closed_purifier'
+        : 'indoors_closed';
       const fEnvBase = ENV_FACTORS['outdoors'];
       const fEnvAlt = ENV_FACTORS[targetEnv];
       const fMaskBase = MASK_FACTORS['none'];
@@ -397,7 +405,12 @@ export function computeActionImpact(
       return {
         exposureAvoidedUg: avoidedUg,
         co2SavedKg: null,
-        baselineSlices: originalSlices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv: fEnvBase, fMask: fMaskBase })),
+        baselineSlices: originalSlices.map((s) => ({
+          hour: s.hour,
+          fraction: s.fraction,
+          fEnv: fEnvBase,
+          fMask: fMaskBase,
+        })),
         alternativeSlices: toEffectiveSlices(slices, fEnvAlt, fMaskAlt),
         calculationBreakdown: {
           durationHours,
@@ -416,7 +429,8 @@ export function computeActionImpact(
     }
 
     case 'change_commute_mode': {
-      const baselineMode: TravelMode = (action.params?.baselineMode as TravelMode) || profile.commute.mode;
+      const baselineMode: TravelMode =
+        (action.params?.baselineMode as TravelMode) || profile.commute.mode;
       const targetMode: TravelMode = (action.params?.targetMode as TravelMode) || 'metro';
       const distanceKm = Number(action.params?.distanceKm) || profile.commute.distanceKm;
 
@@ -502,7 +516,12 @@ export function computeActionImpact(
       return {
         exposureAvoidedUg: calcExposureAvoided(baselineInhaled, altInhaled),
         co2SavedKg: null,
-        baselineSlices: originalSlices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv, fMask })),
+        baselineSlices: originalSlices.map((s) => ({
+          hour: s.hour,
+          fraction: s.fraction,
+          fEnv,
+          fMask,
+        })),
         alternativeSlices: slices.map((s) => ({ hour: s.hour, fraction: s.fraction, fEnv, fMask })),
         calculationBreakdown: {
           durationHours,

@@ -19,7 +19,9 @@ export const AqiBadge: React.FC<AqiBadgeProps> = ({
 
   if (aqi === null) {
     return (
-      <span className={`inline-flex items-center text-outline bg-surface-container px-2 py-0.5 rounded-full text-[11px] font-medium ${className}`}>
+      <span
+        className={`inline-flex items-center text-outline bg-surface-container px-2 py-0.5 rounded-full text-[11px] font-medium ${className}`}
+      >
         {t.common.noData}
       </span>
     );
@@ -38,11 +40,7 @@ export const AqiBadge: React.FC<AqiBadgeProps> = ({
       className={`inline-flex items-center rounded-full font-bold ${band.bgClass} ${band.colorClass} ${sizeClasses[size]} ${className}`}
     >
       <span>{aqi}</span>
-      {showLabel && (
-        <span className="font-semibold opacity-90 text-[10px]">
-          {band.shortLabel}
-        </span>
-      )}
+      {showLabel && <span className="font-semibold opacity-90 text-[10px]">{band.shortLabel}</span>}
     </span>
   );
 };

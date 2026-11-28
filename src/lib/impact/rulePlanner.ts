@@ -30,7 +30,12 @@ function timeToMinutes(t: string): number {
 /**
  * Checks if two time intervals [start1, end1] and [start2, end2] overlap.
  */
-export function intervalsOverlap(start1: string, end1: string, start2: string, end2: string): boolean {
+export function intervalsOverlap(
+  start1: string,
+  end1: string,
+  start2: string,
+  end2: string,
+): boolean {
   const s1 = timeToMinutes(start1);
   const e1 = timeToMinutes(end1);
   const s2 = timeToMinutes(start2);
@@ -52,7 +57,7 @@ export function intervalsOverlap(start1: string, end1: string, start2: string, e
 export function generateRuleBasedPlan(
   profile: Profile,
   forecastPoints: HourlyForecastPoint[],
-  windows: DayWindowsResult
+  windows: DayWindowsResult,
 ): EnrichedAction[] {
   const getHourlyPm25 = makePm25Lookup(forecastPoints);
   const candidateActions: PlannedAction[] = [];
@@ -101,7 +106,8 @@ export function generateRuleBasedPlan(
         start: windows.worstWindow.startTime,
         end: windows.worstWindow.endTime,
         title: 'Keep windows and doors sealed tightly',
-        reason: 'Reduces outdoor pollution from leaking indoors while outdoor air quality is poorest.',
+        reason:
+          'Reduces outdoor pollution from leaking indoors while outdoor air quality is poorest.',
         params: {},
         completed: false,
       });
@@ -118,7 +124,8 @@ export function generateRuleBasedPlan(
         start: member.routine.start,
         end: member.routine.end,
         title: `Move ${member.name}'s ${member.routine.label.toLowerCase()} indoors`,
-        reason: 'Protects heart and lungs from elevated outdoor pollution during physical exertion.',
+        reason:
+          'Protects heart and lungs from elevated outdoor pollution during physical exertion.',
         params: { intensity: member.routine.intensity || 'moderate' },
         completed: false,
       });
@@ -225,7 +232,9 @@ export function generateRuleBasedPlan(
   for (const candidate of candidateActions) {
     if (candidate.memberId !== null) {
       const hasOverlap = deduplicatedActions.some(
-        (a) => a.memberId === candidate.memberId && intervalsOverlap(a.start, a.end, candidate.start, candidate.end)
+        (a) =>
+          a.memberId === candidate.memberId &&
+          intervalsOverlap(a.start, a.end, candidate.start, candidate.end),
       );
       if (!hasOverlap) {
         deduplicatedActions.push(candidate);
@@ -233,7 +242,8 @@ export function generateRuleBasedPlan(
     } else {
       // For household actions (memberId === null), avoid overlapping identical or conflicting windows
       const hasOverlap = deduplicatedActions.some(
-        (a) => a.memberId === null && intervalsOverlap(a.start, a.end, candidate.start, candidate.end)
+        (a) =>
+          a.memberId === null && intervalsOverlap(a.start, a.end, candidate.start, candidate.end),
       );
       if (!hasOverlap) {
         deduplicatedActions.push(candidate);

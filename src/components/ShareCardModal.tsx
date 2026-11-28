@@ -57,11 +57,17 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-md lg:p-space-lg shadow-2xl border border-surface-container flex flex-col gap-space-md">
+        className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-md lg:p-space-lg shadow-2xl border border-surface-container flex flex-col gap-space-md"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-surface-container pb-space-xs">
           <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[22px]">share</span>
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-secondary text-[22px]"
+            >
+              share
+            </span>
             <h3 id={titleId} className="font-headline-sm text-[17px] text-on-surface font-bold">
               {t.shareCard.title}
             </h3>
@@ -72,7 +78,9 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+              close
+            </span>
           </button>
         </div>
 
@@ -126,7 +134,9 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           </div>
 
           <div className="text-[11px] text-primary-fixed/80 border-t border-primary-container/60 pt-2 relative z-10 flex items-center justify-between">
-            <span>{completedActionsCount} {t.today.actionsDone}</span>
+            <span>
+              {completedActionsCount} {t.today.actionsDone}
+            </span>
             <span className="font-semibold text-white">saaf-din.web.app</span>
           </div>
         </div>

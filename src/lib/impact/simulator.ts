@@ -1,9 +1,5 @@
 import { Profile, TravelMode, HourlyForecastPoint } from '../../types';
-import {
-  URBAN_SPEEDS_KMH,
-  SIMULATOR_COMPARABLE_TOLERANCE_PCT,
-  EnvFactorKey,
-} from './constants';
+import { URBAN_SPEEDS_KMH, SIMULATOR_COMPARABLE_TOLERANCE_PCT, EnvFactorKey } from './constants';
 import { getTimeSlices, calcInhaledUg, calcExposureAvoided, makePm25Lookup } from './exposure';
 import { calcTravelCo2Kg, calcTravelCo2SavedKg } from './emissions';
 
@@ -54,10 +50,11 @@ export function computeSimulationScenario(
     activity: ScenarioActivity;
     timeSlot: string; // "08:30", "14:00", "18:00"
     selectedMemberId: string;
-  }
+  },
 ): SimulationResult {
   const getHourlyPm25 = makePm25Lookup(forecastPoints);
-  const selectedMember = profile.members.find((m) => m.id === selections.selectedMemberId) || profile.members[0];
+  const selectedMember =
+    profile.members.find((m) => m.id === selections.selectedMemberId) || profile.members[0];
   const ageGroup = selectedMember?.ageGroup || 'adult';
   const memberName = selectedMember?.name || 'your household';
 
@@ -66,19 +63,21 @@ export function computeSimulationScenario(
     const alternativeMode: TravelMode = baselineMode === 'metro' ? 'bus' : 'metro';
     const distanceKm = profile.commute.distanceKm;
 
-    const baseTitle = baselineMode === 'car_petrol'
-      ? 'Solo Petrol Car'
-      : baselineMode === 'car_diesel'
-      ? 'Solo Diesel Car'
-      : baselineMode === 'two_wheeler'
-      ? 'Motorcycle / Scooter'
-      : baselineMode === 'auto_cng'
-      ? 'Auto-Rickshaw'
-      : baselineMode.replace('_', ' ');
+    const baseTitle =
+      baselineMode === 'car_petrol'
+        ? 'Solo Petrol Car'
+        : baselineMode === 'car_diesel'
+          ? 'Solo Diesel Car'
+          : baselineMode === 'two_wheeler'
+            ? 'Motorcycle / Scooter'
+            : baselineMode === 'auto_cng'
+              ? 'Auto-Rickshaw'
+              : baselineMode.replace('_', ' ');
 
-    const baseEnvLabel = baselineMode === 'two_wheeler' || baselineMode === 'auto_cng'
-      ? 'Open Roadway'
-      : 'Vehicle Cabin (Windows Closed, Recirculation On)';
+    const baseEnvLabel =
+      baselineMode === 'two_wheeler' || baselineMode === 'auto_cng'
+        ? 'Open Roadway'
+        : 'Vehicle Cabin (Windows Closed, Recirculation On)';
 
     // A zero or missing distance means no CO2 and no duration, so no figures
     if (!distanceKm || distanceKm <= 0) {
@@ -102,7 +101,8 @@ export function computeSimulationScenario(
         exposureAvoidedUg: null,
         co2SavedKg: null,
         percentageCut: null,
-        verdict: 'Specify your daily commute distance in profile settings to simulate exposure and tailpipe emissions.',
+        verdict:
+          'Specify your daily commute distance in profile settings to simulate exposure and tailpipe emissions.',
       };
     }
 
@@ -111,13 +111,14 @@ export function computeSimulationScenario(
     const endTime = addHoursToTime(selections.timeSlot, durationHours);
     const timeSlices = getTimeSlices(selections.timeSlot, endTime);
 
-    const baseEnvKey: EnvFactorKey = baselineMode === 'two_wheeler'
-      ? 'two_wheeler'
-      : baselineMode === 'bus'
-      ? 'bus'
-      : baselineMode === 'metro'
-      ? 'metro'
-      : 'car_closed_recirc';
+    const baseEnvKey: EnvFactorKey =
+      baselineMode === 'two_wheeler'
+        ? 'two_wheeler'
+        : baselineMode === 'bus'
+          ? 'bus'
+          : baselineMode === 'metro'
+            ? 'metro'
+            : 'car_closed_recirc';
 
     const baselineInhaled = calcInhaledUg(timeSlices, getHourlyPm25, {
       ageGroup,
@@ -139,7 +140,9 @@ export function computeSimulationScenario(
     const avoidedUg = calcExposureAvoided(baselineInhaled, alternativeInhaled);
 
     const hasPct = baselineInhaled !== null && alternativeInhaled !== null && baselineInhaled > 0;
-    const percentageCut = hasPct ? Math.round(((baselineInhaled - alternativeInhaled) / baselineInhaled) * 100) : null;
+    const percentageCut = hasPct
+      ? Math.round(((baselineInhaled - alternativeInhaled) / baselineInhaled) * 100)
+      : null;
 
     let verdict = `Switching from ${baseTitle.toLowerCase()} to Metro rail`;
     if (baselineInhaled !== null && alternativeInhaled !== null && baselineInhaled > 0) {
@@ -153,7 +156,9 @@ export function computeSimulationScenario(
           verdict += `.`;
         }
       } else if (pctDiff < -SIMULATOR_COMPARABLE_TOLERANCE_PCT) {
-        const morePct = Math.round(((alternativeInhaled - baselineInhaled) / baselineInhaled) * 100);
+        const morePct = Math.round(
+          ((alternativeInhaled - baselineInhaled) / baselineInhaled) * 100,
+        );
         if (co2Saved !== null && co2Saved > 0) {
           verdict += ` prevents ${co2Saved} kg of tailpipe CO₂ emissions, but results in about ${morePct}% more PM2.5 exposure (computed).`;
         } else {
@@ -224,7 +229,9 @@ export function computeSimulationScenario(
 
     const avoidedUg = calcExposureAvoided(baselineInhaled, alternativeInhaled);
     const hasPct = baselineInhaled !== null && alternativeInhaled !== null && baselineInhaled > 0;
-    const percentageCut = hasPct ? Math.round(((baselineInhaled - alternativeInhaled) / baselineInhaled) * 100) : null;
+    const percentageCut = hasPct
+      ? Math.round(((baselineInhaled - alternativeInhaled) / baselineInhaled) * 100)
+      : null;
 
     const altTitle = profile.hasPurifier
       ? 'Indoor Workout with Air Purifier'
@@ -287,14 +294,14 @@ export function computeSimulationScenario(
 
   const avoidedUg = calcExposureAvoided(baselineInhaled, alternativeInhaled);
   const hasPct = baselineInhaled !== null && alternativeInhaled !== null && baselineInhaled > 0;
-  const percentageCut = hasPct ? Math.round(((baselineInhaled - alternativeInhaled) / baselineInhaled) * 100) : null;
+  const percentageCut = hasPct
+    ? Math.round(((baselineInhaled - alternativeInhaled) / baselineInhaled) * 100)
+    : null;
 
   const altTitle = profile.hasPurifier
     ? 'Sealed Room with Air Purifier'
     : 'Sealed Room with Windows Closed';
-  const altEnvLabel = profile.hasPurifier
-    ? 'Sealed Room with Purifier'
-    : 'Sealed Indoor Room';
+  const altEnvLabel = profile.hasPurifier ? 'Sealed Room with Purifier' : 'Sealed Indoor Room';
 
   let verdict = `Keeping windows sealed`;
   if (profile.hasPurifier) verdict += ' and running air filtration';

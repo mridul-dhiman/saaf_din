@@ -21,7 +21,7 @@ export function calcTravelCo2Kg(mode: TravelMode, distanceKm: number): number {
 export function calcTravelCo2SavedKg(
   baselineMode: TravelMode,
   alternativeMode: TravelMode,
-  distanceKm: number
+  distanceKm: number,
 ): number | null {
   if (baselineMode === alternativeMode) {
     // Shifting time without changing mode saves exposure, not CO2

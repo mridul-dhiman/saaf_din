@@ -12,13 +12,12 @@ export class OpenMeteoProvider implements ForecastProvider {
       const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,pm10,us_aqi,nitrogen_dioxide&timezone=auto&forecast_days=2`;
       const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto&forecast_days=2`;
 
-      const [aqRes, weatherRes] = await Promise.all([
-        fetch(airQualityUrl),
-        fetch(weatherUrl),
-      ]);
+      const [aqRes, weatherRes] = await Promise.all([fetch(airQualityUrl), fetch(weatherUrl)]);
 
       if (!aqRes.ok || !weatherRes.ok) {
-        throw new Error(`Open-Meteo API returned error: AQ=${aqRes.status}, Weather=${weatherRes.status}`);
+        throw new Error(
+          `Open-Meteo API returned error: AQ=${aqRes.status}, Weather=${weatherRes.status}`,
+        );
       }
 
       const aqData = await aqRes.json();
@@ -88,7 +87,8 @@ export class OpenMeteoProvider implements ForecastProvider {
       logger.warn('Failed to fetch from Open-Meteo, attempting cache retrieval:', err);
       // Attempt cache recovery
       try {
-        const cached = localStorage.getItem(cacheKey) || localStorage.getItem(`${CACHE_PREFIX}_last`);
+        const cached =
+          localStorage.getItem(cacheKey) || localStorage.getItem(`${CACHE_PREFIX}_last`);
         if (cached) {
           const parsed = JSON.parse(cached) as HourlyForecast;
           return {
@@ -110,7 +110,7 @@ export class OpenMeteoProvider implements ForecastProvider {
 
     try {
       const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-        query.trim()
+        query.trim(),
       )}&count=5`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Geocoding HTTP error: ${res.status}`);

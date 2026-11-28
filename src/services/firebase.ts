@@ -14,13 +14,13 @@ import type { EnrichedAction } from '../lib/impact/rulePlanner';
 import { logger } from './logger';
 
 export const firebaseConfig = {
-  projectId: "saaf-din",
-  appId: "1:790892695516:web:c9807566d4b2d8b781c919",
-  storageBucket: "saaf-din.firebasestorage.app",
-  apiKey: "AIzaSyBFN-KAIu0mRJ74Td2IOGqwpS2RJglYrBU",
-  authDomain: "saaf-din.firebaseapp.com",
-  messagingSenderId: "790892695516",
-  measurementId: "G-KNWSG5H2E2",
+  projectId: 'saaf-din',
+  appId: '1:790892695516:web:c9807566d4b2d8b781c919',
+  storageBucket: 'saaf-din.firebasestorage.app',
+  apiKey: 'AIzaSyBFN-KAIu0mRJ74Td2IOGqwpS2RJglYrBU',
+  authDomain: 'saaf-din.firebaseapp.com',
+  messagingSenderId: '790892695516',
+  measurementId: 'G-KNWSG5H2E2',
 };
 
 // Initialize Firebase App
@@ -95,10 +95,14 @@ export async function saveProfileToFirestore(profile: Profile): Promise<void> {
   if (auth.currentUser) {
     try {
       const userRef = doc(db, 'users', uid);
-      await setDoc(userRef, {
-        profile,
-        updatedAt: new Date().toISOString(),
-      }, { merge: true });
+      await setDoc(
+        userRef,
+        {
+          profile,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
     } catch (err) {
       logger.warn('Firestore profile save failed:', err);
     }
@@ -152,10 +156,7 @@ export interface StoredPlan {
  * Saves daily action plan & completion states to users/{uid}/plans/{yyyy-mm-dd}.
  * LocalStorage-first, synced online.
  */
-export async function savePlanToFirestore(
-  dateStr: string,
-  planData: StoredPlan
-): Promise<void> {
+export async function savePlanToFirestore(dateStr: string, planData: StoredPlan): Promise<void> {
   const storageKey = `saafdin_plan_${dateStr}`;
   try {
     localStorage.setItem(storageKey, JSON.stringify(planData.completionMap));
@@ -168,11 +169,15 @@ export async function savePlanToFirestore(
     try {
       const uid = getCurrentUid();
       const planRef = doc(db, 'users', uid, 'plans', dateStr);
-      await setDoc(planRef, {
-        actions: planData.actions,
-        completionMap: planData.completionMap,
-        updatedAt: new Date().toISOString(),
-      }, { merge: true });
+      await setDoc(
+        planRef,
+        {
+          actions: planData.actions,
+          completionMap: planData.completionMap,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
     } catch (err) {
       logger.warn('Firestore plan sync failed:', err);
     }
@@ -183,9 +188,7 @@ export async function savePlanToFirestore(
  * Loads daily action plan & completion states for users/{uid}/plans/{yyyy-mm-dd}.
  * LocalStorage-first, synced from Firestore when online.
  */
-export async function loadPlanFromFirestore(
-  dateStr: string
-): Promise<StoredPlan | null> {
+export async function loadPlanFromFirestore(dateStr: string): Promise<StoredPlan | null> {
   const storageKey = `saafdin_plan_${dateStr}`;
 
   // Check localStorage first
@@ -241,11 +244,15 @@ export async function saveSwapsToFirestore(adoptedSwapIds: string[]): Promise<vo
       const uid = getCurrentUid();
       for (const swapId of adoptedSwapIds) {
         const swapRef = doc(db, 'users', uid, 'swaps', swapId);
-        await setDoc(swapRef, {
-          swapId,
-          adopted: true,
-          updatedAt: new Date().toISOString(),
-        }, { merge: true });
+        await setDoc(
+          swapRef,
+          {
+            swapId,
+            adopted: true,
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true },
+        );
       }
     } catch (err) {
       logger.warn('Firestore swaps sync failed:', err);

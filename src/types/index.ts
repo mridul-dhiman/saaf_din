@@ -20,7 +20,7 @@ export type TravelMode =
 export interface Routine {
   label: string;
   start: string; // HH:mm
-  end: string;   // HH:mm
+  end: string; // HH:mm
   outdoors: boolean;
   intensity: Intensity;
 }
@@ -37,7 +37,7 @@ export type CookingFuel = 'lpg' | 'png' | 'induction' | 'biomass';
 
 export interface CookingTimeRange {
   start: string; // HH:mm
-  end: string;   // HH:mm
+  end: string; // HH:mm
 }
 
 export interface Profile {
@@ -81,7 +81,7 @@ export interface PlannedAction {
   type: ActionType;
   memberId: string | null;
   start: string; // e.g. "07:00"
-  end: string;   // e.g. "09:00"
+  end: string; // e.g. "09:00"
   title: string;
   reason: string;
   params: Record<string, string | number>;

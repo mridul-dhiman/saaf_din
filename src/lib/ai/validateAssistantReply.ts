@@ -29,7 +29,7 @@ export interface ValidatedAssistantReply {
 export function validateAssistantReply(
   input: unknown,
   profile: Profile,
-  allowedForecastValues: (number | string)[] = []
+  allowedForecastValues: (number | string)[] = [],
 ): ValidatedAssistantReply | null {
   if (!input || typeof input !== 'object') {
     return null;
@@ -53,7 +53,10 @@ export function validateAssistantReply(
 
   if (data.recommendedAction && typeof data.recommendedAction === 'object') {
     const rawAct = data.recommendedAction as Record<string, unknown>;
-    if (typeof rawAct.type === 'string' && (ALLOWED_ACTION_TYPES as string[]).includes(rawAct.type)) {
+    if (
+      typeof rawAct.type === 'string' &&
+      (ALLOWED_ACTION_TYPES as string[]).includes(rawAct.type)
+    ) {
       const type = rawAct.type as ActionType;
 
       // Title and times must come from the model. Without them there is no real action

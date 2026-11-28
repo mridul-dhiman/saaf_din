@@ -19,7 +19,7 @@ export interface EffectiveConcentrationParams {
 export function calcActionCigarettesAvoided(
   baselineSlices: EffectiveSlice[],
   alternativeSlices: EffectiveSlice[],
-  getHourlyPm25: (hour: number) => number | null
+  getHourlyPm25: (hour: number) => number | null,
 ): number | null {
   if (baselineSlices.length === 0 && alternativeSlices.length === 0) return 0;
 
@@ -50,7 +50,7 @@ export function calcCigarettesAvoided(
   slices: ExposureSlice[],
   getHourlyPm25: (hour: number) => number | null,
   baseline: EffectiveConcentrationParams,
-  alternative: EffectiveConcentrationParams
+  alternative: EffectiveConcentrationParams,
 ): number | null {
   const baseSlices: EffectiveSlice[] = slices.map((s) => ({
     hour: s.hour,
@@ -83,7 +83,7 @@ export interface ActionWithReceipt {
  */
 export function calcTotalCigarettesAvoided(
   actions: ActionWithReceipt[],
-  getHourlyPm25: (hour: number) => number | null
+  getHourlyPm25: (hour: number) => number | null,
 ): number {
   let totalCigs = 0;
   for (const act of actions) {
@@ -92,7 +92,7 @@ export function calcTotalCigarettesAvoided(
     const actionCigs = calcActionCigarettesAvoided(
       act.impact.baselineSlices,
       act.impact.alternativeSlices,
-      getHourlyPm25
+      getHourlyPm25,
     );
     if (actionCigs !== null && actionCigs > 0) {
       totalCigs += actionCigs;

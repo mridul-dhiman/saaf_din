@@ -55,7 +55,7 @@ function addMinutes(startStr: string, minutes: number): string {
  */
 export function scoreAndFilterSwaps(
   profile: Profile,
-  forecastPoints: HourlyForecastPoint[]
+  forecastPoints: HourlyForecastPoint[],
 ): ScoredSwap[] {
   const getHourlyPm25 = makePm25Lookup(forecastPoints);
   const swaps: ScoredSwap[] = [];
@@ -89,11 +89,12 @@ export function scoreAndFilterSwaps(
       const baseSlices = getTimeSlices(departs, baseEnd);
       const targetSlices = getTimeSlices(departs, targetEnd);
 
-      const baseEnvKey: EnvFactorKey = baselineMode === 'bus'
-        ? 'bus'
-        : baselineMode === 'two_wheeler'
-        ? 'two_wheeler'
-        : 'car_closed_recirc';
+      const baseEnvKey: EnvFactorKey =
+        baselineMode === 'bus'
+          ? 'bus'
+          : baselineMode === 'two_wheeler'
+            ? 'two_wheeler'
+            : 'car_closed_recirc';
 
       const baseFenv = ENV_FACTORS[baseEnvKey];
       const targetFenv = ENV_FACTORS['metro'];
@@ -132,7 +133,11 @@ export function scoreAndFilterSwaps(
         fMask,
       }));
 
-      cigs = calcActionCigarettesAvoided(baselineEffectiveSlices, altEffectiveSlices, getHourlyPm25);
+      cigs = calcActionCigarettesAvoided(
+        baselineEffectiveSlices,
+        altEffectiveSlices,
+        getHourlyPm25,
+      );
     }
 
     swaps.push({
@@ -213,7 +218,11 @@ export function scoreAndFilterSwaps(
         fMask,
       }));
 
-      cigs = calcActionCigarettesAvoided(baselineEffectiveSlices, altEffectiveSlices, getHourlyPm25);
+      cigs = calcActionCigarettesAvoided(
+        baselineEffectiveSlices,
+        altEffectiveSlices,
+        getHourlyPm25,
+      );
     }
 
     swaps.push({
@@ -295,7 +304,9 @@ export function scoreAndFilterSwaps(
   if (outdoorMember && outdoorMember.routine) {
     const routine = outdoorMember.routine;
     const slices = getTimeSlices(routine.start, routine.end);
-    const targetEnv: EnvFactorKey = profile.hasPurifier ? 'indoors_closed_purifier' : 'indoors_closed';
+    const targetEnv: EnvFactorKey = profile.hasPurifier
+      ? 'indoors_closed_purifier'
+      : 'indoors_closed';
     const baseFenv = ENV_FACTORS['outdoors'];
     const targetFenv = ENV_FACTORS[targetEnv];
 
@@ -328,7 +339,11 @@ export function scoreAndFilterSwaps(
       fMask: 1.0,
     }));
 
-    const cigs = calcActionCigarettesAvoided(baselineEffectiveSlices, altEffectiveSlices, getHourlyPm25);
+    const cigs = calcActionCigarettesAvoided(
+      baselineEffectiveSlices,
+      altEffectiveSlices,
+      getHourlyPm25,
+    );
 
     swaps.push({
       id: 'swap_fitness_workout',
@@ -356,7 +371,7 @@ export function scoreAndFilterSwaps(
  */
 export function calculateWeeklySwapTotals(
   swaps: ScoredSwap[],
-  adoptedSwapIds: string[]
+  adoptedSwapIds: string[],
 ): {
   totalUg: number;
   totalCo2: number;

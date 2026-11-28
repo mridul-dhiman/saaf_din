@@ -82,7 +82,10 @@ export function validatePlan(data: unknown, profile: Profile): PlanValidationRes
   }
 
   if (data.length < 2) {
-    return { success: false, error: `Plan has too few actions (${data.length}), expected at least 2` };
+    return {
+      success: false,
+      error: `Plan has too few actions (${data.length}), expected at least 2`,
+    };
   }
 
   const validMemberIds = new Set(profile.members.map((m) => m.id));
@@ -118,10 +121,16 @@ export function validatePlan(data: unknown, profile: Profile): PlanValidationRes
     const start = item.start;
     const end = item.end;
     if (!isTime(start)) {
-      return { success: false, error: `Invalid start time "${String(start)}" at index ${i}. Must be HH:mm format` };
+      return {
+        success: false,
+        error: `Invalid start time "${String(start)}" at index ${i}. Must be HH:mm format`,
+      };
     }
     if (!isTime(end)) {
-      return { success: false, error: `Invalid end time "${String(end)}" at index ${i}. Must be HH:mm format` };
+      return {
+        success: false,
+        error: `Invalid end time "${String(end)}" at index ${i}. Must be HH:mm format`,
+      };
     }
 
     const startMins = parseTimeToMinutes(start);
@@ -140,7 +149,10 @@ export function validatePlan(data: unknown, profile: Profile): PlanValidationRes
       return { success: false, error: `Missing or empty title at index ${i}` };
     }
     if (title.length > 70) {
-      return { success: false, error: `Title at index ${i} exceeds maximum character limit (${title.length} > 70)` };
+      return {
+        success: false,
+        error: `Title at index ${i} exceeds maximum character limit (${title.length} > 70)`,
+      };
     }
     if (containsQuantity(title)) {
       return {
@@ -153,7 +165,10 @@ export function validatePlan(data: unknown, profile: Profile): PlanValidationRes
       return { success: false, error: `Missing or empty reason at index ${i}` };
     }
     if (reason.length > 180) {
-      return { success: false, error: `Reason at index ${i} exceeds maximum character limit (${reason.length} > 180)` };
+      return {
+        success: false,
+        error: `Reason at index ${i} exceeds maximum character limit (${reason.length} > 180)`,
+      };
     }
     if (containsQuantity(reason)) {
       return {

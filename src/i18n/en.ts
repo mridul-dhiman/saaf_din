@@ -38,9 +38,12 @@ export const en: TranslationDictionary = {
     relHumidity: 'Rel. Humidity',
     surfaceWind: 'Surface Wind',
     readingUnavailable: 'Air quality reading unavailable',
-    poorSummary: 'Air quality is poor across the area. Keep windows closed and avoid intense outdoor activity.',
-    moderateSummary: 'Air quality is moderate to sensitive. Sensitive household members should limit long outdoor exertion.',
-    satisfactorySummary: 'Air quality is satisfactory across the area. Good window for room ventilation.',
+    poorSummary:
+      'Air quality is poor across the area. Keep windows closed and avoid intense outdoor activity.',
+    moderateSummary:
+      'Air quality is moderate to sensitive. Sensitive household members should limit long outdoor exertion.',
+    satisfactorySummary:
+      'Air quality is satisfactory across the area. Good window for room ventilation.',
     defaultSummary: 'Current air conditions across the area.',
   },
   today: {
@@ -114,7 +117,8 @@ export const en: TranslationDictionary = {
   },
   roomScan: {
     title: 'Indoor Room Scan',
-    subtitle: 'Identify indoor particulate sources and air quality risks with multimodal Gemini vision',
+    subtitle:
+      'Identify indoor particulate sources and air quality risks with multimodal Gemini vision',
     captureOrUpload: 'Take a photo or upload an image of your living area or kitchen',
     takePhoto: 'Take Photo',
     uploadImage: 'Upload Photo',
@@ -123,13 +127,17 @@ export const en: TranslationDictionary = {
     findings: 'Room Findings & Observations',
     immediateActions: 'Recommended Immediate Actions',
     disclaimer: 'Visual screening for domestic habits · Not an environmental compliance audit',
-    sampleTitle: 'Sample Living Room: Balcony sliding door, sofa obstruction, and corner air purifier',
-    sampleSubtitle: 'Upload a wide photo of your living room, balcony door, or air purifier setup to check for draft leakage points and air cleaner flow paths.',
+    sampleTitle:
+      'Sample Living Room: Balcony sliding door, sofa obstruction, and corner air purifier',
+    sampleSubtitle:
+      'Upload a wide photo of your living room, balcony door, or air purifier setup to check for draft leakage points and air cleaner flow paths.',
     privacyNote: 'Images are resized in-browser (max 1024px) and never stored in Firestore.',
     analyzingLayout: 'Analyzing Room Layout…',
-    analyzingDetail: 'Inspecting door perimeters, window tracks, and air cleaner positions for draft infiltration points.',
+    analyzingDetail:
+      'Inspecting door perimeters, window tracks, and air cleaner positions for draft infiltration points.',
     inconclusiveTitle: 'Room Analysis Inconclusive',
-    inconclusiveDesc: 'Could not clearly identify sealing or airflow features in this image. Please ensure the room is well-lit and shows doors, windows, or purifier placement.',
+    inconclusiveDesc:
+      'Could not clearly identify sealing or airflow features in this image. Please ensure the room is well-lit and shows doors, windows, or purifier placement.',
     retryAnalysis: 'Retry Analysis',
     uploadDifferent: 'Upload Different Photo',
     exampleResult: 'Example result',
@@ -156,7 +164,8 @@ export const en: TranslationDictionary = {
     step1Title: 'Step 1: Your Neighborhood',
     step1Desc: 'We fetch hourly modelled air quality (CAMS/Open-Meteo) for your area.',
     step2Title: 'Step 2: Household Members',
-    step2Desc: 'Actions and exposure calculations are customized based on age and respiratory sensitivity.',
+    step2Desc:
+      'Actions and exposure calculations are customized based on age and respiratory sensitivity.',
     step3Title: 'Step 3: Commute & Indoor Baseline',
     step3Desc: 'Powers travel emission receipts and indoor infiltration assumptions.',
     searchPlaceholder: 'Search city, sector, or landmark (e.g. South Extension, New Delhi)',
@@ -186,7 +195,8 @@ export const en: TranslationDictionary = {
     directTailpipeSaving: 'Direct tailpipe saving',
     governingFormulas: 'Governing Impact Formulas',
     readCompleteMethodology: 'Read Complete Methodology & Constants Checklist',
-    disclaimer: 'Screening-level estimates intended for comparative habit guidance. Not medical advice.',
+    disclaimer:
+      'Screening-level estimates intended for comparative habit guidance. Not medical advice.',
     calculationBreakdown: 'Calculation Breakdown',
     durationHours: 'Duration',
     pm25Avoided: 'PM2.5 Avoided',

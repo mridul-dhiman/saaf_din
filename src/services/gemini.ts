@@ -27,7 +27,6 @@ function isQuotaError(err: unknown): boolean {
   return msg.includes('[429') || /quota/i.test(msg);
 }
 
-
 /** Safely extracts a message string from an unknown thrown value. */
 function errorMessage(err: unknown, fallback = ''): string {
   if (err instanceof Error) return err.message || fallback;
@@ -42,7 +41,7 @@ function hashString(str: string): string {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash |= 0;
   }
   return Math.abs(hash).toString(36);
@@ -115,7 +114,7 @@ export async function generatePlan(
   profile: Profile,
   forecastPoints: HourlyForecastPoint[],
   windows: DayWindowsResult,
-  adoptedSwaps: SwapPromptInfo[] = []
+  adoptedSwaps: SwapPromptInfo[] = [],
 ): Promise<GeneratedPlan> {
   const dateStr = new Date().toISOString().slice(0, 10);
   // Adopted swaps are part of the prompt, so they must be part of the cache key
@@ -226,7 +225,9 @@ HARD RULES:
       }
 
       lastErrorHint = validation.error || 'Schema validation failed';
-      logger.warn(`Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`);
+      logger.warn(
+        `Attempt ${attempt}: Gemini plan validation failed (${lastErrorHint}), retrying...`,
+      );
     } catch (err: unknown) {
       lastErrorHint = errorMessage(err, 'Network or parse error');
       logger.warn(`Attempt ${attempt}: Gemini call failed:`, err);
@@ -374,7 +375,7 @@ export async function askAssistant(
   profile: Profile,
   forecast: HourlyForecast | null,
   windows: DayWindowsResult,
-  currentPlan: EnrichedAction[] = []
+  currentPlan: EnrichedAction[] = [],
 ): Promise<ValidatedAssistantReply | null> {
   const currentAqi = forecast?.points[0]?.us_aqi;
   const currentPm25 = forecast?.points[0]?.pm2_5;
@@ -385,12 +386,14 @@ export async function askAssistant(
   if (windows.bestWindow) {
     allowedForecastValues.push(windows.bestWindow.startTime);
     allowedForecastValues.push(windows.bestWindow.endTime);
-    if (windows.bestWindow.meanPm25 !== null) allowedForecastValues.push(Math.round(windows.bestWindow.meanPm25));
+    if (windows.bestWindow.meanPm25 !== null)
+      allowedForecastValues.push(Math.round(windows.bestWindow.meanPm25));
   }
   if (windows.worstWindow) {
     allowedForecastValues.push(windows.worstWindow.startTime);
     allowedForecastValues.push(windows.worstWindow.endTime);
-    if (windows.worstWindow.meanPm25 !== null) allowedForecastValues.push(Math.round(windows.worstWindow.meanPm25));
+    if (windows.worstWindow.meanPm25 !== null)
+      allowedForecastValues.push(Math.round(windows.worstWindow.meanPm25));
   }
 
   let errorHint = '';

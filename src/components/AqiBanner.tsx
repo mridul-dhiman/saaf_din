@@ -26,10 +26,10 @@ export const AqiBanner: React.FC<AqiBannerProps> = ({
     (hasAqi && (currentPoint.us_aqi as number) > 200
       ? t.banner.poorSummary
       : hasAqi && (currentPoint.us_aqi as number) > 100
-      ? t.banner.moderateSummary
-      : hasAqi
-      ? t.banner.satisfactorySummary
-      : t.banner.defaultSummary);
+        ? t.banner.moderateSummary
+        : hasAqi
+          ? t.banner.satisfactorySummary
+          : t.banner.defaultSummary);
 
   return (
     <div className="w-full bg-surface-container-lowest rounded-2xl p-space-md lg:p-space-lg shadow-sm border border-surface-container flex flex-col gap-space-md relative overflow-hidden">
@@ -40,8 +40,8 @@ export const AqiBanner: React.FC<AqiBannerProps> = ({
             (currentPoint.us_aqi as number) > 200
               ? 'bg-error/10'
               : (currentPoint.us_aqi as number) > 100
-              ? 'bg-amber-500/10'
-              : 'bg-emerald-500/10'
+                ? 'bg-amber-500/10'
+                : 'bg-emerald-500/10'
           } blur-3xl`}
         />
       )}
@@ -96,15 +96,15 @@ export const AqiBanner: React.FC<AqiBannerProps> = ({
         {/* Plain Language Situational Digest */}
         <div className="lg:col-span-7 bg-surface-container-low rounded-xl p-space-md flex items-start gap-space-sm border border-surface-container/60">
           <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">air</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
+              air
+            </span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="font-label-sm text-label-sm uppercase tracking-wide text-on-surface-variant font-bold">
               {t.banner.airSummary}
             </span>
-            <p className="font-body-md text-body-md text-on-surface leading-snug">
-              {summary}
-            </p>
+            <p className="font-body-md text-body-md text-on-surface leading-snug">{summary}</p>
           </div>
         </div>
       </div>
@@ -167,31 +167,34 @@ export const AqiBanner: React.FC<AqiBannerProps> = ({
             <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-2 overflow-hidden">
               <div
                 className="bg-secondary h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, (((currentPoint.temperature_2m as number) + 10) / 50) * 100)}%` }}
+                style={{
+                  width: `${Math.min(100, (((currentPoint.temperature_2m as number) + 10) / 50) * 100)}%`,
+                }}
               />
             </div>
           </div>
         )}
 
         {/* Relative Humidity Tile */}
-        {currentPoint.relative_humidity_2m !== null && currentPoint.relative_humidity_2m !== undefined && (
-          <div className="bg-surface-container-low rounded-xl p-space-sm flex flex-col justify-between border border-surface-container/40">
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">
-              {t.banner.relHumidity}
-            </span>
-            <div className="flex items-baseline justify-between mt-1">
-              <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                {currentPoint.relative_humidity_2m}%
+        {currentPoint.relative_humidity_2m !== null &&
+          currentPoint.relative_humidity_2m !== undefined && (
+            <div className="bg-surface-container-low rounded-xl p-space-sm flex flex-col justify-between border border-surface-container/40">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">
+                {t.banner.relHumidity}
               </span>
+              <div className="flex items-baseline justify-between mt-1">
+                <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                  {currentPoint.relative_humidity_2m}%
+                </span>
+              </div>
+              <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-2 overflow-hidden">
+                <div
+                  className="bg-primary-container h-full rounded-full transition-all"
+                  style={{ width: `${currentPoint.relative_humidity_2m}%` }}
+                />
+              </div>
             </div>
-            <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-2 overflow-hidden">
-              <div
-                className="bg-primary-container h-full rounded-full transition-all"
-                style={{ width: `${currentPoint.relative_humidity_2m}%` }}
-              />
-            </div>
-          </div>
-        )}
+          )}
 
         {/* Surface Wind Speed Tile */}
         {currentPoint.wind_speed_10m !== null && currentPoint.wind_speed_10m !== undefined && (
@@ -208,7 +211,9 @@ export const AqiBanner: React.FC<AqiBannerProps> = ({
             <div className="w-full bg-surface-container-highest h-1.5 rounded-full mt-2 overflow-hidden">
               <div
                 className="bg-outline h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, (((currentPoint.wind_speed_10m as number)) / 30) * 100)}%` }}
+                style={{
+                  width: `${Math.min(100, ((currentPoint.wind_speed_10m as number) / 30) * 100)}%`,
+                }}
               />
             </div>
           </div>
