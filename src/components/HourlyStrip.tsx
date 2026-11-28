@@ -85,7 +85,7 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
         {windows.worstWindow && (
           <div className="flex items-center gap-space-sm bg-error-container/30 border border-error-container p-3 rounded-xl">
             <div className="w-9 h-9 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[20px]">block</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">block</span>
             </div>
             <div className="flex flex-col">
               <span className="font-label-sm text-label-sm text-error font-bold uppercase tracking-wider">
@@ -114,7 +114,7 @@ export const HourlyStrip: React.FC<HourlyStripProps> = ({ points, windows }) => 
                   : 'bg-surface-container text-outline'
               }`}
             >
-              <span className="material-symbols-outlined text-[20px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                 {windows.canVentilateToday ? 'air' : 'lock'}
               </span>
             </div>

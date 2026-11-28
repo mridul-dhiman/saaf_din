@@ -68,7 +68,7 @@ export const Shell: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <span className="material-symbols-outlined text-outline text-[18px] group-hover:text-primary transition-colors">
+              <span aria-hidden="true" className="material-symbols-outlined text-outline text-[18px] group-hover:text-primary transition-colors">
                 near_me
               </span>
             </NavLink>
@@ -88,7 +88,7 @@ export const Shell: React.FC = () => {
                   }`
                 }
               >
-                <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{item.icon}</span>
                 <span>{item.label}</span>
               </NavLink>
             ))}
@@ -114,7 +114,7 @@ export const Shell: React.FC = () => {
                 </span>
               </div>
             </div>
-            <span className="material-symbols-outlined text-outline text-[18px]">unfold_more</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-outline text-[18px]">unfold_more</span>
           </NavLink>
         </div>
       </aside>
@@ -124,7 +124,7 @@ export const Shell: React.FC = () => {
       <header className="hidden lg:flex fixed top-0 left-[260px] right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 items-center justify-between px-space-lg border-b border-surface-container">
         <div className="flex items-center gap-space-md">
           <div className="flex items-center gap-space-xs text-on-surface-variant">
-            <span className="material-symbols-outlined text-[18px] text-secondary">calendar_today</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary">calendar_today</span>
             <span className="font-label-md text-label-md text-on-surface font-semibold">{todayFormatted}</span>
             <span className="text-outline-variant font-label-md">·</span>
             <span className="font-label-md text-label-md text-on-surface-variant">
@@ -138,6 +138,8 @@ export const Shell: React.FC = () => {
           <div className="flex items-center bg-surface-container-low rounded-full p-0.5 border border-surface-container text-[12px] font-bold">
             <button
               type="button"
+              aria-label="English"
+              aria-pressed={language === 'en'}
               onClick={() => setLanguage('en')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
                 language === 'en' ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:text-on-surface'
@@ -147,6 +149,8 @@ export const Shell: React.FC = () => {
             </button>
             <button
               type="button"
+              aria-label="हिन्दी (Hindi)"
+              aria-pressed={language === 'hi'}
               onClick={() => setLanguage('hi')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
                 language === 'hi' ? 'bg-primary text-on-primary shadow-xs' : 'text-on-surface-variant hover:text-on-surface'
@@ -158,7 +162,7 @@ export const Shell: React.FC = () => {
 
           {/* Disclaimer badge */}
           <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-[11px]">
-            <span className="material-symbols-outlined text-[14px] text-outline">info</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-outline">info</span>
             <span>{t.disclaimer}</span>
           </div>
 
@@ -186,7 +190,9 @@ export const Shell: React.FC = () => {
             <div className="flex items-center bg-surface-container-low rounded-full p-0.5 border border-surface-container text-[11px] font-bold">
               <button
                 type="button"
-                onClick={() => setLanguage('en')}
+                aria-label="English"
+              aria-pressed={language === 'en'}
+              onClick={() => setLanguage('en')}
                 className={`px-2 py-0.5 rounded-full transition-colors ${
                   language === 'en' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                 }`}
@@ -195,7 +201,9 @@ export const Shell: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setLanguage('hi')}
+                aria-label="हिन्दी (Hindi)"
+              aria-pressed={language === 'hi'}
+              onClick={() => setLanguage('hi')}
                 className={`px-2 py-0.5 rounded-full transition-colors ${
                   language === 'hi' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
                 }`}
@@ -208,7 +216,7 @@ export const Shell: React.FC = () => {
               to="/onboarding"
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-label-sm border border-surface-container"
             >
-              <span className="material-symbols-outlined text-[14px] text-secondary">near_me</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-secondary">near_me</span>
               <span className="truncate max-w-[90px] font-semibold">{profile.location.name}</span>
             </NavLink>
 
@@ -251,7 +259,7 @@ export const Shell: React.FC = () => {
                       : 'text-on-surface-variant hover:text-on-surface font-medium'
                   }`}
                 >
-                  <span
+                  <span aria-hidden="true"
                     className={`material-symbols-outlined text-[22px] mb-0.5 ${
                       isActive ? 'text-primary' : 'text-outline'
                     }`}

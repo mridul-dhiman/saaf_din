@@ -235,7 +235,7 @@ export const AssistantPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm border border-surface-container flex items-center justify-between">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold">
-            <span className="material-symbols-outlined text-[24px]">forum</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">forum</span>
           </div>
           <div className="flex flex-col">
             <h1 className="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">
@@ -338,7 +338,7 @@ export const AssistantPage: React.FC = () => {
                           : 'bg-primary text-on-primary hover:bg-primary-container cursor-pointer'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-[14px]">
+                      <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
                         {msg.recommendedAction.added ? 'check' : 'add'}
                       </span>
                       <span>
@@ -375,6 +375,7 @@ export const AssistantPage: React.FC = () => {
       >
         <input
           type="text"
+          aria-label={profile.language === 'hi' ? 'सहायक से प्रश्न पूछें' : 'Ask the assistant'}
           value={inputQuery}
           onChange={(e) => setInputQuery(e.target.value)}
           placeholder={
@@ -391,13 +392,13 @@ export const AssistantPage: React.FC = () => {
           className="px-5 py-3 rounded-2xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors shadow-sm disabled:opacity-50 flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
           <span>{profile.language === 'hi' ? 'भेजें' : 'Send'}</span>
-          <span className="material-symbols-outlined text-[18px]">send</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">send</span>
         </button>
       </form>
 
       {/* Non-Medical Disclaimer */}
       <div className="flex items-center justify-center gap-1.5 text-outline text-[11px] text-center">
-        <span className="material-symbols-outlined text-[14px]">info</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[14px]">info</span>
         <span>
           {profile.language === 'hi'
             ? 'साफदिन वायुमंडलीय जोखिम मूल्यांकन प्रदान करता है। व्यक्तिगत चिकित्सीय सलाह के लिए डॉक्टर से परामर्श लें।'

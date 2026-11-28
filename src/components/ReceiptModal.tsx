@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { useEscapeKey } from './useEscapeKey';
 import { Link } from 'react-router-dom';
 import { EnrichedAction } from '../lib/impact/rulePlanner';
 import { ImpactReceipt } from './ImpactReceipt';
@@ -19,6 +20,8 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
+  const titleId = useId();
+  useEscapeKey(onClose);
   if (!action && !formulaOnly) return null;
 
   const isFormulaOnly = formulaOnly || !action;
@@ -26,14 +29,18 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-sm animate-fade-in">
-      <div className="bg-surface-container-lowest rounded-2xl max-w-xl w-full p-space-md lg:p-space-lg shadow-2xl border border-surface-container flex flex-col gap-space-md max-h-[90vh] overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-surface-container-lowest rounded-2xl max-w-xl w-full p-space-md lg:p-space-lg shadow-2xl border border-surface-container flex flex-col gap-space-md max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between gap-space-sm border-b border-surface-container pb-space-sm">
           <div className="flex flex-col">
             <span className="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider">
               {isFormulaOnly ? t.receipt.methodologyFormulas : t.receipt.impactReceiptTitle}
             </span>
-            <h3 className="font-headline-sm text-[18px] text-on-surface font-bold mt-0.5">
+            <h3 id={titleId} className="font-headline-sm text-[18px] text-on-surface font-bold mt-0.5">
               {isFormulaOnly ? (title || t.receipt.howWeCalculateImpact) : action?.title}
             </h3>
             {!isFormulaOnly && action && action.start && action.end && (
@@ -43,11 +50,12 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label={t.common.close}
             className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 
@@ -137,19 +145,19 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
           className="flex items-center justify-between p-3 rounded-xl bg-secondary-container/30 hover:bg-secondary-container/50 border border-secondary/20 text-secondary transition-colors group cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px]">menu_book</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">menu_book</span>
             <span className="font-label-md text-label-md font-bold">
               {t.receipt.readCompleteMethodology}
             </span>
           </div>
-          <span className="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">
+          <span aria-hidden="true" className="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">
             arrow_forward
           </span>
         </Link>
 
         {/* Disclaimer */}
         <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-high/60 text-outline text-[11px]">
-          <span className="material-symbols-outlined text-[16px] text-secondary shrink-0">
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-secondary shrink-0">
             info
           </span>
           <span>

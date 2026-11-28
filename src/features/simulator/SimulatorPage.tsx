@@ -45,7 +45,7 @@ export const SimulatorPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-2xl p-space-md lg:p-space-lg shadow-sm border border-surface-container flex flex-col gap-space-sm">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">tune</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">tune</span>
           </div>
           <div className="flex flex-col">
             <h1 className="font-headline-md text-headline-sm lg:text-headline-md text-on-surface font-bold">
@@ -274,7 +274,7 @@ export const SimulatorPage: React.FC = () => {
       <div className="bg-primary text-on-primary rounded-2xl p-space-md lg:p-space-lg shadow-xl flex flex-col md:flex-row items-center justify-between gap-space-md">
         <div className="flex items-start gap-space-sm">
           <div className="w-11 h-11 rounded-xl bg-primary-container text-secondary-fixed flex items-center justify-center shrink-0 mt-0.5">
-            <span className="material-symbols-outlined text-[24px]">insights</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">insights</span>
           </div>
           <div className="flex flex-col">
             <span className="font-label-md text-label-md text-primary-fixed uppercase tracking-wider font-semibold">
@@ -296,7 +296,7 @@ export const SimulatorPage: React.FC = () => {
                 : 'bg-surface-container-lowest text-primary hover:bg-surface-container'
             }`}
           >
-            <span className="material-symbols-outlined text-[18px]">
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
               {addedToPlan ? 'check' : 'add_circle'}
             </span>
             <span>{addedToPlan ? t.simulator.addedToPlan : t.simulator.addToPlan}</span>
@@ -311,7 +311,7 @@ export const SimulatorPage: React.FC = () => {
           onClick={() => setShowFormulaModal(true)}
           className="flex items-center gap-1 text-secondary hover:underline font-semibold cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[16px]">help_outline</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">help_outline</span>
           <span>{t.simulator.howCalculatedLink}</span>
         </button>
         <span>{t.simulator.screeningModelTag}</span>

@@ -39,7 +39,7 @@ export const StatPill: React.FC<StatPillProps> = ({
 }) => {
   const content = (
     <>
-      {icon && <span className="material-symbols-outlined text-[14px] shrink-0">{icon}</span>}
+      {icon && <span aria-hidden="true" className="material-symbols-outlined text-[14px] shrink-0">{icon}</span>}
       <span className="font-bold">
         {value}
         {unit ? ` ${unit}` : ''}

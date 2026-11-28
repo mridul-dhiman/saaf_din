@@ -239,7 +239,7 @@ export const TodayPage: React.FC = () => {
       {error && !forecast && (
         <div className="bg-error-container/30 border border-error rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-sm items-start">
           <div className="flex items-center gap-space-sm text-error">
-            <span className="material-symbols-outlined text-[24px]">error</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">error</span>
             <span className="font-headline-sm text-headline-sm font-semibold">{t.today.forecastUnavailable}</span>
           </div>
           <p className="font-body-md text-body-md text-on-surface">{error}</p>
@@ -275,7 +275,7 @@ export const TodayPage: React.FC = () => {
             <div className="lg:col-span-8 flex flex-col gap-space-md">
               <div className="flex items-center justify-between">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[24px]">checklist</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px]">checklist</span>
                   <h2 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
                     {t.today.title}
                   </h2>
@@ -287,7 +287,7 @@ export const TodayPage: React.FC = () => {
                     }
                     aria-live="polite"
                   >
-                    <span className={`material-symbols-outlined text-[14px] ${planSource === 'pending' ? 'animate-spin' : ''}`}>
+                    <span aria-hidden="true" className={`material-symbols-outlined text-[14px] ${planSource === 'pending' ? 'animate-spin' : ''}`}>
                       {planSource === 'gemini' ? 'auto_awesome' : planSource === 'pending' ? 'progress_activity' : 'rule'}
                     </span>
                     {planSource === 'gemini'
@@ -324,6 +324,7 @@ export const TodayPage: React.FC = () => {
                       {/* Checkbox */}
                       <input
                         type="checkbox"
+                        aria-label={`Mark done: ${act.title}`}
                         checked={act.completed}
                         onChange={() => handleToggleAction(act.id)}
                         className="w-5 h-5 mt-1 rounded text-primary accent-primary cursor-pointer shrink-0"
@@ -396,7 +397,7 @@ export const TodayPage: React.FC = () => {
               <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm border border-surface-container flex flex-col gap-space-md">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-secondary text-[20px]">eco</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[20px]">eco</span>
                     <span className="font-headline-sm text-headline-sm text-on-surface font-semibold">
                       {t.today.todaysImpact}
                     </span>
@@ -495,7 +496,7 @@ export const TodayPage: React.FC = () => {
                   onClick={() => setShowShareModal(true)}
                   className="w-full mt-1 py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors border border-surface-container"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-secondary">share</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-secondary">share</span>
                   <span>{t.today.shareCard}</span>
                 </button>
               </div>
@@ -563,7 +564,7 @@ export const TodayPage: React.FC = () => {
                 to="/assistant"
                 className="w-full bg-primary text-on-primary py-3 px-space-md rounded-xl font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-sm font-semibold"
               >
-                <span className="material-symbols-outlined text-[20px]">forum</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">forum</span>
                 <span>{t.today.consultAssistant}</span>
               </NavLink>
             </div>

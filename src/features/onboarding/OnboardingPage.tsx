@@ -223,7 +223,7 @@ export const OnboardingPage: React.FC = () => {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-space-sm">
             <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold">
-              <span className="material-symbols-outlined text-[24px]">home</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">home</span>
             </div>
             <div className="flex flex-col">
               <h1 className="font-headline-md text-headline-sm lg:text-headline-md text-on-surface font-bold">
@@ -239,7 +239,7 @@ export const OnboardingPage: React.FC = () => {
             onClick={handleLoadDemo}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container/20 text-on-secondary-container hover:bg-secondary-container/30 transition-colors font-label-md text-label-md font-semibold cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px] text-secondary">magic_button</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-secondary">magic_button</span>
             <span>{t.common.tryDemo}</span>
           </button>
         </div>
@@ -291,7 +291,7 @@ export const OnboardingPage: React.FC = () => {
           {/* Search Input & GPS button */}
           <div className="flex flex-col gap-2 relative">
             <div className="relative flex items-center">
-              <span className="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">
+              <span aria-hidden="true" className="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">
                 search
               </span>
               <input
@@ -307,7 +307,7 @@ export const OnboardingPage: React.FC = () => {
                 className="absolute right-2 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors text-label-sm font-semibold flex items-center gap-1 cursor-pointer"
                 title="Use my current GPS location"
               >
-                <span className="material-symbols-outlined text-[16px] text-primary">my_location</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">my_location</span>
                 <span>{t.onboarding.gpsButton}</span>
               </button>
             </div>
@@ -366,7 +366,7 @@ export const OnboardingPage: React.FC = () => {
           <div className="rounded-xl bg-surface-container-low p-space-md flex items-center justify-between border border-surface-container">
             <div className="flex items-center gap-space-sm">
               <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
-                <span className="material-symbols-outlined text-[22px]">location_on</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[22px]">location_on</span>
               </div>
               <div className="flex flex-col">
                 <span className="font-headline-sm text-[16px] text-on-surface font-bold">
@@ -403,7 +403,7 @@ export const OnboardingPage: React.FC = () => {
               className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm"
             >
               <span>{t.common.continue}</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
           </div>
         </div>
@@ -453,7 +453,7 @@ export const OnboardingPage: React.FC = () => {
                     </div>
                     {member.routine && (
                       <div className="flex items-center gap-1 mt-1 text-[11px] text-on-surface-variant font-medium">
-                        <span className="material-symbols-outlined text-[13px] text-primary">schedule</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-[13px] text-primary">schedule</span>
                         <span>{member.routine.label} ({member.routine.start}–{member.routine.end}{member.routine.outdoors ? ', Outdoors' : ''})</span>
                       </div>
                     )}
@@ -466,7 +466,7 @@ export const OnboardingPage: React.FC = () => {
                   aria-label={`Remove ${member.name}`}
                   className="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[18px]">delete</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">delete</span>
                 </button>
               </div>
             ))}
@@ -619,7 +619,7 @@ export const OnboardingPage: React.FC = () => {
               className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
             >
               <span>{t.common.continue}</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
           </div>
         </div>
@@ -874,7 +874,7 @@ export const OnboardingPage: React.FC = () => {
               className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
             >
               <span>{t.onboarding.saveAndPlan}</span>
-              <span className="material-symbols-outlined text-[18px]">check_circle</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">check_circle</span>
             </button>
           </div>
         </div>
@@ -882,7 +882,7 @@ export const OnboardingPage: React.FC = () => {
 
       {/* Privacy and Medical Disclaimer footer */}
       <div className="flex items-center gap-2 text-outline text-[12px] px-2">
-        <span className="material-symbols-outlined text-[16px]">info</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">info</span>
         <span>
           Profile is stored in your private Firebase document and cached in your browser. SaafDin provides screening guidance and does not replace medical advice.
         </span>

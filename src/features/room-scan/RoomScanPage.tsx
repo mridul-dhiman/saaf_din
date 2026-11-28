@@ -122,7 +122,7 @@ export const RoomScanPage: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-2xl p-space-md lg:p-space-lg shadow-sm border border-surface-container flex flex-col gap-space-sm">
         <div className="flex items-center gap-space-sm">
           <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[24px]">document_scanner</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">document_scanner</span>
           </div>
           <div className="flex flex-col">
             <h1 className="font-headline-md text-headline-sm lg:text-headline-md text-on-surface font-bold">
@@ -139,7 +139,7 @@ export const RoomScanPage: React.FC = () => {
       {stage === 'upload' && (
         <div className="bg-surface-container-lowest rounded-2xl p-space-lg lg:p-space-xl shadow-sm border border-surface-container flex flex-col items-center justify-center text-center gap-space-md min-h-[400px]">
           <div className="w-16 h-16 rounded-2xl bg-surface-container flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[36px]">photo_camera</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[36px]">photo_camera</span>
           </div>
 
           <div className="flex flex-col gap-1 max-w-md">
@@ -153,7 +153,7 @@ export const RoomScanPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
             <label className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors cursor-pointer shadow-sm flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px]">upload</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">upload</span>
               <span>{t.roomScan.uploadImage}</span>
               <input
                 type="file"
@@ -172,7 +172,7 @@ export const RoomScanPage: React.FC = () => {
               onClick={handleUseSample}
               className="px-4 py-2.5 rounded-xl border border-surface-container bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px] text-secondary">image</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary">image</span>
               <span>{t.roomScan.sampleDemoScan}</span>
             </button>
           </div>
@@ -188,7 +188,7 @@ export const RoomScanPage: React.FC = () => {
         <div className="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-surface-container flex flex-col items-center justify-center text-center gap-space-md min-h-[420px]">
           <div className="relative w-16 h-16 flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border-4 border-primary/20 border-t-primary animate-spin"></div>
-            <span className="material-symbols-outlined text-[28px] text-primary">radar</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[28px] text-primary">radar</span>
           </div>
 
           <div className="flex flex-col gap-1">
@@ -206,7 +206,7 @@ export const RoomScanPage: React.FC = () => {
       {stage === 'error' && (
         <div className="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm border border-error/30 flex flex-col items-center justify-center text-center gap-space-md min-h-[400px]">
           <div className="w-16 h-16 rounded-2xl bg-error-container text-error flex items-center justify-center">
-            <span className="material-symbols-outlined text-[36px]">error_outline</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[36px]">error_outline</span>
           </div>
 
           <div className="flex flex-col gap-1 max-w-md">
@@ -225,7 +225,7 @@ export const RoomScanPage: React.FC = () => {
                 onClick={() => runAudit(lastUploadedBase64)}
                 className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-colors cursor-pointer shadow-sm flex items-center gap-2"
               >
-                <span className="material-symbols-outlined text-[18px]">refresh</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">refresh</span>
                 <span>{t.roomScan.retryAnalysis}</span>
               </button>
             )}

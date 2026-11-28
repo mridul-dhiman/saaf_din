@@ -96,7 +96,7 @@ export const AqiBanner: React.FC<AqiBannerProps> = ({
         {/* Plain Language Situational Digest */}
         <div className="lg:col-span-7 bg-surface-container-low rounded-xl p-space-md flex items-start gap-space-sm border border-surface-container/60">
           <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-            <span className="material-symbols-outlined text-[20px]">air</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">air</span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="font-label-sm text-label-sm uppercase tracking-wide text-on-surface-variant font-bold">
