@@ -79,14 +79,16 @@ export function validatePlan(data: any, profile: Profile): PlanValidationResult 
 
     // 2. Member ID: must be null or an existing member ID (fail on unknown memberId)
     let memberId: string | null = null;
-    if (item.memberId !== undefined && item.memberId !== null && item.memberId !== '') {
-      if (typeof item.memberId !== 'string' || !validMemberIds.has(item.memberId)) {
+    // The schema has no nullable string, so Gemini sometimes writes the text "null" for household-wide actions
+    const rawMemberId = item.memberId === 'null' ? null : item.memberId;
+    if (rawMemberId !== undefined && rawMemberId !== null && rawMemberId !== '') {
+      if (typeof rawMemberId !== 'string' || !validMemberIds.has(rawMemberId)) {
         return {
           success: false,
-          error: `Unknown memberId "${item.memberId}" at index ${i}. Must match an ID from household profile or be null`,
+          error: `Unknown memberId "${rawMemberId}" at index ${i}. Must match an ID from household profile or be null`,
         };
       }
-      memberId = item.memberId;
+      memberId = rawMemberId;
     }
 
     // 3. Start & End times

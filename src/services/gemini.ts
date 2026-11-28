@@ -285,7 +285,8 @@ CRITICAL RULES:
 - Category must be one of: leak, airflow, source, filtration.
 - Impact must be one of: high, medium, low.
 - Cost must be one of: free, low, medium.
-- Point coordinates x and y must be normalized fractions between 0.0 and 1.0 locating the feature on the image.`,
+- Point coordinates x and y must be normalized fractions between 0.0 and 1.0 locating the feature on the image.
+- If the photo is not the interior of a room (for example a person, an animal, food, an object close-up or an outdoor scene), return an empty array. Do not invent findings.`,
       });
 
       const promptParts: any[] = [
@@ -303,6 +304,12 @@ CRITICAL RULES:
       const response = await model.generateContent(promptParts);
       const text = response.response.text();
       const parsed = JSON.parse(text);
+
+      // An empty list is a legitimate answer (nothing room-like in the photo): show
+      // "inconclusive" rather than retrying, which tends to produce invented findings.
+      if (Array.isArray(parsed) && parsed.length === 0) {
+        return null;
+      }
 
       const validated = validateRoomFindings(parsed);
       if (validated && validated.length > 0) {
@@ -336,7 +343,7 @@ const assistantReplySchema = Schema.object({
         end: Schema.string(),
         memberId: Schema.string(),
       },
-      optionalProperties: ['memberId', 'start', 'end', 'title', 'type'],
+      optionalProperties: ['memberId'],
     }),
   },
   optionalProperties: ['recommendedAction'],

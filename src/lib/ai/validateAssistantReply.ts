@@ -55,9 +55,10 @@ export function validateAssistantReply(
     if (rawAct.type && ALLOWED_ACTION_TYPES.includes(rawAct.type)) {
       const type = rawAct.type as ActionType;
 
-      // Title
-      const title = typeof rawAct.title === 'string' ? rawAct.title.trim() : 'Recommended Routine Action';
-      if (containsQuantity(title)) {
+      // Title and times must come from the model. Without them there is no real action
+      // (and no real window to compute impact for), so drop the card but keep the reply.
+      const title = typeof rawAct.title === 'string' ? rawAct.title.trim() : '';
+      if (title && containsQuantity(title)) {
         return null;
       }
 
@@ -70,17 +71,18 @@ export function validateAssistantReply(
         }
       }
 
-      // Start & End
-      const start = typeof rawAct.start === 'string' && TIME_REGEX.test(rawAct.start) ? rawAct.start : '10:00';
-      const end = typeof rawAct.end === 'string' && TIME_REGEX.test(rawAct.end) ? rawAct.end : '12:00';
+      const start = typeof rawAct.start === 'string' && TIME_REGEX.test(rawAct.start) ? rawAct.start : null;
+      const end = typeof rawAct.end === 'string' && TIME_REGEX.test(rawAct.end) ? rawAct.end : null;
 
-      recommendedAction = {
-        type,
-        title,
-        start,
-        end,
-        memberId,
-      };
+      if (title && start && end && end > start) {
+        recommendedAction = {
+          type,
+          title,
+          start,
+          end,
+          memberId,
+        };
+      }
     }
   }
 
