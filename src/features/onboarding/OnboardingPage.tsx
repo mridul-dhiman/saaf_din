@@ -535,8 +535,9 @@ export const OnboardingPage: React.FC = () => {
               {hasRoutine && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-surface-container-lowest rounded-xl border border-surface-container">
                   <div className="sm:col-span-2">
-                    <label className="text-[11px] text-outline">Routine Description</label>
+                    <label htmlFor="onb-routine-description" className="text-[11px] text-outline">Routine Description</label>
                     <input
+                      id="onb-routine-description"
                       type="text"
                       placeholder="e.g. Morning park walk"
                       value={newMemberRoutineLabel}
@@ -545,8 +546,9 @@ export const OnboardingPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-outline">Start Time</label>
+                    <label htmlFor="onb-start-time" className="text-[11px] text-outline">Start Time</label>
                     <input
+                      id="onb-start-time"
                       type="time"
                       value={newMemberRoutineStart}
                       onChange={(e) => setNewMemberRoutineStart(e.target.value)}
@@ -554,8 +556,9 @@ export const OnboardingPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-outline">End Time</label>
+                    <label htmlFor="onb-end-time" className="text-[11px] text-outline">End Time</label>
                     <input
+                      id="onb-end-time"
                       type="time"
                       value={newMemberRoutineEnd}
                       onChange={(e) => setNewMemberRoutineEnd(e.target.value)}
@@ -574,8 +577,9 @@ export const OnboardingPage: React.FC = () => {
                     </label>
                   </div>
                   <div>
-                    <label className="text-[11px] text-outline">Physical Intensity</label>
+                    <label htmlFor="onb-physical-intensity" className="text-[11px] text-outline">Physical Intensity</label>
                     <select
+                      id="onb-physical-intensity"
                       value={newMemberRoutineIntensity}
                       onChange={(e) => setNewMemberRoutineIntensity(e.target.value as Intensity)}
                       className="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
@@ -640,8 +644,9 @@ export const OnboardingPage: React.FC = () => {
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
               <div className="flex flex-col gap-1">
-                <label className="text-[12px] text-on-surface-variant font-medium">Commute Mode</label>
+                <label htmlFor="onb-commute-mode" className="text-[12px] text-on-surface-variant font-medium">Commute Mode</label>
                 <select
+                  id="onb-commute-mode"
                   value={commuteMode}
                   onChange={(e) => setCommuteMode(e.target.value as TravelMode)}
                   className="px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
@@ -660,8 +665,9 @@ export const OnboardingPage: React.FC = () => {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[12px] text-on-surface-variant font-medium">One-Way Distance (km)</label>
+                <label htmlFor="onb-one-way-distance-km" className="text-[12px] text-on-surface-variant font-medium">One-Way Distance (km)</label>
                 <input
+                  id="onb-one-way-distance-km"
                   type="number"
                   min="1"
                   max="100"
@@ -672,8 +678,9 @@ export const OnboardingPage: React.FC = () => {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[12px] text-on-surface-variant font-medium">Morning Departure</label>
+                <label htmlFor="onb-morning-departure" className="text-[12px] text-on-surface-variant font-medium">Morning Departure</label>
                 <input
+                  id="onb-morning-departure"
                   type="time"
                   value={departs}
                   onChange={(e) => setDeparts(e.target.value)}
@@ -682,8 +689,9 @@ export const OnboardingPage: React.FC = () => {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[12px] text-on-surface-variant font-medium">Evening Return</label>
+                <label htmlFor="onb-evening-return" className="text-[12px] text-on-surface-variant font-medium">Evening Return</label>
                 <input
+                  id="onb-evening-return"
                   type="time"
                   value={returns}
                   onChange={(e) => setReturns(e.target.value)}
@@ -700,8 +708,9 @@ export const OnboardingPage: React.FC = () => {
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
               <div className="flex flex-col gap-1 sm:col-span-2">
-                <label className="text-[12px] text-on-surface-variant font-medium">Primary Cooking Fuel</label>
+                <label htmlFor="onb-primary-cooking-fuel" className="text-[12px] text-on-surface-variant font-medium">Primary Cooking Fuel</label>
                 <select
+                  id="onb-primary-cooking-fuel"
                   value={cookingFuel}
                   onChange={(e) => setCookingFuel(e.target.value as CookingFuel)}
                   className="px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
@@ -744,7 +753,7 @@ export const OnboardingPage: React.FC = () => {
 
             {/* Cooking Times Ranges */}
             <div className="flex flex-col gap-2 pt-2 border-t border-surface-container">
-              <label className="text-[12px] text-on-surface-variant font-medium">
+              <label htmlFor="onb-daily-cooking-hours-used-to-schedule-kit" className="text-[12px] text-on-surface-variant font-medium">
                 Daily Cooking Hours (used to schedule kitchen ventilation)
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
@@ -752,7 +761,9 @@ export const OnboardingPage: React.FC = () => {
                   <span className="text-[11px] font-bold text-on-surface">Morning / Midday Cooking</span>
                   <div className="flex items-center gap-2">
                     <input
+                      id="onb-daily-cooking-hours-used-to-schedule-kit"
                       type="time"
+                      aria-label="Morning cooking start time"
                       value={cookingTimes[0]?.start || '07:30'}
                       onChange={(e) => {
                         const next = [...cookingTimes];
@@ -764,6 +775,7 @@ export const OnboardingPage: React.FC = () => {
                     <span className="text-outline text-[12px]">to</span>
                     <input
                       type="time"
+                      aria-label="Morning cooking end time"
                       value={cookingTimes[0]?.end || '08:30'}
                       onChange={(e) => {
                         const next = [...cookingTimes];
@@ -780,6 +792,7 @@ export const OnboardingPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <input
                       type="time"
+                      aria-label="Evening cooking start time"
                       value={cookingTimes[1]?.start || '19:30'}
                       onChange={(e) => {
                         const next = [...cookingTimes];
@@ -791,6 +804,7 @@ export const OnboardingPage: React.FC = () => {
                     <span className="text-outline text-[12px]">to</span>
                     <input
                       type="time"
+                      aria-label="Evening cooking end time"
                       value={cookingTimes[1]?.end || '20:30'}
                       onChange={(e) => {
                         const next = [...cookingTimes];
@@ -819,8 +833,9 @@ export const OnboardingPage: React.FC = () => {
               {hasSchoolRun && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-surface-container-low rounded-xl border border-surface-container">
                   <div>
-                    <label className="text-[11px] text-outline">Drop-off Time</label>
+                    <label htmlFor="onb-drop-off-time" className="text-[11px] text-outline">Drop-off Time</label>
                     <input
+                      id="onb-drop-off-time"
                       type="time"
                       value={schoolRunTime}
                       onChange={(e) => setSchoolRunTime(e.target.value)}
@@ -828,8 +843,9 @@ export const OnboardingPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-outline">One-Way Distance (km)</label>
+                    <label htmlFor="onb-one-way-distance-km-2" className="text-[11px] text-outline">One-Way Distance (km)</label>
                     <input
+                      id="onb-one-way-distance-km-2"
                       type="number"
                       min="1"
                       max="50"

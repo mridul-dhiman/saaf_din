@@ -61,10 +61,11 @@ export const SimulatorPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-space-sm pt-4 border-t border-surface-container">
           {/* Selector 1: Activity */}
           <div className="flex flex-col gap-1">
-            <label className="font-label-sm text-[11px] text-on-surface-variant uppercase font-bold tracking-wider">
+            <label htmlFor="sim-1-routine-activity" className="font-label-sm text-[11px] text-on-surface-variant uppercase font-bold tracking-wider">
               1. Routine Activity
             </label>
             <select
+              id="sim-1-routine-activity"
               value={activity}
               onChange={(e) => setActivity(e.target.value as ScenarioActivity)}
               className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-surface-container text-on-surface font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
@@ -78,7 +79,7 @@ export const SimulatorPage: React.FC = () => {
           {/* Selector 2: Time Slot */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <label className="font-label-sm text-[11px] text-on-surface-variant uppercase font-bold tracking-wider">
+              <label htmlFor="sim-2-time-of-day" className="font-label-sm text-[11px] text-on-surface-variant uppercase font-bold tracking-wider">
                 2. Time of Day
               </label>
               <span className="text-[11px] text-outline font-medium">
@@ -86,6 +87,7 @@ export const SimulatorPage: React.FC = () => {
               </span>
             </div>
             <select
+              id="sim-2-time-of-day"
               value={timeSlot}
               onChange={(e) => setTimeSlot(e.target.value)}
               className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-surface-container text-on-surface font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
@@ -98,10 +100,11 @@ export const SimulatorPage: React.FC = () => {
 
           {/* Selector 3: Family Member */}
           <div className="flex flex-col gap-1">
-            <label className="font-label-sm text-[11px] text-on-surface-variant uppercase font-bold tracking-wider">
+            <label htmlFor="sim-3-family-member" className="font-label-sm text-[11px] text-on-surface-variant uppercase font-bold tracking-wider">
               3. Family Member
             </label>
             <select
+              id="sim-3-family-member"
               value={selectedMemberId}
               onChange={(e) => setSelectedMemberId(e.target.value)}
               className="px-3 py-2.5 rounded-xl bg-surface-container-low border border-surface-container text-on-surface font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"

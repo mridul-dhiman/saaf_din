@@ -259,8 +259,11 @@ export const RoomScanPage: React.FC = () => {
                 {findings.map((finding) => {
                   const isHighlighted = activeHighlightId === finding.id;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={finding.id}
+                      aria-label={`Finding ${finding.number}: ${finding.title}`}
+                      aria-pressed={isHighlighted}
                       style={{
                         top: `${finding.point.y * 100}%`,
                         left: `${finding.point.x * 100}%`,
@@ -268,27 +271,29 @@ export const RoomScanPage: React.FC = () => {
                       onClick={() => setActiveHighlightId(finding.id)}
                       onMouseEnter={() => setActiveHighlightId(finding.id)}
                       onMouseLeave={() => setActiveHighlightId(null)}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-20 group/marker"
+                      onFocus={() => setActiveHighlightId(finding.id)}
+                      onBlur={() => setActiveHighlightId(null)}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-20 group/marker rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span className="absolute -inset-2 rounded-full bg-error/30 animate-ping"></span>
-                      <div
+                      <span
                         className={`relative flex items-center justify-center w-8 h-8 rounded-full font-bold text-label-md shadow-lg ring-4 ring-white/70 transition-transform ${
                           isHighlighted ? 'scale-125 bg-primary text-on-primary' : 'bg-error text-white'
                         }`}
                       >
                         {finding.number}
-                      </div>
+                      </span>
 
                       {/* Tooltip on hover */}
-                      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden group-hover/marker:flex flex-col bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap z-30 pointer-events-none border border-surface-container">
+                      <span aria-hidden="true" className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden group-hover/marker:flex group-focus-visible/marker:flex flex-col bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap z-30 pointer-events-none border border-surface-container">
                         <span className="font-label-sm text-[10px] text-error uppercase font-bold">
                           {finding.category}
                         </span>
                         <span className="font-body-sm text-[12px] font-semibold text-on-surface">
                           {finding.title}
                         </span>
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
