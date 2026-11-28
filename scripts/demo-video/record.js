@@ -315,12 +315,15 @@ const gemini = { ok: 0, fail: 0, lastStatus: null };
   await smoothScrollTo(page.getByText('Action Plan for Today').first(), 'start');
   await caption('Step 7 · Re-plan', 'Changing a habit changes the input, so the plan is <b>regenerated</b>…');
   const badge2 = page.getByText(/Planned by Gemini|Rule-based plan · Gemini unavailable/).first();
-  await waitFast(() => badge2.waitFor({ timeout: 90000 }));
+  await waitFast(async () => {
+    await page.getByText('Asking Gemini…').first().waitFor({ timeout: 6000 }).catch(() => {});
+    await badge2.waitFor({ timeout: 90000 });
+  });
   await sleep(1500);
   const metroLine = page.getByText(/Metro/i).first();
   if (await metroLine.count()) await moveTo(metroLine, { pause: 600 });
   if (/Planned by Gemini/.test(await badge2.innerText())) {
-    await say('This is Gemini · dynamic', 'New input → <b>new Gemini plan</b>. The commute is now planned around the Metro instead of the car.');
+    await say('This is Gemini · dynamic', 'Same family, one changed habit → a <b>freshly generated Gemini plan</b>, nothing hard-coded.');
   } else {
     await say('Re-planned', 'The plan was rebuilt for the new commute (rule-based fallback while Gemini is unavailable).');
   }
