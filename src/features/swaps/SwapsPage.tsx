@@ -1,21 +1,18 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
-import { currentForecastProvider } from '../../services/forecast';
-import { HourlyForecast } from '../../types';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { scoreAndFilterSwaps, calculateWeeklySwapTotals, ScoredSwap } from '../../lib/impact';
 import { saveSwapsToFirestore, loadSwapsFromFirestore } from '../../services/firebase';
-import { logger } from '../../services/logger';
 import { STORAGE_KEYS, readJson } from '../../services/storage';
+import { useForecast } from '../../hooks/useForecast';
 
 export type SwapCategory = 'all' | 'commute' | 'cooking' | 'puja' | 'fitness' | 'high-impact';
 
 export const SwapsPage: React.FC = () => {
   const { profile } = useProfile();
   const { t } = useLanguage();
-  const [forecast, setForecast] = useState<HourlyForecast | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { forecast, loading } = useForecast(profile.location.lat, profile.location.lon);
   const [activeCategory, setActiveCategory] = useState<SwapCategory>('all');
   // Nothing is adopted until the user adopts it, so Swaps and Today's plan agree.
   const [adoptedSwapIds, setAdoptedSwapIds] = useState<string[]>(
@@ -31,17 +28,6 @@ export const SwapsPage: React.FC = () => {
       }
     });
   }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    currentForecastProvider
-      .getHourly(profile.location.lat, profile.location.lon)
-      .then((f) => {
-        setForecast(f);
-      })
-      .catch((e) => logger.warn(e))
-      .finally(() => setLoading(false));
-  }, [profile.location.lat, profile.location.lon]);
 
   const toggleAdoptSwap = (id: string) => {
     const next = adoptedSwapIds.includes(id)

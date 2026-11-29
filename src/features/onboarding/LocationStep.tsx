@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useLanguage } from '../../i18n';
 import { currentForecastProvider, Place } from '../../services/forecast';
 import { getAqiBand } from '../../lib/aqi';
 import { logger } from '../../services/logger';
+import { useForecast } from '../../hooks/useForecast';
 
 interface LocationStepProps {
   locationName: string;
@@ -40,29 +41,12 @@ export const LocationStep: React.FC<LocationStepProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   /** The query whose search finished with no matches, if any. */
   const [noResultsFor, setNoResultsFor] = useState<string | null>(null);
-  const [previewAqi, setPreviewAqi] = useState<number | null>(null);
   // Geocoder replies can arrive out of order while typing; only the latest one counts.
   const latestSearch = useRef(0);
 
-  // Fetch AQI preview once a real place is chosen
-  useEffect(() => {
-    if (!locationConfirmed) {
-      setPreviewAqi(null);
-      return;
-    }
-    let active = true;
-    currentForecastProvider
-      .getHourly(lat, lon)
-      .then((f) => {
-        if (active && f.points.length > 0) {
-          setPreviewAqi(f.points[0].us_aqi);
-        }
-      })
-      .catch((e) => logger.warn('Preview AQI fetch failed:', e));
-    return () => {
-      active = false;
-    };
-  }, [lat, lon, locationConfirmed]);
+  // AQI preview, fetched only once a real place is chosen
+  const { forecast: preview } = useForecast(lat, lon, locationConfirmed);
+  const previewAqi = preview?.points[0]?.us_aqi ?? null;
 
   const handleSearch = async (val: string) => {
     onQueryChange(val);

@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
-import { currentForecastProvider } from '../../services/forecast';
-import { HourlyForecastPoint } from '../../types';
 import {
   computeSimulationScenario,
   buildSimulatorAction,
@@ -17,12 +15,13 @@ import {
   removeCustomPlanAction,
 } from '../../services/customPlan';
 import { ReceiptModal } from '../../components/ReceiptModal';
-import { logger } from '../../services/logger';
+import { useForecast } from '../../hooks/useForecast';
 
 export const SimulatorPage: React.FC = () => {
   const { profile } = useProfile();
   const { t } = useLanguage();
-  const [forecastPoints, setForecastPoints] = useState<HourlyForecastPoint[]>([]);
+  const { forecast } = useForecast(profile.location.lat, profile.location.lon);
+  const forecastPoints = useMemo(() => forecast?.points ?? [], [forecast]);
 
   // Selectors State
   const [activity, setActivity] = useState<ScenarioActivity>('commute');
@@ -35,15 +34,6 @@ export const SimulatorPage: React.FC = () => {
     () => new Set(loadCustomPlanActions().map((a) => a.id)),
   );
   const [showFormulaModal, setShowFormulaModal] = useState<boolean>(false);
-
-  useEffect(() => {
-    currentForecastProvider
-      .getHourly(profile.location.lat, profile.location.lon)
-      .then((f) => {
-        setForecastPoints(f.points);
-      })
-      .catch((e) => logger.warn(e));
-  }, [profile.location.lat, profile.location.lon]);
 
   // Pure Deterministic Impact Model Calculation
   const simulationResults = useMemo(() => {

@@ -1,17 +1,14 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
-import { currentForecastProvider } from '../../services/forecast';
-import { HourlyForecast } from '../../types';
-import { findBestAndWorstWindows } from '../../lib/aqi';
 import { AqiBanner } from '../../components/AqiBanner';
 import { HourlyStrip } from '../../components/HourlyStrip';
 import { EnrichedAction } from '../../lib/impact/rulePlanner';
 import { computeDailyTotals } from '../../lib/impact/dailyTotals';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { ShareCardModal } from '../../components/ShareCardModal';
-import { logger } from '../../services/logger';
+import { useForecast } from '../../hooks/useForecast';
 import { useDailyPlan } from './useDailyPlan';
 import { ActionCard } from './ActionCard';
 import { ImpactSummaryCard } from './ImpactSummaryCard';
@@ -20,9 +17,6 @@ import { FamilyCard } from './FamilyCard';
 export const TodayPage: React.FC = () => {
   const { profile } = useProfile();
   const { t } = useLanguage();
-  const [forecast, setForecast] = useState<HourlyForecast | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [selectedActionForReceipt, setSelectedActionForReceipt] = useState<EnrichedAction | null>(
     null,
@@ -30,39 +24,13 @@ export const TodayPage: React.FC = () => {
   const [showFormulaModal, setShowFormulaModal] = useState<boolean>(false);
   const [showShareModal, setShowShareModal] = useState<boolean>(false);
 
-  const { lat, lon } = profile.location;
-  const fetchForecast = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await currentForecastProvider.getHourly(lat, lon);
-      setForecast(data);
-    } catch (err: unknown) {
-      logger.error('Failed to load forecast data:', err);
-      setError(
-        (err instanceof Error && err.message) ||
-          'Could not connect to forecast service. Please try again.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [lat, lon]);
-
-  useEffect(() => {
-    fetchForecast();
-  }, [fetchForecast]);
-
-  const windowsResult = useMemo(() => {
-    if (!forecast || forecast.points.length === 0) {
-      return {
-        bestWindow: null,
-        worstWindow: null,
-        canVentilateToday: false,
-        advisory: '',
-      };
-    }
-    return findBestAndWorstWindows(forecast.points);
-  }, [forecast]);
+  const {
+    forecast,
+    windows: windowsResult,
+    loading,
+    error,
+    reload: fetchForecast,
+  } = useForecast(profile.location.lat, profile.location.lon);
 
   const { actions, planSource, toggleAction } = useDailyPlan(profile, forecast, windowsResult);
 

@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
-import { currentForecastProvider } from '../../services/forecast';
-import { HourlyForecast, ActionType, PlannedAction } from '../../types';
-import { findBestAndWorstWindows } from '../../lib/aqi';
+import { ActionType, PlannedAction } from '../../types';
 import { askAssistant } from '../../services/gemini';
 import { computeActionImpact, ActionImpactResult, makePm25Lookup } from '../../lib/impact';
 import { logger } from '../../services/logger';
 import { addCustomPlanAction } from '../../services/customPlan';
+import { useForecast } from '../../hooks/useForecast';
 
 interface RecommendedActionDisplay {
   id: string;
@@ -31,7 +30,10 @@ interface ChatMessage {
 export const AssistantPage: React.FC = () => {
   const { profile } = useProfile();
   const { language, setLanguage, t } = useLanguage();
-  const [forecast, setForecast] = useState<HourlyForecast | null>(null);
+  const { forecast, windows: windowsResult } = useForecast(
+    profile.location.lat,
+    profile.location.lon,
+  );
   const [inputQuery, setInputQuery] = useState('');
   const [isSending, setIsSending] = useState(false);
 
@@ -50,19 +52,8 @@ export const AssistantPage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    currentForecastProvider
-      .getHourly(profile.location.lat, profile.location.lon)
-      .then((f) => setForecast(f))
-      .catch((e) => logger.warn(e));
-  }, [profile.location.lat, profile.location.lon]);
-
-  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isSending]);
-
-  const windowsResult = forecast
-    ? findBestAndWorstWindows(forecast.points)
-    : { bestWindow: null, worstWindow: null, canVentilateToday: false, advisory: '' };
 
   // Profile-grounded suggested queries
   const child = profile.members.find((m) => m.ageGroup === 'child');
