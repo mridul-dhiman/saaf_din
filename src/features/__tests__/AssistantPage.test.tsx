@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { AssistantPage } from '../assistant/AssistantPage';
 import { askAssistant } from '../../services/gemini';
+import { STORAGE_KEYS, localDateKey } from '../../services/storage';
 
 vi.mock('../../services/firebase');
 vi.mock('../../services/gemini');
@@ -68,7 +69,7 @@ describe('AssistantPage', () => {
     await user.click(screen.getByRole('button', { name: /Add to my plan/ }));
 
     expect(screen.getByRole('button', { name: /Added to plan/ })).toBeDisabled();
-    const key = `saafdin_custom_plan_actions_${new Date().toISOString().slice(0, 10)}`;
+    const key = STORAGE_KEYS.customPlanActions(localDateKey());
     const saved = JSON.parse(localStorage.getItem(key)!);
     expect(saved[0]).toMatchObject({ type: 'run_purifier', start: '18:00', end: '21:00' });
   });

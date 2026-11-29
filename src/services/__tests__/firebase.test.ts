@@ -7,7 +7,6 @@ const authState: { currentUser: { uid: string } | null } = { currentUser: null }
 const signInAnonymously = vi.fn();
 const setDoc = vi.fn();
 const getDoc = vi.fn();
-const getDocs = vi.fn();
 
 vi.mock('firebase/app', () => ({
   initializeApp: vi.fn(() => ({})),
@@ -23,10 +22,8 @@ vi.mock('firebase/auth', () => ({
 vi.mock('firebase/firestore', () => ({
   initializeFirestore: vi.fn(() => ({})),
   doc: vi.fn((_db: unknown, ...path: string[]) => path.join('/')),
-  collection: vi.fn((_db: unknown, ...path: string[]) => path.join('/')),
   setDoc: (...args: unknown[]) => setDoc(...args),
   getDoc: (...args: unknown[]) => getDoc(...args),
-  getDocs: (...args: unknown[]) => getDocs(...args),
 }));
 
 const fb = await import('../firebase');
@@ -47,7 +44,6 @@ beforeEach(() => {
   signInAnonymously.mockReset();
   setDoc.mockReset();
   getDoc.mockReset();
-  getDocs.mockReset();
 });
 
 describe('anonymous auth', () => {
@@ -134,24 +130,34 @@ describe('plan persistence', () => {
 });
 
 describe('swap persistence', () => {
-  it('stores adopted swap ids locally and syncs each to Firestore', async () => {
+  it('stores adopted swap ids locally and as one list on the user document', async () => {
     authState.currentUser = { uid: 'u42' };
 
     await fb.saveSwapsToFirestore(['s1', 's2']);
 
     expect(await fb.loadSwapsFromFirestore()).toEqual(['s1', 's2']);
-    expect(setDoc).toHaveBeenCalledTimes(2);
+    expect(setDoc).toHaveBeenCalledTimes(1);
+    expect(setDoc.mock.calls[0][1]).toMatchObject({ adoptedSwaps: ['s1', 's2'] });
   });
 
-  it('loads only adopted swaps from Firestore when nothing is cached', async () => {
+  it('syncs un-adopting too, by saving the full current list', async () => {
     authState.currentUser = { uid: 'u42' };
-    getDocs.mockResolvedValueOnce({
-      forEach: (cb: (d: { id: string; data: () => { adopted: boolean } }) => void) => {
-        cb({ id: 's1', data: () => ({ adopted: true }) });
-        cb({ id: 's2', data: () => ({ adopted: false }) });
-      },
-    });
+
+    await fb.saveSwapsToFirestore(['s1', 's2']);
+    await fb.saveSwapsToFirestore(['s2']);
+
+    expect(setDoc.mock.calls.at(-1)![1]).toMatchObject({ adoptedSwaps: ['s2'] });
+  });
+
+  it('loads adopted swaps from the user document when nothing is cached, and caches them', async () => {
+    authState.currentUser = { uid: 'u42' };
+    getDoc.mockResolvedValueOnce({ exists: () => true, data: () => ({ adoptedSwaps: ['s1', 7] }) });
 
     expect(await fb.loadSwapsFromFirestore()).toEqual(['s1']);
+    expect(JSON.parse(localStorage.getItem('saafdin_adopted_swaps')!)).toEqual(['s1']);
+  });
+
+  it('returns null when no swaps are stored anywhere', async () => {
+    expect(await fb.loadSwapsFromFirestore()).toBeNull();
   });
 });

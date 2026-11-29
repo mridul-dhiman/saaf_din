@@ -1,8 +1,10 @@
 import { HourlyForecast, HourlyForecastPoint } from '../../types';
 import { ForecastProvider, Place } from './types';
 import { logger } from '../logger';
+import { STORAGE_KEYS, readJson, writeJson } from '../storage';
 
-const CACHE_PREFIX = 'saafdin_forecast_cache';
+const CACHE_PREFIX = STORAGE_KEYS.forecastCachePrefix;
+const LAST_FORECAST_KEY = `${CACHE_PREFIX}_last`;
 
 export class OpenMeteoProvider implements ForecastProvider {
   async getHourly(lat: number, lon: number): Promise<HourlyForecast> {
@@ -75,32 +77,18 @@ export class OpenMeteoProvider implements ForecastProvider {
       };
 
       // Cache the result
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(forecast));
-        localStorage.setItem(`${CACHE_PREFIX}_last`, JSON.stringify(forecast));
-      } catch (e) {
-        logger.warn('Failed to cache forecast:', e);
-      }
+      writeJson(cacheKey, forecast);
+      writeJson(LAST_FORECAST_KEY, forecast);
 
       return forecast;
     } catch (err) {
       logger.warn('Failed to fetch from Open-Meteo, attempting cache retrieval:', err);
-      // Attempt cache recovery
-      try {
-        const cached =
-          localStorage.getItem(cacheKey) || localStorage.getItem(`${CACHE_PREFIX}_last`);
-        if (cached) {
-          const parsed = JSON.parse(cached) as HourlyForecast;
-          return {
-            ...parsed,
-            source: `${parsed.source} (cached at ${parsed.updatedAt})`,
-          };
-        }
-      } catch (cacheErr) {
-        logger.warn('Cache read error:', cacheErr);
+      // Offline: fall back to this location's cache, else the last forecast fetched anywhere
+      const cached =
+        readJson<HourlyForecast>(cacheKey) ?? readJson<HourlyForecast>(LAST_FORECAST_KEY);
+      if (cached) {
+        return { ...cached, source: `${cached.source} (cached at ${cached.updatedAt})` };
       }
-
-      // If network fails and no cache exists, throw or return baseline
       throw err;
     }
   }

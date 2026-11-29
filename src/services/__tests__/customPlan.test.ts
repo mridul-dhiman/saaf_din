@@ -7,6 +7,7 @@ import {
   removeCustomPlanAction,
 } from '../customPlan';
 import type { EnrichedAction } from '../../lib/impact/rulePlanner';
+import { STORAGE_KEYS, localDateKey } from '../storage';
 
 const action = (id: string, title = 'A'): EnrichedAction => ({
   id,
@@ -26,10 +27,7 @@ beforeEach(() => localStorage.clear());
 describe('customPlan', () => {
   it('starts empty and survives corrupt storage', () => {
     expect(loadCustomPlanActions()).toEqual([]);
-    localStorage.setItem(
-      `saafdin_custom_plan_actions_${new Date().toISOString().slice(0, 10)}`,
-      '{',
-    );
+    localStorage.setItem(STORAGE_KEYS.customPlanActions(localDateKey()), '{');
     expect(loadCustomPlanActions()).toEqual([]);
   });
 

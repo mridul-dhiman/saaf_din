@@ -5,6 +5,7 @@ import { ProfileProvider } from '../context/ProfileContext';
 import { LanguageProvider } from '../i18n';
 import { DEMO_PROFILE } from '../types/demoProfile';
 import type { Profile } from '../types';
+import { STORAGE_KEYS } from '../services/storage';
 
 interface Options {
   route?: string;
@@ -24,7 +25,7 @@ export function renderWithProviders(
 ) {
   localStorage.clear();
   if (profile) {
-    localStorage.setItem('saafdin_profile', JSON.stringify(profile));
+    localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(profile));
   }
   for (const [key, value] of Object.entries(storage)) {
     localStorage.setItem(key, JSON.stringify(value));

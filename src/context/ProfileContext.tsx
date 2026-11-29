@@ -6,7 +6,7 @@ import {
   loadProfileFromFirestore,
   saveProfileToFirestore,
 } from '../services/firebase';
-import { logger } from '../services/logger';
+import { STORAGE_KEYS, readJson, readString, writeJson, writeString } from '../services/storage';
 
 interface ProfileContextType {
   profile: Profile;
@@ -18,32 +18,14 @@ interface ProfileContextType {
   resetToDemo: () => void;
 }
 
-const STORAGE_KEY = 'saafdin_profile';
-const IS_DEMO_KEY = 'saafdin_is_demo';
-
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Check local storage immediately on initial render
-  const [profileState, setProfileState] = useState<Profile | null>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      logger.warn('Failed to parse local profile:', e);
-    }
-    return null;
-  });
-
-  const [isDemo, setIsDemo] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(IS_DEMO_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [profileState, setProfileState] = useState<Profile | null>(() =>
+    readJson<Profile>(STORAGE_KEYS.profile),
+  );
+  const [isDemo, setIsDemo] = useState<boolean>(() => readString(STORAGE_KEYS.isDemo) === 'true');
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   // Whether a profile was found in localStorage at mount; decides if Firestore is consulted.
@@ -58,16 +40,12 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       // 2. If no local profile found, attempt to load from Firestore
       if (!hadLocalProfileAtMount.current) {
-        try {
-          const remoteProfile = await loadProfileFromFirestore();
-          if (isMounted && remoteProfile) {
-            setProfileState(remoteProfile);
-            setIsDemo(false);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteProfile));
-            localStorage.setItem(IS_DEMO_KEY, 'false');
-          }
-        } catch (err) {
-          logger.warn('Error loading remote profile:', err);
+        // Never throws; also refreshes the local copy of the profile
+        const remoteProfile = await loadProfileFromFirestore();
+        if (isMounted && remoteProfile) {
+          setProfileState(remoteProfile);
+          setIsDemo(false);
+          writeString(STORAGE_KEYS.isDemo, 'false');
         }
       }
 
@@ -86,12 +64,9 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const setProfile = (newProfile: Profile, markAsDemo = false) => {
     setProfileState(newProfile);
     setIsDemo(markAsDemo);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newProfile));
-      localStorage.setItem(IS_DEMO_KEY, markAsDemo ? 'true' : 'false');
-    } catch (e) {
-      logger.warn('Failed to save profile to localStorage:', e);
-    }
+    writeJson(STORAGE_KEYS.profile, newProfile);
+    writeString(STORAGE_KEYS.isDemo, markAsDemo ? 'true' : 'false');
+    // Syncs to Firestore when signed in (in the background; failures are logged)
     saveProfileToFirestore(newProfile);
   };
 

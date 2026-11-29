@@ -7,6 +7,7 @@ import { ReceiptModal } from '../../components/ReceiptModal';
 import { scoreAndFilterSwaps, calculateWeeklySwapTotals, ScoredSwap } from '../../lib/impact';
 import { saveSwapsToFirestore, loadSwapsFromFirestore } from '../../services/firebase';
 import { logger } from '../../services/logger';
+import { STORAGE_KEYS, readJson } from '../../services/storage';
 
 export type SwapCategory = 'all' | 'commute' | 'cooking' | 'puja' | 'fitness' | 'high-impact';
 
@@ -16,15 +17,10 @@ export const SwapsPage: React.FC = () => {
   const [forecast, setForecast] = useState<HourlyForecast | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeCategory, setActiveCategory] = useState<SwapCategory>('all');
-  const [adoptedSwapIds, setAdoptedSwapIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('saafdin_adopted_swaps');
-      // Nothing is adopted until the user adopts it, so Swaps and Today's plan agree.
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Nothing is adopted until the user adopts it, so Swaps and Today's plan agree.
+  const [adoptedSwapIds, setAdoptedSwapIds] = useState<string[]>(
+    () => readJson<string[]>(STORAGE_KEYS.adoptedSwaps) ?? [],
+  );
 
   const [showFormulaModal, setShowFormulaModal] = useState<boolean>(false);
 

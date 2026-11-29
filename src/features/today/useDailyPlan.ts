@@ -5,6 +5,7 @@ import { generateRuleBasedPlan, EnrichedAction } from '../../lib/impact/rulePlan
 import { generateGeminiPlan, PlanSource } from '../../services/gemini';
 import { savePlanToFirestore, loadPlanFromFirestore } from '../../services/firebase';
 import { logger } from '../../services/logger';
+import { STORAGE_KEYS, localDateKey, readJson } from '../../services/storage';
 import { loadCustomPlanActions, isCustomActionId } from '../../services/customPlan';
 import { HABIT_SWAPS } from '../swaps/swapsData';
 
@@ -26,7 +27,7 @@ export function useDailyPlan(
 ): DailyPlan {
   const [actions, setActions] = useState<EnrichedAction[]>([]);
   const [planSource, setPlanSource] = useState<PlanSource | 'pending'>('pending');
-  const todayDateStr = new Date().toISOString().slice(0, 10);
+  const todayDateStr = localDateKey();
 
   useEffect(() => {
     if (!forecast || forecast.points.length === 0) return;
@@ -69,13 +70,7 @@ export function useDailyPlan(
       setActions(applyCompletions(planToUse, savedCompletion));
 
       // Load adopted swaps to feed into Gemini prompt
-      let adoptedSwapIds: string[] = [];
-      try {
-        const savedSwaps = localStorage.getItem('saafdin_adopted_swaps');
-        if (savedSwaps) adoptedSwapIds = JSON.parse(savedSwaps);
-      } catch {
-        // ignore
-      }
+      const adoptedSwapIds = readJson<string[]>(STORAGE_KEYS.adoptedSwaps) ?? [];
 
       // Gemini needs the swap details, not just their ids
       const adoptedSwaps = HABIT_SWAPS.filter((s) => adoptedSwapIds.includes(s.id));

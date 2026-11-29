@@ -7,6 +7,7 @@ import { currentForecastProvider } from '../../services/forecast';
 import { generateGeminiPlan } from '../../services/gemini';
 import { savePlanToFirestore, loadPlanFromFirestore } from '../../services/firebase';
 import { makeForecast } from '../../test/forecastFixture';
+import { STORAGE_KEYS, localDateKey } from '../../services/storage';
 
 vi.mock('../../services/firebase');
 vi.mock('../../services/gemini');
@@ -116,7 +117,7 @@ describe('TodayPage', () => {
       completed: false,
       impact: { exposureAvoidedUg: 12, co2SavedKg: null },
     };
-    const customKey = `saafdin_custom_plan_actions_${new Date().toISOString().slice(0, 10)}`;
+    const customKey = STORAGE_KEYS.customPlanActions(localDateKey());
 
     async function savedPlanWith(extra: typeof custom) {
       const { generateRuleBasedPlan } = await import('../../lib/impact/rulePlanner');

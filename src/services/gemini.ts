@@ -13,6 +13,7 @@ import {
   ValidatedAssistantReply,
 } from '../lib/ai';
 import { logger } from './logger';
+import { STORAGE_KEYS, localDateKey, readJson, writeJson } from './storage';
 
 /**
  * Current Flash-class model in Firebase AI Logic
@@ -119,28 +120,18 @@ export async function generatePlan(
   windows: DayWindowsResult,
   adoptedSwaps: SwapPromptInfo[] = [],
 ): Promise<GeneratedPlan> {
-  const dateStr = new Date().toISOString().slice(0, 10);
-  // Adopted swaps are part of the prompt, so they must be part of the cache key
+  // Adopted swaps are part of the prompt, so they must be part of the cache key.
+  // PLAN_RULES_VERSION is in the key so plans validated under older rules are not reused.
   const profileHash = hashString(JSON.stringify({ profile, adoptedSwaps }));
-  // Bump PLAN_RULES_VERSION when validation rules change, so plans cached under old rules are not reused
-  const cacheKey = `saafdin_plan_v${PLAN_RULES_VERSION}_${dateStr}_${profileHash}`;
+  const cacheKey = STORAGE_KEYS.geminiPlan(PLAN_RULES_VERSION, localDateKey(), profileHash);
+  const getHourlyPm25 = makePm25Lookup(forecastPoints);
+  const withImpact = (actions: PlannedAction[]): EnrichedAction[] =>
+    actions.map((act) => ({ ...act, impact: computeActionImpact(act, profile, getHourlyPm25) }));
 
   // Check today's cache first to protect quota
-  try {
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      const parsed = JSON.parse(cached) as PlannedAction[];
-      const getHourlyPm25 = makePm25Lookup(forecastPoints);
-      return {
-        source: 'gemini',
-        actions: parsed.map((act) => ({
-          ...act,
-          impact: computeActionImpact(act, profile, getHourlyPm25),
-        })),
-      };
-    }
-  } catch (e) {
-    logger.warn('Cache check failed:', e);
+  const cached = readJson<PlannedAction[]>(cacheKey);
+  if (Array.isArray(cached)) {
+    return { source: 'gemini', actions: withImpact(cached) };
   }
 
   let lastErrorHint = '';
@@ -214,21 +205,10 @@ HARD RULES:
       const validation = validatePlan(parsedJson, profile, windows);
 
       if (validation.success && validation.actions && validation.actions.length >= 2) {
-        // Cache the raw planned actions
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(validation.actions));
-        } catch (e) {
-          logger.warn('Failed to cache gemini plan:', e);
-        }
+        // Cache the raw planned actions; impact is recomputed from the forecast on read
+        writeJson(cacheKey, validation.actions);
 
-        const getHourlyPm25 = makePm25Lookup(forecastPoints);
-        return {
-          source: 'gemini',
-          actions: validation.actions.map((act) => ({
-            ...act,
-            impact: computeActionImpact(act, profile, getHourlyPm25),
-          })),
-        };
+        return { source: 'gemini', actions: withImpact(validation.actions) };
       }
 
       lastErrorHint = validation.error || 'Schema validation failed';

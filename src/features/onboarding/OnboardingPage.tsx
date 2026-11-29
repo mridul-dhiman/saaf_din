@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
 import type { Member, Profile } from '../../types';
-import { saveProfileToFirestore } from '../../services/firebase';
 import { LocationStep } from './LocationStep';
 import { FamilyStep } from './FamilyStep';
 import { HabitsStep, HabitsState } from './HabitsStep';
@@ -74,7 +73,7 @@ export const OnboardingPage: React.FC = () => {
     navigate('/today');
   };
 
-  const handleSaveProfile = async () => {
+  const handleSaveProfile = () => {
     const updatedProfile: Profile = {
       location: { name: locationName, lat, lon },
       members,
@@ -95,8 +94,8 @@ export const OnboardingPage: React.FC = () => {
       language: profile.language || 'en',
     };
 
+    // setProfile saves locally and syncs to Firestore
     setProfile(updatedProfile);
-    await saveProfileToFirestore(updatedProfile);
     navigate('/today');
   };
 
