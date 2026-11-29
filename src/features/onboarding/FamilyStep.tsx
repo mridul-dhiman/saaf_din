@@ -11,6 +11,7 @@ interface FamilyStepProps {
 
 export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onBack, onNext }) => {
   const { t } = useLanguage();
+  const f = t.onboardingForm;
 
   // Member editing modal/inline state
   const [newMemberName, setNewMemberName] = useState('');
@@ -57,13 +58,8 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
     setNewMemberRoutineIntensity('moderate');
   };
 
-  const handleRemoveMember = (id: string) => {
-    if (members.length <= 1) {
-      alert('At least one household member is required.');
-      return;
-    }
-    setMembers(members.filter((m) => m.id !== id));
-  };
+  // Removing the last member is allowed; Continue stays disabled until one is added again
+  const handleRemoveMember = (id: string) => setMembers(members.filter((m) => m.id !== id));
 
   const toggleSensitivity = (s: Sensitivity) => {
     if (newMemberSensitivities.includes(s)) {
@@ -101,7 +97,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                     {member.name}
                   </span>
                   <span className="text-[11px] text-outline capitalize bg-surface-container px-2 py-0.5 rounded-full font-semibold">
-                    {member.ageGroup}
+                    {f.ageGroupNames[member.ageGroup]}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 mt-0.5">
@@ -110,7 +106,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                       key={s}
                       className="font-label-sm text-[10px] px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-semibold capitalize"
                     >
-                      {s}
+                      {f.sensitivityNames[s]}
                     </span>
                   ))}
                 </div>
@@ -124,7 +120,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                     </span>
                     <span>
                       {member.routine.label} ({member.routine.start}–{member.routine.end}
-                      {member.routine.outdoors ? ', Outdoors' : ''})
+                      {member.routine.outdoors ? `, ${f.outdoorsTag}` : ''})
                     </span>
                   </div>
                 )}
@@ -134,7 +130,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
             <button
               type="button"
               onClick={() => handleRemoveMember(member.id)}
-              aria-label={`Remove ${member.name}`}
+              aria-label={f.removeMember.replace('{name}', member.name)}
               className="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-colors"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
@@ -148,32 +144,34 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
       {/* Add New Member Box */}
       <div className="p-space-md rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-space-sm">
         <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">
-          Add Member
+          {t.onboarding.addMember}
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input
             type="text"
-            aria-label="New member name"
-            placeholder="Name (e.g. Aarav)"
+            aria-label={f.memberNameAria}
+            placeholder={f.memberNamePlaceholder}
             value={newMemberName}
             onChange={(e) => setNewMemberName(e.target.value)}
             className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-surface-container text-on-surface text-body-sm focus:outline-none focus:ring-1 focus:ring-primary"
           />
           <select
-            aria-label="New member age group"
+            aria-label={f.memberAgeAria}
             value={newMemberAgeGroup}
             onChange={(e) => setNewMemberAgeGroup(e.target.value as AgeGroup)}
             className="px-3 py-2 rounded-xl bg-surface-container-lowest border border-surface-container text-on-surface text-body-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
-            <option value="child">Child (6–11)</option>
-            <option value="adult">Adult</option>
-            <option value="elderly">Elderly (60+)</option>
+            {(['child', 'adult', 'elderly'] as AgeGroup[]).map((age) => (
+              <option key={age} value={age}>
+                {f.ageGroupOptions[age]}
+              </option>
+            ))}
           </select>
         </div>
 
         {/* Sensitivity chips */}
         <div className="flex flex-col gap-1 mt-1">
-          <span className="text-[11px] text-outline">Sensitivity Tags:</span>
+          <span className="text-[11px] text-outline">{f.sensitivityTags}</span>
           <div className="flex flex-wrap gap-1.5">
             {(['child', 'elderly', 'asthma', 'pregnant'] as Sensitivity[]).map((tag) => {
               const active = newMemberSensitivities.includes(tag);
@@ -188,7 +186,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                       : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
                   }`}
                 >
-                  {tag}
+                  {f.sensitivityNames[tag]}
                 </button>
               );
             })}
@@ -204,19 +202,19 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
               onChange={(e) => setHasRoutine(e.target.checked)}
               className="w-4 h-4 rounded text-primary accent-primary cursor-pointer"
             />
-            <span>Add regular daily routine (e.g. morning walk, cricket coaching, jogging)</span>
+            <span>{f.addRoutine}</span>
           </label>
 
           {hasRoutine && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-surface-container-lowest rounded-xl border border-surface-container">
               <div className="sm:col-span-2">
                 <label htmlFor="onb-routine-description" className="text-[11px] text-outline">
-                  Routine Description
+                  {f.routineDescription}
                 </label>
                 <input
                   id="onb-routine-description"
                   type="text"
-                  placeholder="e.g. Morning park walk"
+                  placeholder={f.routinePlaceholder}
                   value={newMemberRoutineLabel}
                   onChange={(e) => setNewMemberRoutineLabel(e.target.value)}
                   className="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
@@ -224,7 +222,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
               </div>
               <div>
                 <label htmlFor="onb-start-time" className="text-[11px] text-outline">
-                  Start Time
+                  {f.startTime}
                 </label>
                 <input
                   id="onb-start-time"
@@ -236,7 +234,7 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
               </div>
               <div>
                 <label htmlFor="onb-end-time" className="text-[11px] text-outline">
-                  End Time
+                  {f.endTime}
                 </label>
                 <input
                   id="onb-end-time"
@@ -254,12 +252,12 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                     onChange={(e) => setNewMemberRoutineOutdoors(e.target.checked)}
                     className="w-4 h-4 rounded text-primary accent-primary"
                   />
-                  <span>Takes place outdoors</span>
+                  <span>{f.takesPlaceOutdoors}</span>
                 </label>
               </div>
               <div>
                 <label htmlFor="onb-physical-intensity" className="text-[11px] text-outline">
-                  Physical Intensity
+                  {f.physicalIntensity}
                 </label>
                 <select
                   id="onb-physical-intensity"
@@ -267,10 +265,11 @@ export const FamilyStep: React.FC<FamilyStepProps> = ({ members, setMembers, onB
                   onChange={(e) => setNewMemberRoutineIntensity(e.target.value as Intensity)}
                   className="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
                 >
-                  <option value="rest">Rest (Seated)</option>
-                  <option value="light">Light (Casual stroll)</option>
-                  <option value="moderate">Moderate (Brisk walk / yoga)</option>
-                  <option value="vigorous">Vigorous (Running / sports)</option>
+                  {(['rest', 'light', 'moderate', 'vigorous'] as Intensity[]).map((level) => (
+                    <option key={level} value={level}>
+                      {f.intensityOptions[level]}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

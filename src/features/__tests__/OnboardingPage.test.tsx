@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { OnboardingPage } from '../onboarding/OnboardingPage';
+import { DEMO_PROFILE } from '../../types/demoProfile';
 import { saveProfileToFirestore } from '../../services/firebase';
 import { currentForecastProvider } from '../../services/forecast';
 
@@ -169,5 +170,46 @@ describe('OnboardingPage', () => {
     await user.click(screen.getByRole('button', { name: /Save/ }));
     const saved = vi.mocked(saveProfileToFirestore).mock.calls.at(-1)![0];
     expect(saved.members.map((m) => m.name)).toEqual(['Dadi', 'Aarav', 'Priya', 'Rohan']);
+  });
+
+  it('shows the whole form in Hindi for a Hindi profile', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<OnboardingRoutes />, {
+      route: '/onboarding',
+      profile: { ...DEMO_PROFILE, language: 'hi' },
+    });
+
+    expect(
+      await screen.findByRole('textbox', { name: 'अपना शहर या इलाक़ा खोजें' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /3\s*आदतें/ }));
+    expect(screen.getByLabelText('आवागमन का साधन')).toHaveDisplayValue('कार (पेट्रोल)');
+    expect(screen.getByText(/चिकित्सीय सलाह का विकल्प नहीं है/)).toBeInTheDocument();
+  });
+
+  it('explains inline, without a popup, when GPS is unavailable', async () => {
+    const user = userEvent.setup();
+    const original = navigator.geolocation;
+    Object.defineProperty(navigator, 'geolocation', { value: undefined, configurable: true });
+    renderWithProviders(<OnboardingRoutes />, { route: '/onboarding', profile: null });
+
+    await user.click(await screen.findByRole('button', { name: /GPS/ }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/not supported by your browser/);
+    Object.defineProperty(navigator, 'geolocation', { value: original, configurable: true });
+  });
+
+  it('allows removing the last member, then requires one before continuing', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<OnboardingRoutes />, {
+      route: '/onboarding',
+      profile: { ...DEMO_PROFILE, members: [DEMO_PROFILE.members[0]] },
+    });
+    await user.click(await screen.findByRole('button', { name: /2\s*Family/ }));
+
+    await user.click(screen.getByRole('button', { name: /^Remove / }));
+
+    expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Continue/ })).toBeDisabled();
   });
 });

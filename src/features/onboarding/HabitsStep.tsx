@@ -26,6 +26,7 @@ interface HabitsStepProps {
 
 export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, onSave }) => {
   const { t } = useLanguage();
+  const f = t.onboardingForm;
 
   return (
     <div className="bg-surface-container-lowest rounded-2xl p-space-md lg:p-space-lg shadow-sm border border-surface-container flex flex-col gap-space-lg">
@@ -41,7 +42,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
       {/* Commute Section */}
       <div className="flex flex-col gap-space-sm border-b border-surface-container pb-space-md">
         <span className="font-label-md text-label-md text-primary font-bold uppercase tracking-wider">
-          Primary Work / School Commute
+          {f.commuteHeading}
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
           <div className="flex flex-col gap-1">
@@ -49,7 +50,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               htmlFor="onb-commute-mode"
               className="text-[12px] text-on-surface-variant font-medium"
             >
-              Commute Mode
+              {f.commuteMode}
             </label>
             <select
               id="onb-commute-mode"
@@ -57,16 +58,11 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               onChange={(e) => update({ commuteMode: e.target.value as TravelMode })}
               className="px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
             >
-              <option value="car_petrol">Car (Petrol)</option>
-              <option value="car_diesel">Car (Diesel)</option>
-              <option value="car_cng">Car (CNG)</option>
-              <option value="car_ev">Car (EV)</option>
-              <option value="auto_cng">Auto-rickshaw (CNG)</option>
-              <option value="two_wheeler">Two-Wheeler (Motorcycle/Scooter)</option>
-              <option value="metro">Metro Rail</option>
-              <option value="bus">City Bus</option>
-              <option value="cycle">Bicycle</option>
-              <option value="walk">Walking</option>
+              {(Object.keys(f.travelModes) as TravelMode[]).map((mode) => (
+                <option key={mode} value={mode}>
+                  {f.travelModes[mode as keyof typeof f.travelModes]}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -75,7 +71,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               htmlFor="onb-one-way-distance-km"
               className="text-[12px] text-on-surface-variant font-medium"
             >
-              One-Way Distance (km)
+              {f.oneWayDistance}
             </label>
             <input
               id="onb-one-way-distance-km"
@@ -93,7 +89,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               htmlFor="onb-morning-departure"
               className="text-[12px] text-on-surface-variant font-medium"
             >
-              Morning Departure
+              {f.morningDeparture}
             </label>
             <input
               id="onb-morning-departure"
@@ -109,7 +105,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               htmlFor="onb-evening-return"
               className="text-[12px] text-on-surface-variant font-medium"
             >
-              Evening Return
+              {f.eveningReturn}
             </label>
             <input
               id="onb-evening-return"
@@ -125,7 +121,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
       {/* Kitchen & Air Cleaning Setup */}
       <div className="flex flex-col gap-space-sm">
         <span className="font-label-md text-label-md text-primary font-bold uppercase tracking-wider">
-          Indoor Air & Kitchen Appliances
+          {f.indoorHeading}
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
           <div className="flex flex-col gap-1 sm:col-span-2">
@@ -133,7 +129,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               htmlFor="onb-primary-cooking-fuel"
               className="text-[12px] text-on-surface-variant font-medium"
             >
-              Primary Cooking Fuel
+              {f.cookingFuel}
             </label>
             <select
               id="onb-primary-cooking-fuel"
@@ -141,10 +137,11 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               onChange={(e) => update({ cookingFuel: e.target.value as CookingFuel })}
               className="px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container text-on-surface text-body-sm"
             >
-              <option value="lpg">LPG Cylinder Gas</option>
-              <option value="png">Piped Natural Gas (PNG)</option>
-              <option value="induction">Electric Induction Cooktop</option>
-              <option value="biomass">Biomass / Traditional Fuel</option>
+              {(Object.keys(f.fuels) as CookingFuel[]).map((fuel) => (
+                <option key={fuel} value={fuel}>
+                  {f.fuels[fuel]}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -152,11 +149,9 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
           <label className="p-space-sm rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between cursor-pointer">
             <div className="flex flex-col">
               <span className="font-label-md text-label-md text-on-surface font-bold">
-                Kitchen Exhaust Fan
+                {f.exhaustFan}
               </span>
-              <span className="text-[11px] text-on-surface-variant">
-                Functional vent or chimney installed
-              </span>
+              <span className="text-[11px] text-on-surface-variant">{f.exhaustHint}</span>
             </div>
             <input
               type="checkbox"
@@ -170,11 +165,9 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
           <label className="p-space-sm rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between cursor-pointer">
             <div className="flex flex-col">
               <span className="font-label-md text-label-md text-on-surface font-bold">
-                HEPA Air Purifier
+                {f.purifier}
               </span>
-              <span className="text-[11px] text-on-surface-variant">
-                Available in primary living area
-              </span>
+              <span className="text-[11px] text-on-surface-variant">{f.purifierHint}</span>
             </div>
             <input
               type="checkbox"
@@ -191,18 +184,16 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
             htmlFor="onb-daily-cooking-hours-used-to-schedule-kit"
             className="text-[12px] text-on-surface-variant font-medium"
           >
-            Daily Cooking Hours (used to schedule kitchen ventilation)
+            {f.cookingHours}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
             <div className="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-1.5">
-              <span className="text-[11px] font-bold text-on-surface">
-                Morning / Midday Cooking
-              </span>
+              <span className="text-[11px] font-bold text-on-surface">{f.morningCooking}</span>
               <div className="flex items-center gap-2">
                 <input
                   id="onb-daily-cooking-hours-used-to-schedule-kit"
                   type="time"
-                  aria-label="Morning cooking start time"
+                  aria-label={f.cookingStartAria.replace('{meal}', f.morningCooking)}
                   value={habits.cookingTimes[0]?.start || '07:30'}
                   onChange={(e) => {
                     const next = [...habits.cookingTimes];
@@ -211,10 +202,10 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
                   }}
                   className="flex-1 px-2 py-1 rounded-lg bg-surface-container-lowest border border-surface-container text-on-surface text-[12px]"
                 />
-                <span className="text-outline text-[12px]">to</span>
+                <span className="text-outline text-[12px]">{f.to}</span>
                 <input
                   type="time"
-                  aria-label="Morning cooking end time"
+                  aria-label={f.cookingEndAria.replace('{meal}', f.morningCooking)}
                   value={habits.cookingTimes[0]?.end || '08:30'}
                   onChange={(e) => {
                     const next = [...habits.cookingTimes];
@@ -227,13 +218,11 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
             </div>
 
             <div className="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-1.5">
-              <span className="text-[11px] font-bold text-on-surface">
-                Evening / Dinner Cooking
-              </span>
+              <span className="text-[11px] font-bold text-on-surface">{f.eveningCooking}</span>
               <div className="flex items-center gap-2">
                 <input
                   type="time"
-                  aria-label="Evening cooking start time"
+                  aria-label={f.cookingStartAria.replace('{meal}', f.eveningCooking)}
                   value={habits.cookingTimes[1]?.start || '19:30'}
                   onChange={(e) => {
                     const next = [...habits.cookingTimes];
@@ -242,10 +231,10 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
                   }}
                   className="flex-1 px-2 py-1 rounded-lg bg-surface-container-lowest border border-surface-container text-on-surface text-[12px]"
                 />
-                <span className="text-outline text-[12px]">to</span>
+                <span className="text-outline text-[12px]">{f.to}</span>
                 <input
                   type="time"
-                  aria-label="Evening cooking end time"
+                  aria-label={f.cookingEndAria.replace('{meal}', f.eveningCooking)}
                   value={habits.cookingTimes[1]?.end || '20:30'}
                   onChange={(e) => {
                     const next = [...habits.cookingTimes];
@@ -268,14 +257,14 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               onChange={(e) => update({ hasSchoolRun: e.target.checked })}
               className="w-4 h-4 rounded text-primary accent-primary cursor-pointer"
             />
-            <span>Daily School Run (school drop-off or pick-up)</span>
+            <span>{f.schoolRun}</span>
           </label>
 
           {habits.hasSchoolRun && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-surface-container-low rounded-xl border border-surface-container">
               <div>
                 <label htmlFor="onb-drop-off-time" className="text-[11px] text-outline">
-                  Drop-off Time
+                  {f.dropOffTime}
                 </label>
                 <input
                   id="onb-drop-off-time"
@@ -287,7 +276,7 @@ export const HabitsStep: React.FC<HabitsStepProps> = ({ habits, update, onBack, 
               </div>
               <div>
                 <label htmlFor="onb-one-way-distance-km-2" className="text-[11px] text-outline">
-                  One-Way Distance (km)
+                  {f.oneWayDistance}
                 </label>
                 <input
                   id="onb-one-way-distance-km-2"

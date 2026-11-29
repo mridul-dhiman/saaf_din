@@ -150,7 +150,7 @@ export const OnboardingPage: React.FC = () => {
             <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">
               1
             </span>
-            <span className="font-label-sm text-label-sm">Location</span>
+            <span className="font-label-sm text-label-sm">{t.onboardingForm.stepLocation}</span>
           </button>
           <button
             type="button"
@@ -166,7 +166,7 @@ export const OnboardingPage: React.FC = () => {
             <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">
               2
             </span>
-            <span className="font-label-sm text-label-sm">Family</span>
+            <span className="font-label-sm text-label-sm">{t.onboardingForm.stepFamily}</span>
           </button>
           <button
             type="button"
@@ -182,7 +182,7 @@ export const OnboardingPage: React.FC = () => {
             <span className="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center text-[11px]">
               3
             </span>
-            <span className="font-label-sm text-label-sm">Habits</span>
+            <span className="font-label-sm text-label-sm">{t.onboardingForm.stepHabits}</span>
           </button>
         </div>
       </div>
@@ -222,10 +222,7 @@ export const OnboardingPage: React.FC = () => {
         <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
           info
         </span>
-        <span>
-          Profile is stored in your private Firebase document and cached in your browser. SaafDin
-          provides screening guidance and does not replace medical advice.
-        </span>
+        <span>{t.onboardingForm.privacyNote}</span>
       </div>
     </div>
   );

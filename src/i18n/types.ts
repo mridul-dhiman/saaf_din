@@ -150,6 +150,68 @@ export interface TranslationDictionary {
     disclaimer: string;
     recommendedRoutineAction: string;
   };
+  onboardingForm: {
+    stepLocation: string;
+    stepFamily: string;
+    stepHabits: string;
+    searchAria: string;
+    gpsTitle: string;
+    searching: string;
+    gridNote: string;
+    geolocationUnsupported: string;
+    geolocationFailed: string;
+    memberNameAria: string;
+    memberNamePlaceholder: string;
+    memberAgeAria: string;
+    ageGroupOptions: Record<'child' | 'adult' | 'elderly', string>;
+    ageGroupNames: Record<'child' | 'adult' | 'elderly', string>;
+    sensitivityTags: string;
+    sensitivityNames: Record<'child' | 'elderly' | 'asthma' | 'pregnant', string>;
+    removeMember: string;
+    addRoutine: string;
+    routineDescription: string;
+    routinePlaceholder: string;
+    startTime: string;
+    endTime: string;
+    takesPlaceOutdoors: string;
+    outdoorsTag: string;
+    physicalIntensity: string;
+    intensityOptions: Record<'rest' | 'light' | 'moderate' | 'vigorous', string>;
+    commuteHeading: string;
+    commuteMode: string;
+    travelModes: Record<
+      | 'car_petrol'
+      | 'car_diesel'
+      | 'car_cng'
+      | 'car_ev'
+      | 'auto_cng'
+      | 'two_wheeler'
+      | 'metro'
+      | 'bus'
+      | 'cycle'
+      | 'walk',
+      string
+    >;
+    oneWayDistance: string;
+    morningDeparture: string;
+    eveningReturn: string;
+    indoorHeading: string;
+    cookingFuel: string;
+    fuels: Record<'lpg' | 'png' | 'induction' | 'biomass', string>;
+    exhaustFan: string;
+    exhaustHint: string;
+    purifier: string;
+    purifierHint: string;
+    cookingHours: string;
+    morningCooking: string;
+    eveningCooking: string;
+    cookingStartAria: string;
+    cookingEndAria: string;
+    to: string;
+    schoolRun: string;
+    dropOffTime: string;
+    privacyNote: string;
+  };
   onboarding: {
     title: string;
     subtitle: string;

@@ -37,6 +37,8 @@ export const LocationStep: React.FC<LocationStepProps> = ({
   onNext,
 }) => {
   const { t } = useLanguage();
+  const f = t.onboardingForm;
+  const [geoError, setGeoError] = useState<string | null>(null);
   const [searchResults, setSearchResults] = useState<Place[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   /** The query whose search finished with no matches, if any. */
@@ -89,8 +91,9 @@ export const LocationStep: React.FC<LocationStepProps> = ({
 
   // Geolocation Handler
   const handleUseCurrentLocation = () => {
+    setGeoError(null);
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser');
+      setGeoError(f.geolocationUnsupported);
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -104,7 +107,7 @@ export const LocationStep: React.FC<LocationStepProps> = ({
       },
       (err) => {
         logger.warn('Geolocation error:', err);
-        alert('Could not determine location. Please search manually.');
+        setGeoError(f.geolocationFailed);
       },
     );
   };
@@ -133,7 +136,7 @@ export const LocationStep: React.FC<LocationStepProps> = ({
           </span>
           <input
             type="text"
-            aria-label="Search for your city or neighbourhood"
+            aria-label={f.searchAria}
             value={locationName}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder={t.onboarding.searchPlaceholder}
@@ -143,7 +146,7 @@ export const LocationStep: React.FC<LocationStepProps> = ({
             type="button"
             onClick={handleUseCurrentLocation}
             className="absolute right-2 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors text-label-sm font-semibold flex items-center gap-1 cursor-pointer"
-            title="Use my current GPS location"
+            title={f.gpsTitle}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">
               my_location
@@ -171,8 +174,11 @@ export const LocationStep: React.FC<LocationStepProps> = ({
             ))}
           </div>
         )}
-        {isSearching && (
-          <span className="text-[11px] text-outline px-1">Searching geocoding database…</span>
+        {isSearching && <span className="text-[11px] text-outline px-1">{f.searching}</span>}
+        {geoError && (
+          <p role="alert" className="text-[12px] text-error px-1 font-medium">
+            {geoError}
+          </p>
         )}
         {noResultsFor && !isSearching && (
           <p role="status" className="text-[12px] text-error px-1 font-medium">
@@ -222,7 +228,7 @@ export const LocationStep: React.FC<LocationStepProps> = ({
                 {locationName}
               </span>
               <span className="font-body-sm text-[12px] text-on-surface-variant">
-                Lat: {lat.toFixed(2)}, Lon: {lon.toFixed(2)} · Open-Meteo Grid (10 km)
+                Lat: {lat.toFixed(2)}, Lon: {lon.toFixed(2)} · {f.gridNote}
               </span>
             </div>
           </div>
