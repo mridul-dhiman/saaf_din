@@ -10,6 +10,7 @@ import {
 import { getTimeSlices, calcInhaledUg, calcExposureAvoided, makePm25Lookup } from './exposure';
 import { calcTravelCo2SavedKg } from './emissions';
 import { calcActionCigarettesAvoided } from './cigarettes';
+import { addHoursToTime, addMinutesToTime } from '../time';
 
 export interface ScoredSwap {
   id: string;
@@ -27,22 +28,6 @@ export interface ScoredSwap {
   alternativeSlices?: EffectiveSlice[];
   specialBenefit?: string;
   isApplicable: boolean;
-}
-
-function addHoursToTime(startStr: string, durationHours: number): string {
-  const [h, m] = startStr.split(':').map(Number);
-  const totalMinutes = Math.round(h * 60 + m + durationHours * 60);
-  const endH = Math.floor(totalMinutes / 60) % 24;
-  const endM = totalMinutes % 60;
-  return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
-}
-
-function addMinutes(startStr: string, minutes: number): string {
-  const [h, m] = startStr.split(':').map(Number);
-  const totalMinutes = Math.round(h * 60 + m + minutes);
-  const endH = Math.floor(totalMinutes / 60) % 24;
-  const endM = totalMinutes % 60;
-  return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
 }
 
 /**
@@ -178,8 +163,8 @@ export function scoreAndFilterSwaps(
       const baseDurationMin = Math.round((distanceKm / baseSpeed) * 60);
       const targetDurationMin = Math.round((distanceKm / targetSpeed) * 60);
 
-      const baseEnd = addMinutes(departs, baseDurationMin);
-      const targetEnd = addMinutes(departs, targetDurationMin);
+      const baseEnd = addMinutesToTime(departs, baseDurationMin);
+      const targetEnd = addMinutesToTime(departs, targetDurationMin);
 
       const baseSlices = getTimeSlices(departs, baseEnd);
       const targetSlices = getTimeSlices(departs, targetEnd);

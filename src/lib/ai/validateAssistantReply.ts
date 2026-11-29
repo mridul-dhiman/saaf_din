@@ -1,8 +1,7 @@
 import { ActionType, Profile } from '../../types';
 import { ALLOWED_ACTION_TYPES } from './validatePlan';
 import { containsQuantity } from './containsQuantity';
-
-const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { isTime } from '../time';
 
 export interface AssistantRecommendedAction {
   type: ActionType;
@@ -78,8 +77,8 @@ export function validateAssistantReply(
 
       const rawStart = rawAct.start;
       const rawEnd = rawAct.end;
-      const start = typeof rawStart === 'string' && TIME_REGEX.test(rawStart) ? rawStart : null;
-      const end = typeof rawEnd === 'string' && TIME_REGEX.test(rawEnd) ? rawEnd : null;
+      const start = isTime(rawStart) ? rawStart : null;
+      const end = isTime(rawEnd) ? rawEnd : null;
 
       if (title && start && end && end > start) {
         recommendedAction = {

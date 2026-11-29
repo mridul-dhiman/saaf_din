@@ -3,44 +3,12 @@ import { DayWindowsResult } from '../aqi';
 import { computeActionImpact, ActionImpactResult } from './actionImpact';
 import { makePm25Lookup } from './exposure';
 import { URBAN_SPEEDS_KMH } from './constants';
+import { addHoursToTime, intervalsOverlap } from '../time';
+
+export { addHoursToTime, intervalsOverlap };
 
 export interface EnrichedAction extends PlannedAction {
   impact: ActionImpactResult;
-}
-
-/**
- * Adds hours (or fractional hours) to a HH:mm time string.
- */
-export function addHoursToTime(startStr: string, durationHours: number): string {
-  const [h, m] = startStr.split(':').map(Number);
-  const totalMinutes = Math.round(h * 60 + m + durationHours * 60);
-  const endH = Math.floor(totalMinutes / 60) % 24;
-  const endM = totalMinutes % 60;
-  return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
-}
-
-/**
- * Converts HH:mm string to minutes from midnight.
- */
-function timeToMinutes(t: string): number {
-  const [h, m] = t.split(':').map(Number);
-  return h * 60 + m;
-}
-
-/**
- * Checks if two time intervals [start1, end1] and [start2, end2] overlap.
- */
-export function intervalsOverlap(
-  start1: string,
-  end1: string,
-  start2: string,
-  end2: string,
-): boolean {
-  const s1 = timeToMinutes(start1);
-  const e1 = timeToMinutes(end1);
-  const s2 = timeToMinutes(start2);
-  const e2 = timeToMinutes(end2);
-  return Math.max(s1, s2) < Math.min(e1, e2);
 }
 
 /**

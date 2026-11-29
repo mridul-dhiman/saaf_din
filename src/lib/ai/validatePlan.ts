@@ -1,6 +1,10 @@
 import { ActionType, PlannedAction, Profile, TravelMode, Intensity } from '../../types';
 import type { DayWindowsResult } from '../aqi';
 import { containsQuantity } from './containsQuantity';
+import { isTime, timeToMinutes, intervalsOverlap } from '../time';
+
+const overlaps = (a: { start: string; end: string }, b: { start: string; end: string }) =>
+  intervalsOverlap(a.start, a.end, b.start, b.end);
 
 export const ALLOWED_ACTION_TYPES: ActionType[] = [
   'ventilate',
@@ -32,13 +36,6 @@ const VALID_TRAVEL_MODES: Set<TravelMode> = new Set([
 const VALID_INTENSITIES: Set<Intensity> = new Set(['rest', 'light', 'moderate', 'vigorous']);
 const VALID_MASKS = new Set(['none', 'cloth', 'surgical', 'n95', 'ffp2']);
 
-const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-function parseTimeToMinutes(t: string): number {
-  const [h, m] = t.split(':').map(Number);
-  return h * 60 + m;
-}
-
 type RawRecord = Record<string, unknown>;
 
 function isRecord(v: unknown): v is RawRecord {
@@ -47,10 +44,6 @@ function isRecord(v: unknown): v is RawRecord {
 
 function isActionType(v: unknown): v is ActionType {
   return typeof v === 'string' && (ALLOWED_ACTION_TYPES as string[]).includes(v);
-}
-
-function isTime(v: unknown): v is string {
-  return typeof v === 'string' && TIME_REGEX.test(v);
 }
 
 function isTravelMode(v: unknown): v is TravelMode {
@@ -73,13 +66,6 @@ const WINDOW_STATE: Partial<Record<ActionType, 'open' | 'closed'>> = {
 
 /** Forecast facts the plan must agree with; optional so the validator stays usable alone. */
 export type PlanForecastContext = Pick<DayWindowsResult, 'canVentilateToday' | 'worstWindow'>;
-
-function overlaps(a: { start: string; end: string }, b: { start: string; end: string }): boolean {
-  return (
-    parseTimeToMinutes(a.start) < parseTimeToMinutes(b.end) &&
-    parseTimeToMinutes(a.end) > parseTimeToMinutes(b.start)
-  );
-}
 
 export interface PlanValidationResult {
   success: boolean;
@@ -161,8 +147,8 @@ export function validatePlan(
       };
     }
 
-    const startMins = parseTimeToMinutes(start);
-    const endMins = parseTimeToMinutes(end);
+    const startMins = timeToMinutes(start);
+    const endMins = timeToMinutes(end);
     if (endMins <= startMins) {
       return {
         success: false,
@@ -266,10 +252,10 @@ export function validatePlan(
 
       // Only check if both actions target the exact same member
       if (a.memberId !== null && a.memberId === b.memberId) {
-        const aStart = parseTimeToMinutes(a.start);
-        const aEnd = parseTimeToMinutes(a.end);
-        const bStart = parseTimeToMinutes(b.start);
-        const bEnd = parseTimeToMinutes(b.end);
+        const aStart = timeToMinutes(a.start);
+        const aEnd = timeToMinutes(a.end);
+        const bStart = timeToMinutes(b.start);
+        const bEnd = timeToMinutes(b.end);
 
         // Check if [aStart, aEnd] overlaps with [bStart, bEnd]
         if (aStart < bEnd && aEnd > bStart) {

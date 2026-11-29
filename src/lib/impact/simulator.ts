@@ -2,6 +2,7 @@ import { Profile, TravelMode, HourlyForecastPoint, PlannedAction } from '../../t
 import { URBAN_SPEEDS_KMH, SIMULATOR_COMPARABLE_TOLERANCE_PCT, EnvFactorKey } from './constants';
 import { getTimeSlices, calcInhaledUg, calcExposureAvoided, makePm25Lookup } from './exposure';
 import { calcTravelCo2Kg, calcTravelCo2SavedKg } from './emissions';
+import { addHoursToTime } from '../time';
 
 export type ScenarioActivity = 'commute' | 'exercise' | 'ventilation';
 
@@ -25,14 +26,6 @@ export interface SimulationResult {
   co2SavedKg: number | null;
   percentageCut: number | null;
   verdict: string;
-}
-
-function addHoursToTime(startStr: string, durationHours: number): string {
-  const [h, m] = startStr.split(':').map(Number);
-  const totalMinutes = Math.round(h * 60 + m + durationHours * 60);
-  const endH = Math.floor(totalMinutes / 60) % 24;
-  const endM = totalMinutes % 60;
-  return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
 }
 
 /**
