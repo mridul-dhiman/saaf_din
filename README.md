@@ -94,17 +94,20 @@ This is screening guidance, **not medical advice**; disclaimers appear on onboar
 - React 18 + Vite + TypeScript, Tailwind CSS, React Router (client-side only, no server code)
 - **Firebase (Spark plan):** Hosting, Anonymous Auth, Firestore (profile and plan sync), **AI Logic → Gemini 3.5 Flash Lite** (Gemini Developer API)
 - Open-Meteo for air quality, weather and geocoding (no key; behind a `ForecastProvider` interface so it can be swapped for Google's Air Quality API)
-- Vitest + Testing Library: 169 tests (impact maths, AQI windows, AI validators, Gemini/Firebase/Open-Meteo services with mocked SDKs, and every screen); about 88% statement coverage
+- Vitest + Testing Library: 197 tests (impact maths, AQI windows, AI validators, Gemini/Firebase/Open-Meteo services with mocked SDKs, and every screen); about 89% statement coverage
 - ESLint (typescript-eslint, react-hooks, jsx-a11y) and Prettier; GitHub Actions runs lint, format check, typecheck, tests with coverage and build on every push
 
 ```
 src/
   app/            shell, routing (sidebar ≥1024 px, bottom tabs below)
   features/       one folder per screen
+  hooks/          useForecast (forecast, windows, loading/error, reload)
   lib/impact/     exposure, CO₂, cigarettes, simulator, rule-based planner, daily totals (pure, tested)
   lib/aqi/        AQI bands, ventilation-window search
-  lib/ai/         Gemini response validators
-  services/       I/O: gemini.ts, firebase.ts, forecast/, logger.ts (each with __mocks__ for UI tests)
+  lib/ai/         Gemini response validators, Assistant offline replies
+  lib/time.ts     HH:mm helpers shared by planner, simulator and validators
+  services/       I/O: gemini.ts (+ geminiClient.ts retry loop, geminiPrompts.ts), firebase.ts,
+                  storage.ts (every localStorage key), customPlan.ts, forecast/, logger.ts
   test/           test setup, render helper, forecast fixture
   i18n/           en.ts, hi.ts
 docs/             IMPACT_MODEL.md (formulas), HANDOFF.md (spec), PROGRESS.md (current state)

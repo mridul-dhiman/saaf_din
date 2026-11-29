@@ -54,6 +54,9 @@ Cloud Functions and Firebase App Hosting need the paid Blaze plan. Do not add th
 - All Gemini calls go through one module that sets the response schema and validates the parsed result before it reaches a component.
 - The app must work with the network calls failing: cache the last forecast and plan in `localStorage` and show them with their timestamp.
 - User-facing strings live in one place so the Hindi toggle is a lookup, not a rewrite.
+- localStorage goes through `src/services/storage.ts` (named keys, `readJson`/`writeJson` that never throw); day-scoped keys use `localDateKey()`, never the UTC date.
+- Components get the forecast from `useForecast` (`src/hooks/`), not by calling the provider.
+- New Gemini calls use `callWithRetry` and `createJsonModel` from `src/services/geminiClient.ts`; prompts and schemas go in `geminiPrompts.ts`.
 
 ## Working in Antigravity
 

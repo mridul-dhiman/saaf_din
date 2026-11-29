@@ -14,7 +14,7 @@ Last updated: **2026-11-29**. Read this first when picking the project up on a n
 git clone https://github.com/mridul-dhiman/saaf_din.git
 cd saaf_din
 npm install
-npm test            # expect 169 passing
+npm test            # expect 197 passing
 npm run dev         # http://localhost:5173
 
 npm install -g firebase-tools
@@ -42,6 +42,19 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
 **Verify:** open https://saaf-din.web.app in an incognito window → *Try a demo household* → the badge next to "Action Plan for Today" goes from *Asking Gemini…* to **Planned by Gemini**.
 
 ## Recent work (newest first)
+
+- **2026-11-29: second code-quality pass** (AI evaluation 96.33; Code Quality 88 was the only high-impact score with room). One commit each:
+  - `dfad1d9` `src/lib/time.ts`: one copy of the HH:mm helpers (`addHoursToTime` existed three times).
+  - `4123ed7` `src/services/storage.ts`: every localStorage key named in one place, with `readJson`/`writeJson` that never throw (about 20 try/catch blocks removed). Fixes found on the way:
+    - Day keys used the UTC date, so in India a plan made between midnight and 05:30 was filed under the previous day.
+    - Adopted swaps were one Firestore document per swap and un-adopting never cleared it; they're now one list on `users/{uid}`.
+    - Dead writes removed, including Onboarding's second Firestore save.
+  - `16d2732` `src/hooks/useForecast.ts` replaces five copies of the forecast fetch (Today, Swaps, Simulator, Assistant, onboarding preview), and ignores a slow reply for a previous location.
+  - `d85eb66` The Assistant's welcome, starter questions, offline replies and action receipts move to pure, tested `src/lib/ai/assistantFallback.ts`. AssistantPage: 441 → about 300 lines.
+  - `45bd1d0` About 70 hard-coded English strings in onboarding moved to `onboardingForm` in `en.ts`/`hi.ts`, so the Hindi toggle now covers the whole form. The three `alert()` calls are replaced by inline messages.
+  - `0fa7cbf` Gemini: one `callWithRetry` loop (`geminiClient.ts`) and a prompt module (`geminiPrompts.ts`) shared by plan, room scan and assistant. `gemini.ts`: 455 → 155 lines, behaviour unchanged.
+  - Tests 169 → 197, statement coverage about 89%. Not yet pushed or deployed at the time of writing.
+  - **Repo size:** GitHub reports about 8.5 MB, against a 10 MB submission limit. `design/` is 8.3 MB of it, and AGENTS.md says not to edit it.
 
 - `24d141e` **2026-11-29: contradictory window actions fixed.** The plan validator only rejected overlaps for the *same member*, so household-wide window actions were never compared. Gemini could open windows while another action kept them shut or ran the purifier. Now:
   - In `src/lib/ai/validatePlan.ts`:
@@ -73,7 +86,7 @@ firebase use saaf-din   # .firebaserc is gitignored, so this is needed once per 
   - Tooling: ESLint (typescript-eslint, react-hooks, jsx-a11y), Prettier, `@vitest/coverage-v8`, jsdom + Testing Library; GitHub Actions CI (`.github/workflows/ci.yml`).
   - Code quality: removed every `any` (validators take `unknown` and narrow with type guards); `console.*` routed through `src/services/logger.ts` (dev-only except errors); hook dependency warnings fixed; the repeated per-member loop in `actionImpact.ts` extracted to `sumRestingExposure`.
   - Structure: Onboarding split into `LocationStep`, `FamilyStep` and `HabitsStep`; Today split into `useDailyPlan`, `ActionCard`, `ImpactSummaryCard`, `FamilyCard`, with the impact-card maths moved to pure `src/lib/impact/dailyTotals.ts`.
-  - Tests: 55 → 169. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
+  - Tests: 55 → 197. The impact test file is split per module; new tests cover the Gemini, Firebase and Open-Meteo services (mocked SDK and fetch) and every screen. Coverage is about 88% of statements, up from 29%.
   - Accessibility: labels tied to every form control, icon ligatures `aria-hidden`, Room Scan markers are keyboard-operable buttons, dialogs have `role="dialog"` and close on Escape, plus a skip link, named nav landmarks and `aria-pressed`/`aria-current` on toggles and steps.
   - Hosting: security headers (`nosniff`, `X-Frame-Options: DENY`, referrer policy, Permissions-Policy allowing only geolocation) and immutable caching for `/assets`. Deployed 2026-11-29.
   - CI actions bumped to v5 (`checkout`, `setup-node`) and v7 (`upload-artifact`) to clear the Node 20 deprecation warning (`65db4d8`, `9f56be1`, `ece1179`). GitHub Pages switched off in the repo settings.
