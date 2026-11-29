@@ -1,21 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProfile } from '../../context/ProfileContext';
 import { useLanguage } from '../../i18n';
-import { ActionType, PlannedAction } from '../../types';
 import { askAssistant } from '../../services/gemini';
-import { computeActionImpact, ActionImpactResult, makePm25Lookup } from '../../lib/impact';
 import { logger } from '../../services/logger';
 import { addCustomPlanAction } from '../../services/customPlan';
 import { useForecast } from '../../hooks/useForecast';
+import {
+  fallbackReply,
+  suggestedQuestions as buildSuggestedQuestions,
+  welcomeMessage,
+  withImpact,
+  RecommendedActionWithImpact,
+} from '../../lib/ai';
 
-interface RecommendedActionDisplay {
-  id: string;
-  type: ActionType;
-  title: string;
-  start: string;
-  end: string;
-  memberId: string | null;
-  impact: ActionImpactResult;
+interface RecommendedActionDisplay extends RecommendedActionWithImpact {
   added?: boolean;
 }
 
@@ -26,6 +24,11 @@ interface ChatMessage {
   timestamp: string;
   recommendedAction?: RecommendedActionDisplay;
 }
+
+const timeNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+let messageCounter = 0;
+const nextMessageId = () => `msg_${++messageCounter}`;
 
 export const AssistantPage: React.FC = () => {
   const { profile } = useProfile();
@@ -38,15 +41,7 @@ export const AssistantPage: React.FC = () => {
   const [isSending, setIsSending] = useState(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    {
-      id: 'welcome',
-      sender: 'assistant',
-      text:
-        profile.language === 'hi'
-          ? `नमस्ते! मैं आपका स्वच्छ वायु सहायक हूँ। ${profile.location.name} के आज के वायु पूर्वानुमान के आधार पर मैं आपकी कैसे मदद कर सकता हूँ?`
-          : `Hello! I am your clean air assistant. Based on today's forecast for ${profile.location.name}, how can I help protect your household?`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    },
+    { id: 'welcome', sender: 'assistant', text: welcomeMessage(profile), timestamp: timeNow() },
   ]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -55,98 +50,35 @@ export const AssistantPage: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isSending]);
 
-  // Profile-grounded suggested queries
-  const child = profile.members.find((m) => m.ageGroup === 'child');
-  const elderly = profile.members.find((m) => m.ageGroup === 'elderly');
+  // Profile-grounded starter questions
+  const suggestedQuestions = buildSuggestedQuestions(profile);
 
-  const suggestedQuestions =
-    profile.language === 'hi'
-      ? [
-          'आज खिड़कियाँ खोलने का सबसे अच्छा समय कब है?',
-          child
-            ? `क्या ${child.name} को स्कूल के लिए N95 मास्क पहनना चाहिए?`
-            : 'मुझे बाहर N95 मास्क कब पहनना चाहिए?',
-          elderly
-            ? `क्या आज ${elderly.name} के लिए बाहर टहलना सुरक्षित है?`
-            : 'घर के अंदर रहकर कितना प्रदूषण बचाया जा सकता है?',
-          'कार के बजाय मेट्रो लेने का क्या प्रभाव है?',
-        ]
-      : [
-          'When is the best window to ventilate today?',
-          child
-            ? `Should ${child.name} wear an N95 mask to school?`
-            : 'When should I wear an N95 mask outdoors?',
-          elderly
-            ? `Is it safe for ${elderly.name} to walk outside today?`
-            : 'How much exposure do I avoid by staying indoors?',
-          'What is the impact of taking the Metro instead of driving?',
-        ];
+  const addMessage = (msg: Omit<ChatMessage, 'id' | 'timestamp'>) =>
+    setMessages((prev) => [...prev, { ...msg, id: nextMessageId(), timestamp: timeNow() }]);
 
   const handleSend = async (userText: string) => {
-    const textToSend = userText.trim();
-    if (!textToSend || isSending) return;
+    const question = userText.trim();
+    if (!question || isSending) return;
 
-    const userMsg: ChatMessage = {
-      id: `u_${Date.now()}`,
-      sender: 'user',
-      text: textToSend,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
+    addMessage({ sender: 'user', text: question });
     setInputQuery('');
     setIsSending(true);
 
     try {
-      const reply = await askAssistant(
-        textToSend,
-        profile,
-        forecast,
-        windowsResult,
-        [], // current plan items
-      );
-
+      const reply = await askAssistant(question, profile, forecast, windowsResult, []);
       if (reply) {
-        let actionWithImpact: RecommendedActionDisplay | undefined = undefined;
-        if (reply.recommendedAction) {
-          const getHourlyPm25 = forecast ? makePm25Lookup(forecast.points) : () => null;
-          const recAct = reply.recommendedAction;
-          const actId = `chat_rec_${Date.now()}`;
-
-          const planned: PlannedAction = {
-            id: actId,
-            type: recAct.type,
-            memberId: recAct.memberId,
-            start: recAct.start,
-            end: recAct.end,
-            title: recAct.title,
-            reason: '',
-            params: {},
-          };
-
-          const impact = computeActionImpact(planned, profile, getHourlyPm25);
-
-          actionWithImpact = {
-            id: actId,
-            type: recAct.type,
-            title: recAct.title,
-            start: recAct.start,
-            end: recAct.end,
-            memberId: recAct.memberId,
-            impact,
-            added: false,
-          };
-        }
-
-        const botMsg: ChatMessage = {
-          id: `a_${Date.now()}`,
+        addMessage({
           sender: 'assistant',
           text: reply.replyText,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          recommendedAction: actionWithImpact,
-        };
-
-        setMessages((prev) => [...prev, botMsg]);
+          recommendedAction: reply.recommendedAction
+            ? withImpact(
+                reply.recommendedAction,
+                `chat_rec_${Date.now()}`,
+                profile,
+                forecast?.points ?? null,
+              )
+            : undefined,
+        });
         return;
       }
     } catch (err) {
@@ -155,59 +87,11 @@ export const AssistantPage: React.FC = () => {
       setIsSending(false);
     }
 
-    // Intelligent deterministic fallback response (strictly no invented numbers)
-    const currentAqi = forecast?.points[0]?.us_aqi;
-    let fallbackText =
-      currentAqi != null
-        ? profile.language === 'hi'
-          ? `आज ${profile.location.name} में US AQI लगभग ${currentAqi} है। `
-          : `Today in ${profile.location.name}, current US AQI is around ${currentAqi}. `
-        : profile.language === 'hi'
-          ? `आज ${profile.location.name} में: `
-          : `Today in ${profile.location.name}: `;
-
-    if (
-      textToSend.toLowerCase().includes('ventilate') ||
-      textToSend.toLowerCase().includes('window') ||
-      textToSend.includes('खिड़की')
-    ) {
-      fallbackText +=
-        windowsResult.canVentilateToday && windowsResult.bestWindow
-          ? profile.language === 'hi'
-            ? `हवादार करने का सबसे सुरक्षित समय ${windowsResult.bestWindow.startTime} से ${windowsResult.bestWindow.endTime} के बीच है।`
-            : `The safest ventilation window is between ${windowsResult.bestWindow.startTime} and ${windowsResult.bestWindow.endTime}.`
-          : profile.language === 'hi'
-            ? `बाहरी हवा अत्यधिक प्रदूषित है, इसलिए खिड़कियाँ बंद रखना सुरक्षित है।`
-            : `Outdoor air quality remains heavily polluted, so it is safer to keep windows sealed.`;
-    } else if (textToSend.toLowerCase().includes('mask') || textToSend.includes('मास्क')) {
-      fallbackText +=
-        profile.language === 'hi'
-          ? `बाहरी यात्रा के दौरान N95 मास्क पहनने से श्वसन सुरक्षा मिलती है।`
-          : `Wearing an N95 respirator significantly reduces inhaled particulate exposure during outdoor transit.`;
-    } else if (
-      textToSend.toLowerCase().includes('metro') ||
-      textToSend.toLowerCase().includes('commute') ||
-      textToSend.includes('मेट्रो')
-    ) {
-      fallbackText +=
-        profile.language === 'hi'
-          ? `निजी वाहन के बजाय मेट्रो से यात्रा करने से उत्सर्जन कम होता है और स्वच्छ हवा मिलती है।`
-          : `Switching from solo driving to Metro rail avoids tailpipe emissions and reduces in-cabin particulate exposure.`;
-    } else {
-      fallbackText +=
-        profile.language === 'hi'
-          ? `घर के अंदर वायु निस्पंदन का उपयोग करने और सुबह के व्यस्त समय में बाहरी व्यायाम से बचने की सलाह दी जाती है।`
-          : `I recommend prioritizing indoor air filtration and shifting outdoor exercise away from morning peak traffic.`;
-    }
-
-    const botMsg: ChatMessage = {
-      id: `a_${Date.now()}`,
+    // Gemini unavailable: a deterministic answer using only forecast numbers
+    addMessage({
       sender: 'assistant',
-      text: fallbackText,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-
-    setMessages((prev) => [...prev, botMsg]);
+      text: fallbackReply(question, profile, forecast?.points[0]?.us_aqi, windowsResult),
+    });
   };
 
   const handleAddToPlan = (msgId: string, action: RecommendedActionDisplay) => {
